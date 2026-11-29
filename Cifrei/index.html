@@ -1275,6 +1275,10 @@ async function _btnEntrarClick() {
     localStorage.setItem('cifrei_last_login', String(Date.now()));
     if (usuario.foto) localStorage.setItem('cifrei_foto', usuario.foto);
     else localStorage.removeItem('cifrei_foto');
+    try {
+      var _tgDev = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Desktop';
+      fetch('/.netlify/functions/notify-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: usuario.nome, funcao: usuario.instrumento || '', dispositivo: _tgDev }) }).catch(function(){});
+    } catch(e) {}
     document.getElementById('modal-boas-vindas').style.display = 'none';
     if (dbg) dbg.textContent = '';
     _atualizarWelcomeCard();
