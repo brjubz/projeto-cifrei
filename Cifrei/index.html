@@ -5165,6 +5165,10 @@ async function adicionarAoSetlist(title){
   renderBanco(S.bancoFiltrado);
   await _publicarMudancaSetlist();
   showToast('Adicionado ao setlist ✓');
+  try {
+    var _tgDev2 = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Desktop';
+    fetch('/.netlify/functions/notify-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: _quemAdicionou || 'Desconhecido', funcao: '🎵 adicionou ao setlist: ' + title, dispositivo: _tgDev2 }) }).catch(function(){});
+  } catch(e) {}
 }
 
 async function abrirPreview(title) {
