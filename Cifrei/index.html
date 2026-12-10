@@ -4277,6 +4277,11 @@ function _extrairConteudoMusica(raw, titulo) {
     }
     const cleanTitle = title.replace(/\s*\(verificado\)/i, '').trim();
     if (cleanTitle.toLowerCase() !== titulo.toLowerCase()) continue;
+    body = body.replace(/\[ARTIST:[^\]]*\]\n?/g, '').trim();
+    body = body.replace(/\[LINK_YT:[^\]]*\]\n?/g, '').trim();
+    body = body.replace(/\[LINK_SP:[^\]]*\]\n?/g, '').trim();
+    body = body.replace(/\[CATEGORY:[^\]]*\]\n?/g, '').trim();
+    body = body.replace(/\[addedBy:[^\]]*\]\n?/g, '').trim();
     const tpMatch = body.match(/^\[tp:(-?\d+)\]\n?/);
     if (tpMatch) body = body.replace(/^\[tp:-?\d+\]\n?/, '');
     let letra = '';
