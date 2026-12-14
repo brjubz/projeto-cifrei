@@ -4071,12 +4071,43 @@ function finalizarLouvor() {
   // Reinicia o timer deste turno para próximo uso
   turnoTimers[turno].elapsed = 0;
   turnoTimers[turno].start = null;
+  // Guarda dados para salvar no histórico ao fechar o modal
+  window._pendingFinalizacao = {
+    turno,
+    data: new Date().toISOString().slice(0, 10),
+    musicas: songs.map(s => ({ title: s.title, artist: s.artist || '' }))
+  };
   overlay.classList.add('show');
 }
 
-function fecharResumoModal() {
+async function fecharResumoModal() {
   document.getElementById('resumo-modal-overlay').classList.remove('show');
-  // Volta para o setlist
+
+  const pf = window._pendingFinalizacao;
+  window._pendingFinalizacao = null;
+
+  if (pf) {
+    // 1. Salva no Firestore historico_setlists
+    if (fbDb && window._fbDoc && window._fbSetDoc) {
+      try {
+        const docId = `${pf.data}_${pf.turno}_${Date.now()}`;
+        await window._fbSetDoc(window._fbDoc(fbDb, 'historico_setlists', docId), {
+          data: pf.data, turno: pf.turno, musicas: pf.musicas, ts: Date.now()
+        });
+        // Invalida caches de histórico/recentes para recarregar na próxima consulta
+        _musicasRecentes = null;
+        _historicoSetlistsRaw = null;
+        try { sessionStorage.removeItem(_HIST_CACHE_KEY); } catch(e) {}
+      } catch(e) { console.warn('[finalizar] Erro ao salvar histórico:', e); }
+    }
+
+    // 2. Zera o setlist
+    S.songs = [];
+    S.idx = -1;
+    _salvarCacheSetlist('___SETLIST_VAZIO___');
+    _publicarMudancaSetlist(); // fire-and-forget — UI não bloqueia
+  }
+
   leaveReader();
 }
 
