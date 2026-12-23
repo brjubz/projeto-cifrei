@@ -16,3 +16,8 @@
 
 /*.ico
   Cache-Control: public, max-age=86400
+
+# Impede o app de ser embutido em site alheio e de ter tipo de arquivo adivinhado
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff

@@ -1,0 +1,21 @@
+# Configuração do site admincifrei (base directory: "Cifrei Admin").
+# Sem este arquivo o Netlify usa o netlify.toml da raiz, procura
+# "Cifrei Admin/Cifrei" (que não existe) e todo deploy do admin falha.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
