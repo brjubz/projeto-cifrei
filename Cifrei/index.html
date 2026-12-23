@@ -4121,16 +4121,24 @@ document.addEventListener('visibilitychange', () => {
   if (wakeLock !== null && document.visibilityState === 'visible') requestWakeLock();
 });
 
+// Limpa pontuação em volta do token sem destruir parênteses do próprio acorde (ex: G4(6))
+function chordTok(w){
+  const cands=[w, w.replace(/^[|()[\]\-,.:*%]+/,''), w.replace(/^[|()[\]\-,.:*%]+|[|()[\]\-,.:*%]+$/g,'')];
+  for(const c of cands){ if(c && CRE.test(c)) return c; }
+  return cands[2];
+}
 function isChord(l){
   if(!l||!l.trim())return false;
   l=l.replace(/♯/g,'#').replace(/♭/g,'b');
+  // Ignora anotações entre parênteses (ex: "(Solo Meio e volta refrão)", "(Finalização)")
+  l=l.replace(/\([^)]*[A-Za-zÀ-ÿ]{4,}[^)]*\)/g,' ');
   const ws=l.trim().split(/\s+/);
   let chords=0, texts=0;
   for(const w of ws){
-    const cl=w.replace(/^[|()[\]\-,.:*%]+|[|()[\]\-,.:*%]+$/g,'');
+    const cl=chordTok(w);
     if(!cl)continue;
     const cln=cl.replace(/\./g,''); // normaliza N.C. → NC
-    if(/^(intro|solo|interl[uú]dio?|interludio|interlude|ponte|final|refrão|refrao|bridge|chorus|bis|verso|estrofe|coro|pré|pre|passagem|vamp|fim|tag|coda|outro|nc|dedilhado|repete|riff|base|\d+x|x\d+|\d+)$/i.test(cln))continue;
+    if(/^(intro|solo|interl[uú]dio?|interludio|interlude|ponte|final|finaliza[cç][aã]o|inicial|meio|in[ií]cio|refrão|refrao|bridge|chorus|bis|verso|estrofe|coro|pré|pre|passagem|vamp|fim|tag|coda|outro|nc|dedilhado|repete|riff|base|\d+x|x\d+|\d+)$/i.test(cln))continue;
     if(CRE.test(cl)) chords++; else texts++;
   }
   return chords > 0 && texts === 0;
@@ -4139,7 +4147,7 @@ function firstChord(txt){
   for(const l of txt.split('\n')){
     if(isChord(l)){
       for(const w of l.trim().split(/\s+/)){
-        const c=w.replace(/^[|()[\]\-,.:*%]+|[|()[\]\-,.:*%]+$/g,'');
+        const c=chordTok(w);
         if(CRE.test(c))return c;
       }
     }
@@ -6676,7 +6684,7 @@ function renderCifra(content){
         const sp=document.createElement('span');
         if(!p.trim()){sp.textContent=p;}
         else{
-          const cl=p.replace(/^[|()[\]\-,.:*%]+|[|()[\]\-,.:*%]+$/g,'');
+          const cl=chordTok(p);
           if(CRE.test(cl)&&cl){const displayed=transpChord(cl,S.tp);sp.textContent=p.replace(cl,displayed);sp.className='chord-token';sp.dataset.chord=displayed;}
           else{sp.style.color='#52525b';sp.textContent=p;}
         }
