@@ -4227,7 +4227,7 @@ function parseSongs(raw){
   _carregarLinksPlaylistFirestore();
 
   // Normaliza símbolos musicais unicode → ASCII antes de parsear
-  raw = raw.replace(/♯/g,'#').replace(/♭/g,'b');
+  raw = raw.replace(/[\u200b-\u200d\u2060\ufeff]/g,'').replace(/♯/g,'#').replace(/♭/g,'b');
 
   // Remove as tags antes de parsear
   const rawLimpo = raw.replace(/\[PLAYLIST_YT:[^\]]*\]\n?/g,'')
@@ -4307,7 +4307,7 @@ function parseSongsRapido(raw) {
 
 // Extrai cifra e letra completa de um bloco raw específico (lazy loading)
 function _extrairConteudoMusica(raw, titulo) {
-  const blocks = raw.split('--END--');
+  const blocks = raw.replace(/[\u200b-\u200d\u2060\ufeff]/g, '').split('--END--');
   for (const b of blocks) {
     const c = b.trim(); if (!c) continue;
     const ls = c.split('\n'); let title = '', body = '';
@@ -6671,7 +6671,7 @@ function renderCifra(content){
     }
     return dl;
   }
-  const lines=content.replace(/♯/g,'#').replace(/♭/g,'b').split('\n');
+  const lines=content.replace(/[\u200b-\u200d\u2060\ufeff]/g,'').replace(/♯/g,'#').replace(/♭/g,'b').split('\n');
   for(let i=0;i<lines.length;i++){
     const line=lines[i];
     if(isChord(line)){
