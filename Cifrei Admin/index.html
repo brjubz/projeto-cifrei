@@ -3083,7 +3083,7 @@ async function renderUsuariosFrequentes(filtro) {
     const av = window._avatarsAdmCache?.[(nome||'').toLowerCase().trim()];
     const cor = ['#34d399','#60a5fa','#fbbf24','#f87171','#c084fc','#e879f9','#fb923c'][nome.length % 7];
     const avatarHtml = av?.foto
-      ? `<div style="width:36px;height:36px;border-radius:50%;background-image:url(${av.foto});background-size:cover;background-position:center;flex-shrink:0;"></div>`
+      ? `<div style="width:36px;height:36px;border-radius:50%;background-image:url(${_src(av.foto)});background-size:cover;background-position:center;flex-shrink:0;"></div>`
       : `<div style="width:36px;height:36px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#000;flex-shrink:0;">${nome.charAt(0).toUpperCase()}</div>`;
     const pct = Math.round(cnt/max*100);
     const row = document.createElement('div');
@@ -3547,7 +3547,7 @@ function renderAtividade() {
     el.innerHTML = `
       <div class="activity-dot ${a.cor}"></div>
       <div>
-        <div class="activity-text">${a.texto}</div>
+        <div class="activity-text">${String(a.texto).replace(/<(?!\/?strong>)/g,'&lt;')}</div>
         <div class="activity-time">${formatarHora(a.ts)}</div>
       </div>`;
     c.appendChild(el);
@@ -4061,7 +4061,7 @@ function renderBancoAdm() {
         </div>
       </div>
       <div class="banco-music-item-btns">
-        <button class="btn ${jaNoSetlist ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="adicionarBancoItemAoSetlist('${esc(s.title).replace(/'/g,"\\'")}')">
+        <button class="btn ${jaNoSetlist ? 'btn-ghost' : 'btn-primary'} btn-sm" onclick="adicionarBancoItemAoSetlist('${escJs(s.title)}')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12">${jaNoSetlist ? '<polyline points="20 6 9 17 4 12"/>' : '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'}</svg>
           ${jaNoSetlist ? 'No Setlist' : 'Add Setlist'}
         </button>
@@ -4547,7 +4547,7 @@ function renderSugestoes(hist) {
 
   wrap.innerHTML = sugestoes.map(s => {
     const msg = s.ultima > semanas ? 'Nunca tocou' : `Há ${s.ultima} domingo${s.ultima!==1?'s':''}`;
-    return `<div class="sugestao-item" onclick="adicionarSugestaoAoSetlist('${esc(s.title).replace(/'/g,"\\'")}')">
+    return `<div class="sugestao-item" onclick="adicionarSugestaoAoSetlist('${escJs(s.title)}')">
       <div style="font-size:13px;font-weight:700;color:#fff;">${esc(s.title)}</div>
       <div style="font-size:11px;color:var(--faint);">${msg} · Tom: ${esc(s.key)}</div>
       <div class="sugestao-add">+ Adicionar ao setlist</div>
@@ -5003,6 +5003,10 @@ function registrarUltimoSalvo(tipo) {
 function esc(s) {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+// Texto dentro de '...' num onclick="..."
+function escJs(s){ return esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]+/g,' ')); }
+// Endereço de imagem vindo do banco: não deixa sair do atributo nem do url()
+function _src(u){ return String(u||'').replace(/["'()<>\\\r\n]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')); }
 
 // Token sempre configurado via padrão — avisos sempre ocultos
 // ── PERMISSÕES POR ROLE ───────────────────────────────────────────────────────
@@ -5047,7 +5051,7 @@ function filtrarAddFromBanco() {
         </div>
         <div class="banco-music-key">Tom: ${esc(s.key)}</div>
       </div>
-      <button class="btn ${jaNoSetlist ? 'btn-ghost' : 'btn-primary'} btn-sm" ${jaNoSetlist ? 'disabled' : `onclick="adicionarBancoItemAoSetlist('${esc(s.title).replace(/'/g,"\\'")}')"`}>
+      <button class="btn ${jaNoSetlist ? 'btn-ghost' : 'btn-primary'} btn-sm" ${jaNoSetlist ? 'disabled' : `onclick="adicionarBancoItemAoSetlist('${escJs(s.title)}')"`}>
         ${jaNoSetlist ? '✓ No setlist' : '+ Adicionar'}
       </button>`;
     container.appendChild(el);
@@ -5402,12 +5406,12 @@ function renderChamadosAdm(snap) {
     dashWrap.innerHTML = ativos.length
       ? ativos.slice(0,3).map(c => `
         <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:8px;margin-bottom:5px;">
-          <span style="font-size:18px;">${c.icone||'📣'}</span>
+          <span style="font-size:18px;">${esc(c.icone||'📣')}</span>
           <div style="flex:1;min-width:0;">
             <div style="font-size:12px;font-weight:700;color:#f87171;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.texto)}</div>
             <div style="font-size:10px;color:var(--muted);">por ${esc(c.remetente)} · ${_fmtTs(c.ts)}</div>
           </div>
-          <button onclick="admAtenderChamado('${c.id}')" style="background:var(--green);border:none;border-radius:6px;padding:5px 10px;color:#000;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✓ OK</button>
+          <button onclick="admAtenderChamado('${escJs(c.id)}')" style="background:var(--green);border:none;border-radius:6px;padding:5px 10px;color:#000;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0;">✓ OK</button>
         </div>`).join('')
         + (ativos.length > 3 ? `<div style="font-size:11px;color:var(--faint);text-align:center;margin-top:4px;">+${ativos.length-3} mais — <span style="cursor:pointer;color:var(--green);" onclick="goToPage('chamados')">ver tudo</span></div>` : '')
       : '<div style="color:var(--faint);font-size:12px;text-align:center;padding:10px;">✅ Sem chamados ativos</div>';
@@ -5419,7 +5423,7 @@ function renderChamadosAdm(snap) {
   if (badge) { badge.style.display = ativos.length ? 'block' : 'none'; badge.textContent = ativos.length; }
   if (ativosEl) {
     ativosEl.innerHTML = ativos.length
-      ? ativos.map(c => `<div style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:10px;margin-bottom:8px;"><span style="font-size:22px;">${c.icone||'📣'}</span><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#f87171;">${esc(c.texto)}</div><div style="font-size:11px;color:var(--muted);">por <strong>${esc(c.remetente)}</strong> · ${_fmtTs(c.ts)}</div></div><button onclick="admAtenderChamado('${c.id}')" style="background:var(--green);border:none;border-radius:8px;padding:8px 14px;color:#000;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Atender</button></div>`).join('')
+      ? ativos.map(c => `<div style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.25);border-radius:10px;margin-bottom:8px;"><span style="font-size:22px;">${esc(c.icone||'📣')}</span><div style="flex:1;"><div style="font-size:13px;font-weight:800;color:#f87171;">${esc(c.texto)}</div><div style="font-size:11px;color:var(--muted);">por <strong>${esc(c.remetente)}</strong> · ${_fmtTs(c.ts)}</div></div><button onclick="admAtenderChamado('${escJs(c.id)}')" style="background:var(--green);border:none;border-radius:8px;padding:8px 14px;color:#000;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">Atender</button></div>`).join('')
       : '<div style="color:var(--faint);font-size:13px;text-align:center;padding:20px;">✅ Nenhum chamado ativo</div>';
   }
 
@@ -5427,7 +5431,7 @@ function renderChamadosAdm(snap) {
   const histEl = document.getElementById('adm-chamados-historico');
   if (histEl) {
     histEl.innerHTML = historico.length
-      ? historico.slice(0,30).map(c => `<div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:4px;"><span style="font-size:16px;">${c.icone||'📣'}</span><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:600;color:var(--muted);">${esc(c.texto)}</div><div style="font-size:10px;color:var(--faint);">por ${esc(c.remetente)} · ${_fmtTs(c.ts)}</div></div><span style="font-size:10px;color:var(--green);font-weight:700;white-space:nowrap;">✓ ${esc(c.atendidoPor||'')}</span></div>`).join('')
+      ? historico.slice(0,30).map(c => `<div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--bg);border-radius:8px;margin-bottom:4px;"><span style="font-size:16px;">${esc(c.icone||'📣')}</span><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:600;color:var(--muted);">${esc(c.texto)}</div><div style="font-size:10px;color:var(--faint);">por ${esc(c.remetente)} · ${_fmtTs(c.ts)}</div></div><span style="font-size:10px;color:var(--green);font-weight:700;white-space:nowrap;">✓ ${esc(c.atendidoPor||'')}</span></div>`).join('')
       : '<div style="color:var(--faint);font-size:12px;text-align:center;padding:12px;">Nenhum chamado no histórico</div>';
   }
 }
@@ -6610,13 +6614,13 @@ Seja direto, cite nomes reais. Se algum dado estiver vazio, diga "sem dados".`;
     const texto = await _iaChamarAPI([{ role: 'user', content: promptRelatorio }]);
 
     if (texto && !texto.startsWith('⏳') && !texto.startsWith('⚠️')) {
-      el.innerHTML = texto
+      el.innerHTML = esc(texto)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/\n\n/g, '<br><br>')
         .replace(/\n/g, '<br>');
       if (status) status.textContent = `Atualizado ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
     } else {
-      el.innerHTML = `<span style="color:var(--faint);">${texto || 'A IA não respondeu. Tente novamente.'}</span>`;
+      el.innerHTML = `<span style="color:var(--faint);">${esc(texto || 'A IA não respondeu. Tente novamente.')}</span>`;
       if (status) status.textContent = '';
     }
   } catch(e) {
@@ -7009,7 +7013,7 @@ function buscarMusicaParaRepertorio(q) {
   if (!hits.length) { sug.style.display = 'none'; return; }
   sug.style.display = 'block';
   sug.innerHTML = hits.map(s => `
-    <div onclick="selecionarMusicaRepertorio('${esc(s.title).replace(/'/g,"\\'")}','${esc(s.key||'-')}')"
+    <div onclick="selecionarMusicaRepertorio('${escJs(s.title)}','${escJs(s.key||'-')}')"
       style="padding:8px 12px;cursor:pointer;font-size:13px;color:#e4e4e7;border-bottom:1px solid rgba(63,63,70,.2);"
       onmouseenter="this.style.background='rgba(52,211,153,.08)'" onmouseleave="this.style.background=''">
       ${esc(s.title)} <span style="font-size:10px;color:var(--faint);margin-left:4px;">${esc(s.key||'')}</span>
@@ -7234,7 +7238,7 @@ function _renderEscalaAdmCard(escala) {
         const cor = COLORS[(f.nome||'').length%COLORS.length];
         const size = isMin?42:36;
         const avatarHtml = av?.foto
-          ? `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${av.foto});background-size:cover;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.5);':''}"></div>`
+          ? `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${_src(av.foto)});background-size:cover;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.5);':''}"></div>`
           : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:${isMin?16:14}px;font-weight:900;color:#000;flex-shrink:0;">${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
         return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:${isMin?'rgba(52,211,153,.07)':'var(--bg3)'};border:1px solid ${isMin?'rgba(52,211,153,.2)':'transparent'};">
           ${avatarHtml}
@@ -7399,7 +7403,7 @@ function _renderEscalaCardAdm(e, hoje, setlistAtual, setlistHist) {
     const cor = COLORS[(f.nome||'').length % COLORS.length];
     const size = isMin ? 38 : 30;
     const avatarHtml = av?.foto
-      ? `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${av.foto});background-size:cover;background-position:center;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.5);':'border:1.5px solid rgba(63,63,70,.4);'}"></div>`
+      ? `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${_src(av.foto)});background-size:cover;background-position:center;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.5);':'border:1.5px solid rgba(63,63,70,.4);'}"></div>`
       : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:${isMin?14:11}px;font-weight:900;color:#000;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.4);':''}"">${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
 
     if (isMin) {
@@ -7600,9 +7604,9 @@ function _filtrarSugestoesEscala(uid, q) {
   ls.innerHTML = filtrados.map(u => {
     const cor = CORES[u.nome.length%CORES.length];
     const av = u.foto
-      ? `<div style="width:30px;height:30px;border-radius:50%;background-image:url(${u.foto});background-size:cover;background-position:center;flex-shrink:0;"></div>`
+      ? `<div style="width:30px;height:30px;border-radius:50%;background-image:url(${_src(u.foto)});background-size:cover;background-position:center;flex-shrink:0;"></div>`
       : `<div style="width:30px;height:30px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#000;flex-shrink:0;">${u.nome.charAt(0).toUpperCase()}</div>`;
-    return `<div onmousedown="_selecionarMembroEscala('${uid}','${u.nome.replace(/'/g,"\\'")}','${(u.foto||'').replace(/'/g,"\\'")}');event.preventDefault()"
+    return `<div onmousedown="_selecionarMembroEscala('${uid}','${escJs(u.nome)}','${escJs(u.foto||'')}');event.preventDefault()"
       style="display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;"
       onmouseenter="this.style.background='var(--bg3)'" onmouseleave="this.style.background='transparent'">
       ${av}
@@ -7749,7 +7753,7 @@ async function carregarAvatars() {
       card.innerHTML = `
         <div style="width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid rgba(52,211,153,.3);flex-shrink:0;">
           ${u.foto
-            ? `<img src="${u.foto}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.style.background='${cor}';this.remove()">`
+            ? `<img src="${_src(u.foto)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.style.background='${cor}';this.remove()">`
             : `<div style="width:100%;height:100%;background:${cor};display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:24px;">${(u.nome||'?').charAt(0).toUpperCase()}</div>`}
         </div>
         <div class="avatar-card-nome">${esc(u.nome||'')}</div>
@@ -8033,7 +8037,7 @@ async function carregarListaPads() {
         </div>
       </div>
       <div style="display:flex;gap:6px;">
-        <a href="${_padAdmUrls[n]}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px;">▶ Ouvir</a>
+        <a href="${esc(_padAdmUrls[n])}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px;">▶ Ouvir</a>
         <button class="btn btn-secondary btn-sm" style="font-size:11px;" onclick="removerPadAdm('${n}')">🗑</button>
       </div>
     </div>`).join('');
@@ -8505,7 +8509,7 @@ async function carregarNotificacoes() {
       const card = document.createElement('div');
       card.style.cssText = `background:var(--bg);border:1px solid ${n.ativo ? 'rgba(52,211,153,.2)' : 'var(--border)'};border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px;`;
       card.innerHTML = `
-        <div style="font-size:32px;flex-shrink:0;">${n.icone||'🔔'}</div>
+        <div style="font-size:32px;flex-shrink:0;">${esc(n.icone||'🔔')}</div>
         <div style="flex:1;min-width:0;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
             <span style="font-size:14px;font-weight:700;color:#fff;">${esc(n.titulo||'Sem título')}</span>

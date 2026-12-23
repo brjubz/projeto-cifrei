@@ -4079,7 +4079,7 @@ function finalizarLouvor() {
         Repertório
       </div>
       <div style="font-family:var(--font-chord);font-size:12px;color:var(--muted);text-align:right;max-width:200px;line-height:1.6;">
-        ${songs.map(s => s.title).join('<br>')}
+        ${songs.map(s => esc(s.title)).join('<br>')}
       </div>
     </div>
   `;
@@ -4208,7 +4208,11 @@ function transpLinha(line,s){
     return cl&&CRE.test(cl)?p.replace(cl,transpChord(cl,s)):p;
   }).join('');
 }
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+// Texto dentro de '...' num onclick="..."
+function escJs(s){return esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/[\r\n]+/g,' '));}
+// Endereço de imagem vindo do banco: não deixa sair do atributo nem do url()
+function _src(u){return String(u||'').replace(/["'()<>\\\r\n]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));}
 
 const VERIFIED_SVG = `<span class="verified-icon" title="Notas verificadas"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M11.608 2.055a.5.5 0 0 1 .784 0l1.834 2.158c.205.241.536.339.843.25l2.753-.8c.319-.093.635.143.684.474l.439 2.91c.05.325.285.589.6.671l2.805.748c.324.086.467.464.307.747l-1.42 2.507a.78.78 0 0 0 0 .76l1.42 2.507c.16.283.017.66-.307.747l-2.805.748a.78.78 0 0 0-.6.671l-.439 2.91c-.05.33-.365.567-.684.474l-2.753-.8a.78.78 0 0 0-.843.25l-1.834 2.158a.5.5 0 0 1-.784 0l-1.834-2.158a.78.78 0 0 0-.843-.25l-2.753.8c-.319.093-.635-.143-.684-.474l-.439-2.91a.78.78 0 0 0-.6-.671l-2.805-.748c-.324-.086-.467-.464-.307-.747l1.42-2.507a.78.78 0 0 0 0-.76l-1.42-2.507c-.16-.283-.017-.66.307-.747l2.805-.748a.78.78 0 0 0 .6-.671l.439-2.91c.05-.33.365-.567.684-.474l2.753.8a.78.78 0 0 0 .843-.25l1.834-2.158z" fill="#0095f6"/><path d="M10.5 15.5l-3-3 1.41-1.41L10.5 12.67l5.09-5.09L17 9l-6.5 6.5z" fill="#ffffff"/></svg></span>`;
 
@@ -5036,8 +5040,8 @@ function renderBanco(list, reset) {
         </div>
       </div>
       <div class="banco-actions" onclick="event.stopPropagation()">
-        <button class="vote-btn ${voted?'voted':''}" onclick="toggleVoto('${esc(s.title).replace(/'/g,"\\'")}');event.stopPropagation();">${voted?'❤️':'🤍'}</button>
-        <button class="add-setlist-btn ${jaNoSetlist?'added':''}" onclick="adicionarAoSetlist('${esc(s.title).replace(/'/g,"\\'")}');event.stopPropagation()">
+        <button class="vote-btn ${voted?'voted':''}" onclick="toggleVoto('${escJs(s.title)}');event.stopPropagation();">${voted?'❤️':'🤍'}</button>
+        <button class="add-setlist-btn ${jaNoSetlist?'added':''}" onclick="adicionarAoSetlist('${escJs(s.title)}');event.stopPropagation()">
           ${jaNoSetlist
             ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>`
             : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
@@ -5522,7 +5526,7 @@ function _loginPreviewAvatar(login) {
       } catch(e) {}
     }
     if (encontrado?.foto) {
-      el.innerHTML = `<img src="${encontrado.foto}" style="width:100%;height:100%;object-fit:cover;">`;
+      el.innerHTML = `<img src="${_src(encontrado.foto)}" style="width:100%;height:100%;object-fit:cover;">`;
     } else if (encontrado) {
       const CORES = ['#34d399','#60a5fa','#f472b6','#a78bfa','#fb923c','#facc15'];
       el.style.background = CORES[(encontrado.nome||'').length % CORES.length];
@@ -5818,7 +5822,7 @@ function renderList(){
 
     // Helper para gerar item de link individual
     const itemLink = (url, nome, cor) => `
-      <a href="${_fixUrl(url)}" target="_blank" rel="noopener"
+      <a href="${esc(_fixUrl(url))}" target="_blank" rel="noopener"
          style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:${cor}10;border:1px solid ${cor}25;border-radius:8px;text-decoration:none;color:#e4e4e7;font-size:12px;transition:background .15s;">
         <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(nome)}</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" style="opacity:.4;flex-shrink:0;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -5834,7 +5838,7 @@ function renderList(){
     // YouTube — playlist manual ou expansível
     if (temYT) {
       if (yt) {
-        html += `<a href="${yt}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
+        html += `<a href="${esc(yt)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="#f87171"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
           <span>Playlist no YouTube</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-left:auto;opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -5877,7 +5881,7 @@ function renderList(){
     // Spotify — playlist manual ou expansível
     if (temSP) {
       if (sp) {
-        html += `<a href="${sp}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
+        html += `<a href="${esc(sp)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="#1ed760"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
           <span>Playlist no Spotify</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-left:auto;opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -5901,7 +5905,7 @@ function renderList(){
 
     // Moises — sempre link direto
     if (mo) {
-      html += `<a href="${mo}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
+      html += `<a href="${esc(mo)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:12px;text-decoration:none;color:#fff;font-size:13px;font-weight:600;">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Projeto no Moises</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" style="margin-left:auto;opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -6085,7 +6089,7 @@ function abrirModalTom(idx) {
   const s = S.songs[idx];
   if (!s) return;
   _tomModalDelta = s.tp || 0;
-  document.getElementById('modal-tom-titulo').textContent = esc(s.title);
+  document.getElementById('modal-tom-titulo').textContent = s.title;
   document.getElementById('modal-tom-original').textContent = s.key;
   _atualizarExibicaoTom();
   document.getElementById('modal-tom-setlist').style.display = 'flex';
@@ -7596,7 +7600,7 @@ function _renderChamadosSono(chamados) {
   lista.innerHTML = ativos.length
     ? ativos.map(c => `
         <div class="sono-chamado-item">
-          <div style="font-size:34px;flex-shrink:0;">${c.icone||'📣'}</div>
+          <div style="font-size:34px;flex-shrink:0;">${esc(c.icone||'📣')}</div>
           <div style="flex:1;min-width:0;">
             <div style="font-size:16px;font-weight:800;color:#fff;line-height:1.2;">${esc(c.texto)}</div>
             <div style="font-size:11px;color:rgba(255,255,255,.45);margin-top:4px;">por <strong>${esc(c.remetente)}</strong> · ${_formatarHoraChamado(c.ts)}</div>
@@ -7615,7 +7619,7 @@ function _renderChamadosSono(chamados) {
     hist.innerHTML = historicoHoje.length
       ? historicoHoje.map(c => `
           <div class="sono-hist-row">
-            <span style="font-size:20px;">${c.icone||'📣'}</span>
+            <span style="font-size:20px;">${esc(c.icone||'📣')}</span>
             <div style="flex:1;min-width:0;">
               <div style="font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.texto)}</div>
               <div style="font-size:10px;color:var(--faint);">${esc(c.remetente)} · ${_formatarHoraChamado(c.ts)}</div>
@@ -7687,7 +7691,7 @@ async function abrirPopupChamados() {
       style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 12px;background:${c.cor}18;border:1.5px solid ${c.cor}40;border-radius:16px;cursor:pointer;text-align:center;width:100%;transition:background .15s,transform .12s,border-color .15s;"
       onmouseenter="this.style.background='${c.cor}35';this.style.transform='scale(1.03)'"
       onmouseleave="this.style.background='${c.cor}18';this.style.transform='scale(1)'">
-      <span style="font-size:36px;line-height:1;">${c.icone}</span>
+      <span style="font-size:36px;line-height:1;">${esc(c.icone)}</span>
       <span style="font-size:13px;font-weight:700;color:#fff;line-height:1.3;">${esc(c.texto)}</span>
     </button>`).join('');
   popup.style.display = 'flex';
@@ -8252,9 +8256,9 @@ function mostrarOnboardingCifrei() {
 function _renderOnbCifreiStep() {
   const s = ONB_CIFREI_STEPS[_onbCifreiStep];
   document.getElementById('onb-cifrei-content').innerHTML = `
-    <div style="font-size:48px;margin-bottom:14px;">${s.icon}</div>
-    <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;font-family:var(--font-chord);letter-spacing:-.3px;">${s.titulo}</div>
-    <div style="font-size:13px;color:var(--muted);line-height:1.65;">${s.texto}</div>`;
+    <div style="font-size:48px;margin-bottom:14px;">${esc(s.icon)}</div>
+    <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;font-family:var(--font-chord);letter-spacing:-.3px;">${esc(s.titulo)}</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.65;">${esc(s.texto)}</div>`;
   document.getElementById('onb-cifrei-next').textContent = _onbCifreiStep === ONB_CIFREI_STEPS.length - 1 ? 'Começar ✓' : 'Próximo →';
   document.getElementById('onb-cifrei-dots').innerHTML = ONB_CIFREI_STEPS.map((_,i) =>
     `<div style="width:7px;height:7px;border-radius:50%;background:${i===_onbCifreiStep?'var(--green)':'var(--bg3)'};transition:background .2s;"></div>`
@@ -8354,9 +8358,9 @@ function mostrarOnboardingNotif() {
   function render() {
     const s = steps[step];
     document.getElementById('onb-cifrei-content').innerHTML = `
-      <div style="font-size:48px;margin-bottom:14px;">${s.icon||s.icone||'🎵'}</div>
-      <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;font-family:var(--font-chord);letter-spacing:-.3px;">${s.titulo}</div>
-      <div style="font-size:13px;color:var(--muted);line-height:1.65;">${s.texto}</div>`;
+      <div style="font-size:48px;margin-bottom:14px;">${esc(s.icon||s.icone||'🎵')}</div>
+      <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;font-family:var(--font-chord);letter-spacing:-.3px;">${esc(s.titulo)}</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.65;">${esc(s.texto)}</div>`;
     document.getElementById('onb-cifrei-next').textContent = step === steps.length-1 ? 'Começar ✓' : 'Próximo →';
     document.getElementById('onb-cifrei-dots').innerHTML = steps.map((_,i) =>
       `<div style="width:7px;height:7px;border-radius:50%;background:${i===step?'var(--green)':'var(--bg3)'};transition:background .2s;"></div>`).join('');
@@ -8374,7 +8378,7 @@ function _exibirPushModal(n) {
   const el = document.getElementById('onboarding-cifrei');
   if (!el) return;
   document.getElementById('onb-cifrei-content').innerHTML = `
-    <div style="font-size:52px;margin-bottom:14px;">${n.icone||'🔔'}</div>
+    <div style="font-size:52px;margin-bottom:14px;">${esc(n.icone||'🔔')}</div>
     <div style="font-size:19px;font-weight:800;color:#fff;margin-bottom:10px;font-family:var(--font-chord);">${esc(n.titulo)}</div>
     <div style="font-size:13px;color:var(--muted);line-height:1.65;">${esc(n.conteudo||'')}</div>`;
   document.getElementById('onb-cifrei-next').textContent = 'Entendido ✓';
@@ -8386,7 +8390,7 @@ function _exibirPushModal(n) {
 function _exibirBanner(n) {
   const banner = document.createElement('div');
   banner.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99998;background:var(--bg2);border:1px solid rgba(52,211,153,.3);border-radius:14px;padding:12px 18px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,.5);max-width:340px;width:90%;animation:fadeInDown .3s;';
-  banner.innerHTML = `<span style="font-size:22px;">${n.icone||'🔔'}</span><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">${esc(n.titulo)}</div><div style="font-size:11px;color:var(--muted);">${esc(n.conteudo||'')}</div></div><button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px;padding:4px;">✕</button>`;
+  banner.innerHTML = `<span style="font-size:22px;">${esc(n.icone||'🔔')}</span><div style="flex:1;"><div style="font-size:13px;font-weight:700;color:#fff;">${esc(n.titulo)}</div><div style="font-size:11px;color:var(--muted);">${esc(n.conteudo||'')}</div></div><button onclick="this.parentElement.remove()" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:16px;padding:4px;">✕</button>`;
   document.body.appendChild(banner);
   setTimeout(() => banner.remove(), 8000);
 }
@@ -8960,7 +8964,7 @@ function _buildEscalaCardHTML(escala, full=false) {
     const foto  = cache?.foto || '';
     const size  = isMin ? 64 : 52;
     const avatarHtml = foto
-      ? `<img src="${foto}" class="escala-avatar" style="width:${size}px;height:${size}px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+      ? `<img src="${_src(foto)}" class="escala-avatar" style="width:${size}px;height:${size}px;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
       : '';
     const letraHtml = `<div class="escala-avatar-letra" style="width:${size}px;height:${size}px;font-size:${isMin?24:18}px;background:${cor};${foto?'display:none;':''}">
       ${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
@@ -8990,7 +8994,7 @@ function _buildEscalaCardHTML(escala, full=false) {
     if (musicas.length) {
       repHtml = `<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(63,63,70,.25);">
         <div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;">🎵 ${escala._isProxima?'Repertório atual':'Repertório tocado'}</div>
-        ${musicas.map((m,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(63,63,70,.1);cursor:pointer;" onclick="abrirPreview('${esc((m.title||m.titulo||'')).replace(/'/g,"\\'")}')">
+        ${musicas.map((m,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(63,63,70,.1);cursor:pointer;" onclick="abrirPreview('${escJs(m.title||m.titulo)}')">
           <span style="font-size:10px;color:var(--faint);width:16px;text-align:center;">${i+1}</span>
           <span style="font-size:12px;font-weight:700;color:#e4e4e7;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.title||m.titulo||'')}</span>
         </div>`).join('')}
@@ -9080,7 +9084,7 @@ function _avatarMiniEscala(nome, size) {
   const av = _avatarsCache?.[(nome).toLowerCase().trim()];
   const cor = ['#34d399','#60a5fa','#fbbf24','#f87171','#c084fc','#fb923c'][nome.length % 6];
   if (av?.foto) {
-    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${av.foto});background-size:cover;background-position:center;flex-shrink:0;border:2px solid rgba(52,211,153,.3);"></div>`;
+    return `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${_src(av.foto)});background-size:cover;background-position:center;flex-shrink:0;border:2px solid rgba(52,211,153,.3);"></div>`;
   }
   return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:${size>36?16:13}px;font-weight:900;color:#000;flex-shrink:0;">${nome.charAt(0).toUpperCase()}</div>`;
 }
@@ -9103,9 +9107,9 @@ async function _renderEscalaSono() {
       const icone = _iconeEscala(f.funcao);
       const nomeKey = (f.nome || '').toLowerCase().trim();
       const euMesmo = nomeKey === meuNomeSono;
-      const btnMsg = euMesmo ? '' : `<button onclick="_callWhenReady('abrirModalMsgSono',['${esc(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 8px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
+      const btnMsg = euMesmo ? '' : `<button onclick="_callWhenReady('abrirModalMsgSono',['${escJs(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 8px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
       if (ministro) {
-        return `<div class="sono-member-row" data-nome="${nomeKey}" style="margin-bottom:4px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 10px;">
+        return `<div class="sono-member-row" data-nome="${esc(nomeKey)}" style="margin-bottom:4px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 10px;">
           ${av}
           <div style="flex:1;min-width:0;">
             <div style="font-size:14px;font-weight:900;color:#fff;">${esc(f.nome || '—')}</div>
@@ -9117,7 +9121,7 @@ async function _renderEscalaSono() {
           ${btnMsg}<span class="sono-online-dot" title="Online agora"></span>
         </div>`;
       }
-      return `<div class="sono-member-row" data-nome="${nomeKey}">
+      return `<div class="sono-member-row" data-nome="${esc(nomeKey)}">
         ${av}
         <div style="flex:1;min-width:0;">
           <div style="font-size:12px;font-weight:700;color:#e4e4e7;">${esc(f.nome || '—')}</div>
@@ -10998,7 +11002,7 @@ function _fecharChordPopup(e) {
 // previewIdx = estrofe visível no box (1 clique); stropheIdx = estrofe projetada (2 cliques)
 // bibleMode = { bookNum, chapNum, verseNum, verses, idx } quando está projetando versículo
 const _LT = { win: null, songIdx: -1, stropheIdx: -1, previewIdx: -1, strophes: [], blank: false, bibleMode: null, waitScreen: null };
-function _ltEsc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function _ltEsc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function _ltParsearEstrofes(letra) {
   if (!letra) return [];
