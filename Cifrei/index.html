@@ -2266,6 +2266,7 @@ window.addEventListener('unhandledrejection', function(e) {
 <script type="module">
 // Declarações das funções Firebase (preenchidas em initFirebase via dynamic import)
 let doc, setDoc, getDoc, getDocs, deleteDoc, collection, onSnapshot, initializeApp, getAuth, getFirestore, signInAnonymously;
+let _fbQuery, _fbWhere; // só no SDK modular (o compat usa ref.where)
 
 // ── CONFIGURAÇÃO PARA HOSPEDAR NO NETLIFY ──
 const MY_FIREBASE_CONFIG = {
@@ -2495,6 +2496,8 @@ async function initFirebase() {
     deleteDoc         = fsMod.deleteDoc;
     collection        = fsMod.collection;
     onSnapshot        = fsMod.onSnapshot;
+    _fbQuery          = fsMod.query;
+    _fbWhere          = fsMod.where;
   } catch(e) { console.warn('Firebase import falhou:', e.message); return false; }
 
   try {
@@ -2585,9 +2588,8 @@ async function startOnlinePresence() {
   await gravarAcesso();
 
   if(hbInterval) clearInterval(hbInterval);
-  if(_salasRefreshInterval) { clearInterval(_salasRefreshInterval); _salasRefreshInterval = null; }
   // Intervalo de 120s (antes: 60s) — economiza ~14.400 writes/dia com 20 usuários
-  hbInterval = setInterval(async () => { await ping(); await gravarAcesso(); }, 120000);
+  hbInterval = setInterval(async () => { if (document.hidden) return; await ping(); await gravarAcesso(); }, 120000);
   if(presenceUnsub) presenceUnsub();
   const collRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
   presenceUnsub = onSnapshot(collRef, (snap) => {
@@ -2890,7 +2892,7 @@ async function abrirSala(songIdx, tp) {
     });
     // Listener de visitantes — só para donos de sala (antes era global para todos)
     if (!_unsubSalasShared) {
-      _unsubSalasShared = onSnapshot(collection(fbDb, 'salas_shared'), (snap) => {
+      _unsubSalasShared = onSnapshot(_consultaRecentes('salas_shared'), (snap) => {
         snap.forEach(d => {
           const data = d.data();
           if (!data.ativo) return;
@@ -3121,21 +3123,21 @@ function sairDaSala(mostrarToast = true) {
 
 let _salasAtivas = {};
 let _unsubSalasShared = null;
-let _salasRefreshInterval = null;
+let _unsubSalasAtivas = null;
 
-// Leitura pontual de salas ativas — chamada na inicialização e a cada 30s
-async function _atualizarSalasAtivas() {
-  if (!fbDb) return;
-  try {
-    const snap = await getDocs(collection(fbDb, 'salas'));
-    _salasAtivas = {};
-    snap.forEach(d => { const data = d.data(); if (data.ativo) _salasAtivas[d.id] = data; });
-    renderPresence(_presenceUsers || []);
-  } catch(e) {}
+// Quem fecha o app sem avisar deixa a sala gravada com ativo:true para sempre.
+// Sem este corte cada aparelho relia TODAS elas e estourava a cota gratuita do Firestore.
+const SALA_VALIDADE_MS = 6 * 60 * 60 * 1000;
+
+function _consultaRecentes(nomeColecao) {
+  const ref = collection(fbDb, nomeColecao);
+  const desde = Date.now() - SALA_VALIDADE_MS;
+  if (typeof ref.where === 'function') return ref.where('ts', '>', desde); // SDK compat
+  return _fbQuery(ref, _fbWhere('ts', '>', desde));                        // SDK modular
 }
 
 async function escutarSalasAtivas() {
-  if (!fbDb || _salasRefreshInterval) return;
+  if (!fbDb) return;
   // config_turno: leitura única — muda só quando o ADM altera a config
   try {
     const cfgSnap = await getDoc(doc(fbDb, 'salas', 'config_turno'));
@@ -3146,9 +3148,13 @@ async function escutarSalasAtivas() {
     }
     if (document.getElementById('view-list')?.classList.contains('active')) renderList();
   } catch(e) {}
-  // salas: leitura imediata + refresh a cada 30s (substitui onSnapshot contínuo)
-  await _atualizarSalasAtivas();
-  _salasRefreshInterval = setInterval(_atualizarSalasAtivas, 30000);
+  // salas recentes em tempo real: só cobra leitura quando alguma muda
+  if (_unsubSalasAtivas) return;
+  _unsubSalasAtivas = onSnapshot(_consultaRecentes('salas'), (snap) => {
+    _salasAtivas = {};
+    snap.forEach(d => { const data = d.data(); if (data.ativo) _salasAtivas[d.id] = data; });
+    renderPresence(_presenceUsers || []);
+  }, () => { _unsubSalasAtivas = null; });
   // salas_shared: listener movido para abrirSala() — só ativo para donos de sala
 }
 let _presenceUsers = [];
