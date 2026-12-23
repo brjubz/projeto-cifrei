@@ -2626,7 +2626,7 @@ async function startOnlinePresence() {
     if (d.autor === fbUser?.uid) { _ultimoSetlistSync = ts; return; }
     _ultimoSetlistSync = ts;
     if (d.setlistContent) {
-      S.songs = parseSongs(d.setlistContent);
+      _trocarSetlist(parseSongs(d.setlistContent));
       // Persiste no cache local — garante que F5 reflita a mudança do peer
       _salvarCacheSetlist(d.setlistContent);
       try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
@@ -2662,7 +2662,7 @@ async function startOnlinePresence() {
           songs = parseSongs(txt);
           if (txt) { _salvarCacheSetlist(txt); try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {} }
         }
-        S.songs = songs;
+        _trocarSetlist(songs);
         document.getElementById('nav-cnt').textContent = S.songs.length || '';
         if (document.getElementById('view-list').classList.contains('active')) renderList();
         // Re-renderiza sonoplastia se estiver ativa
@@ -5186,10 +5186,34 @@ async function _gravarNoGist(conteudo) {
   } catch(e) { console.warn('Erro ao gravar Gist:', e.message); return false; }
 }
 
+// Lista trocada por outro aparelho: índice continua apontando para a mesma música
+function _trocarSetlist(novas) {
+  const aberta = S.songs[S.idx];
+  const lt = typeof _LT !== 'undefined' ? _LT : null;
+  const noTelao = lt ? S.songs[lt.songIdx] : null;
+  const extras = S.songs.filter(x => x._fromBanco); // músicas só do Transmissor
+  S.songs = novas || [];
+  extras.forEach(e => { if (!S.songs.some(x => x.title === e.title)) S.songs.push(e); });
+  if (aberta) {
+    const i = S.songs.findIndex(x => x.title === aberta.title);
+    if (i >= 0) S.idx = i;
+    else if (!S.preview && document.getElementById('view-reader')?.classList.contains('active')) S.preview = aberta; // saiu da lista: segue na tela
+  }
+  if (noTelao) lt.songIdx = S.songs.findIndex(x => x.title === noTelao.title);
+  if (document.getElementById('lctrl-overlay')?.classList.contains('open')) _ltRenderSongs();
+}
+
 async function _publicarMudancaSetlist() {
   // Constrói o conteúdo ANTES de esperar Firebase — garante que temos dados para salvar
   const localTs = Date.now();
-  const conteudo = S.songs.map(s => {
+  const lista = S.songs.filter(s => !s._fromBanco);
+  if (!S._bancoRaw && lista.some(s => !s.content)) {
+    try { S._bancoRaw = await _buscarBancoAtual(); } catch(e) {}
+  }
+  const conteudo = lista.map(s => {
+    const metaTags = [s.artist && `[ARTIST:${s.artist}]`, s.linkYT && `[LINK_YT:${s.linkYT}]`,
+      s.linkSP && `[LINK_SP:${s.linkSP}]`].filter(Boolean).map(t => t + '\n').join('');
+    const catTag = s.category ? `[CATEGORY:${s.category}]\n` : '';
     const tpTag = s.tp && s.tp !== 0 ? `[tp:${s.tp}]\n` : '';
 
     // verified: usa o do objeto OU consulta o banco como fallback
@@ -5221,7 +5245,7 @@ async function _publicarMudancaSetlist() {
 
     const addedByTag = s.addedBy ? `[addedBy:${s.addedBy}]\n` : '';
     const letraBlock = letra?.trim() ? `\n[LETRA]\n${letra.trim()}\n[/LETRA]` : '';
-    return `${title}\n${tpTag}${addedByTag}${content}${letraBlock}\n\n--END--`;
+    return `${title}\n${metaTags}${tpTag}${addedByTag}${catTag}${content}${letraBlock}\n\n--END--`;
   }).join('\n') || '___SETLIST_VAZIO___';
 
   // SEMPRE persiste localmente PRIMEIRO — garante que F5 reflita a mudança mesmo se Firebase falhar
@@ -9858,7 +9882,9 @@ function _criarReverb(ctx) {
   return conv;
 }
 
+let _padPedido = 0; // cada toque/parada invalida o que ainda estava carregando
 async function tocarPad(nota, btn) {
+  const pedido = ++_padPedido;
   // Para tudo que estiver tocando com crossfade
   if (_padOscs.length > 0 || _padAudioEl) {
     _fadeOutPad(1.5);
@@ -9885,13 +9911,14 @@ async function tocarPad(nota, btn) {
 
   // Verifica se tem MP3 gravado no Firebase
   const urls = await _carregarUrlsPads();
+  if (pedido !== _padPedido) return;
   const urlMp3 = urls && urls[nota];
 
   if (urlMp3) {
     // ── MODO MP3 ──────────────────────────────────────────────────────────────
     modoEl.textContent = '🎵 Pad gravado';
     modoEl.style.color = 'rgba(52,211,153,.8)';
-    _tocarPadMp3(nota, urlMp3);
+    _tocarPadMp3(nota, urlMp3, pedido);
   } else {
     // ── MODO SINTETIZADOR (fallback) ──────────────────────────────────────────
     modoEl.textContent = PAD_NOMES_MODO[_padModoAtual] + ' · Sintetizador';
@@ -9900,7 +9927,7 @@ async function tocarPad(nota, btn) {
   }
 }
 
-async function _tocarPadMp3(nota, url) {
+async function _tocarPadMp3(nota, url, pedido) {
   // Para sintetizador se estava rodando
   if (_padOscs.length) {
     _padOscs.forEach(({ osc }) => { try { osc.stop(); } catch(e){} });
@@ -9914,14 +9941,15 @@ async function _tocarPadMp3(nota, url) {
   }
 
   const audio = new Audio();
+  audio.crossOrigin = 'anonymous';
   audio.src = url;
   audio.loop = true;
   audio.volume = 0;
-  audio.crossOrigin = 'anonymous';
   _padAudioEl = audio;
 
   try {
     await audio.play();
+    if (pedido !== _padPedido) { audio.pause(); return; }
     // Fade in suave — 5 segundos
     const alvo = _padVolume * 0.85;
     const passos = 50, intervalo = 100;
@@ -9932,6 +9960,7 @@ async function _tocarPadMp3(nota, url) {
       audio.volume = Math.min(alvo, increment * step);
       if (step >= passos) clearInterval(fadeIn);
     }, intervalo);
+    audio._fadeIn = fadeIn;
 
     // Visualizador usando Web Audio conectado ao elemento
     if (!_padCtx || _padCtx.state === 'closed') {
@@ -9959,7 +9988,9 @@ async function _tocarPadMp3(nota, url) {
     _padDesenharCanvas();
 
   } catch(e) {
+    if (pedido !== _padPedido) return; // foi interrompido por outro toque
     console.warn('[pad] Erro ao tocar MP3, usando sintetizador:', e.message);
+    clearInterval(audio._fadeIn); audio.pause();
     _padAudioEl = null;
     _tocarPadSintetizador(nota);
   }
@@ -10033,6 +10064,7 @@ async function _fadeOutPad(duracao = 3) {
   if (_padAudioEl) {
     const audio = _padAudioEl;
     _padAudioEl = null;
+    clearInterval(audio._fadeIn);
     const vol = audio.volume;
     const passos = 30, intervalo = (duracao * 1000) / passos;
     const decrement = vol / passos;
@@ -10054,12 +10086,14 @@ async function _fadeOutPad(duracao = 3) {
 }
 
 async function pararPad() {
+  const pedido = ++_padPedido;
   if (_padCanvasRAF) { cancelAnimationFrame(_padCanvasRAF); _padCanvasRAF = null; }
 
   // Para MP3
   if (_padAudioEl) {
     const audio = _padAudioEl;
     _padAudioEl = null;
+    clearInterval(audio._fadeIn);
     const vol = audio.volume;
     const passos = 40, intervalo = 100;
     const decrement = vol / passos;
@@ -10078,8 +10112,10 @@ async function pararPad() {
     _padOscs = [];
     setTimeout(() => {
       oscsParaParar.forEach(({ osc }) => { try { osc.stop(); } catch(e){} });
+      if (pedido !== _padPedido) return; // já tocaram outro tom: não fecha o áudio
       if (_padCtx) _padCtx.close().catch(()=>{});
       _padCtx = null;
+      _padGainNode = null;
     }, 5000);
   }
   _padNotaAtual = null;
@@ -11075,13 +11111,17 @@ function abrirTransmitirLetras() {
   if (!overlay._keyHandler) {
     overlay._keyHandler = function(e) {
       if (!overlay.classList.contains('open')) return;
+      const alvo = e.target;
+      if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); _ltNavNext(); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); _ltNavPrev(); }
       else if (e.key === 'b' || e.key === 'B') _ltToggleBlank();
       else if (e.key === 'Escape') fecharTransmitirLetras();
     };
-    document.addEventListener('keydown', overlay._keyHandler);
   }
+  document.addEventListener('keydown', overlay._keyHandler); // repetir a mesma função não duplica
+  (_LT.extras || []).forEach(x => { if (!S.songs.some(s => s.title === x.title)) S.songs.push(x); });
   if (!S.songs.length) {
     const list = document.getElementById('lctrl-songs-list');
     if (list) list.innerHTML = '<div class="lctrl-song-noletras" style="padding:14px 16px;">Carregando repertório…</div>';
@@ -11105,6 +11145,13 @@ function fecharTransmitirLetras() {
   const overlay = document.getElementById('lctrl-overlay');
   overlay?.classList.remove('open');
   if (overlay?._keyHandler) document.removeEventListener('keydown', overlay._keyHandler);
+  // Músicas só do telão saem da setlist e voltam quando reabrir
+  _LT.extras = S.songs.filter(s => s._fromBanco);
+  if (_LT.extras.length) {
+    const atual = S.songs[_LT.songIdx];
+    S.songs = S.songs.filter(s => !s._fromBanco);
+    _LT.songIdx = S.songs.indexOf(atual);
+  }
   if (_LT.win && !_LT.win.closed) _LT.win.postMessage({ type: 'blank' }, '*');
 }
 
@@ -11225,6 +11272,7 @@ function _ltAbrirEditarLetra(songIdx) {
   const song = S.songs[songIdx];
   if (!song) return;
   _LT._editIdx = songIdx;
+  _LT._editSong = song;
   const modal = document.getElementById('lctrl-edit-modal');
   const ta    = document.getElementById('lctrl-edit-textarea');
   const sn    = document.getElementById('lctrl-edit-song-name');
@@ -11243,8 +11291,8 @@ function _ltFecharEditarLetra() {
 }
 
 async function _ltConfirmarSalvarLetra() {
-  const idx  = _LT._editIdx;
-  const song = S.songs[idx];
+  const song = _LT._editSong;
+  const idx  = S.songs.indexOf(song);
   if (!song) return;
   const ta   = document.getElementById('lctrl-edit-textarea');
   const btn  = document.getElementById('lctrl-edit-save-btn');
