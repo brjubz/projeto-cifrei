@@ -36,8 +36,7 @@ self.addEventListener('push', e => {
   const title = data.title || 'Cifrei';
   const options = {
     body: data.body || '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-96.png',
+    icon: '/icon-192.png',
     data: { url: data.url || '/' },
     vibrate: [200, 100, 200],
     tag: data.tag || 'cifrei-push',

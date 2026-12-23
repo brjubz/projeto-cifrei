@@ -1094,8 +1094,11 @@ async function _iniciarSemModulo() {
       var content = data.fields && data.fields.setlistContent && data.fields.setlistContent.stringValue;
       if (content && listEl) {
         // Parse simples para mostrar os títulos enquanto módulo carrega
-        var songs = content.split('\n').filter(function(l){ return l.startsWith('['); })
-          .map(function(l){ return (l.match(/\[([^\]]+)\]/) || [])[1]; }).filter(Boolean);
+        var songs = content.split('--END--').map(function(bloco){
+          var t = bloco.split('\n').map(function(l){ return l.trim(); }).filter(Boolean)[0] || '';
+          if (t === '___SETLIST_VAZIO___') return '';
+          return t.replace(/\s*\(verificado\)/i, '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }).filter(Boolean);
         if (songs.length) {
           listEl.innerHTML = songs.map(function(nome, i){
             return '<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06);color:#e4e4e7;font-size:15px;font-weight:600;font-family:var(--font-chord);display:flex;align-items:center;gap:12px;"><span style="color:#52525b;font-size:12px;min-width:20px;">'+(i+1)+'</span>'+nome+'</div>';
@@ -1289,6 +1292,7 @@ async function _btnEntrarClick() {
     if (dbg) dbg.textContent = '';
     _atualizarWelcomeCard();
     _push_init();
+    if (!localStorage.getItem('cifrei_onboarding_done') && window.mostrarOnboardingCifrei) window.mostrarOnboardingCifrei();
     // Firebase inicia em background
     if (typeof window.initFirebase === 'function') window.initFirebase();
   } catch(e) {
@@ -3894,6 +3898,18 @@ function _atualizarWelcomeCard() {
   card.style.display = 'flex';
 }
 
+// Sem internet o envio nunca responde: depois do prazo avisa e libera o botão
+function _comPrazo(p, ms = 8000) {
+  return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('Sem conexão — verifique a internet')), ms))]);
+}
+
+// Só abre endereço web (nunca "javascript:")
+function _linkSeguro(l) {
+  l = String(l || '').trim();
+  if (/^https?:\/\//i.test(l)) return l;
+  return /^[\w-]+(\.[\w-]+)+(\/|\?|$)/.test(l) ? 'https://' + l : '';
+}
+
 async function _carregarHomeAviso() {
   try {
     if (!fbDb || !window._fbDoc || !window._fbGetDoc) return;
@@ -3901,15 +3917,16 @@ async function _carregarHomeAviso() {
     if (!snap.exists()) return;
     const d = snap.data() || {};
     const msg = d.mensagem?.trim() || '';
-    if (!msg) return;
+    if (!msg || (d.ate && _hojeBR() > d.ate)) return; // aviso vencido não aparece
     const wrap     = document.getElementById('home-aviso-wrap');
     const textoEl  = document.getElementById('home-aviso-texto');
     const linkEl   = document.getElementById('home-aviso-link');
     const linkTxt  = document.getElementById('home-aviso-link-texto');
     if (!wrap || !textoEl) return;
     textoEl.textContent = msg;
-    if (d.link?.trim()) {
-      linkEl.href = d.link.trim();
+    const link = _linkSeguro(d.link);
+    if (link) {
+      linkEl.href = link;
       if (linkTxt && d.linkTexto?.trim()) linkTxt.textContent = d.linkTexto.trim();
       linkEl.style.display = 'inline-flex';
     }
@@ -7218,10 +7235,10 @@ async function abrirSonoplastia() {
     performEntranceAnimations();
     showView('sono');
     requestWakeLock();
-    if (!S.bancoCarregado) await carregarBanco();
     startOnlinePresence();
     _iniciarSono();
     _renderEscalaSono();
+    if (!S.bancoCarregado) carregarBanco(); // em segundo plano
     // Se ainda não tem songs, carrega o setlist (pode não ter sido carregado neste fluxo)
     if (!S.songs.length) {
       _renderSonoSetlistSkeleton();
@@ -7664,15 +7681,15 @@ async function atenderChamado(id) {
   if (!fbDb || !window._fbDoc || !window._fbSetDoc) return;
   const nome = localStorage.getItem('cifrei_username') || 'Sonoplasta';
   try {
-    await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', id), {
+    await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', id), {
       atendido: true, atendidoPor: nome, atendidoTs: Date.now()
-    }, { merge: true });
+    }, { merge: true }));
     showToast('Chamado atendido ✓');
     // Notifica o músico via sala
     if (fbDb && window._fbDoc && window._fbSetDoc) {
-      await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_resposta', id), {
+      await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_resposta', id), {
         id, atendidoPor: nome, ts: Date.now()
-      });
+      }));
     }
   } catch(e) {}
 }
@@ -7690,10 +7707,10 @@ async function enviarChamado(id) {
   const nome = localStorage.getItem('cifrei_username') || '?';
   try {
     const docId = `${id}_${Date.now()}`;
-    await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
+    await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
       id: docId, itemId: id, texto: item.texto, icone: item.icone,
       cor: item.cor, remetente: nome, ts: Date.now(), atendido: false
-    });
+    }));
     fecharPopupChamados();
     showToast('Chamado enviado! Aguarde o sonoplasta 🎚️');
     _escutarRespostaChamado(docId, item.texto);
@@ -7730,11 +7747,11 @@ async function enviarChamadoPersonalizado() {
   btn.textContent = '⏳ Enviando...'; btn.disabled = true;
   try {
     const docId = `custom_${Date.now()}`;
-    await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
+    await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
       id: docId, tipo: 'custom', icone: '✏️', texto,
       remetente: meuNome, ts: Date.now(), atendido: false,
       expiresAt: Date.now() + 2 * 60 * 60 * 1000
-    });
+    }));
     fecharPopupChamados();
     showToast('Chamado enviado! Aguarde o sonoplasta 🎚️');
     _escutarRespostaChamado(docId, texto);
@@ -7906,13 +7923,13 @@ async function enviarMsgSono() {
   try {
     const docId = `msg_${Date.now()}`;
     // Usa chamados_ativos (coleção já com permissão) com tipo='mensagem'
-    await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
+    await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', docId), {
       id: docId, tipo: 'mensagem',
       para: _sonoMsgDestinatario, de: meuNome, fotoRemetente: minhaFoto,
       texto, ts: Date.now(),
       expiresAt: Date.now() + 2 * 60 * 60 * 1000, // expira em 2 horas
       respondido: false, resposta: null, atendido: false
-    });
+    }));
     fecharModalMsgSono();
     showToast(`Mensagem enviada para ${_sonoMsgDestinatario} ✉️`);
     _escutarRespostaMsgSono(docId);
@@ -8230,8 +8247,8 @@ async function enviarRespostaTextoSono() {
   const texto = document.getElementById('sono-resp-texto-input').value.trim();
   if (!texto || !_sonoMsgDocId || !fbDb) return;
   try {
-    await window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', _sonoMsgDocId),
-      { respondido: true, resposta: 'texto', respostaTexto: texto, respondidoEm: Date.now() }, { merge: true });
+    await _comPrazo(window._fbSetDoc(window._fbDoc(fbDb, 'chamados_ativos', _sonoMsgDocId),
+      { respondido: true, resposta: 'texto', respostaTexto: texto, respondidoEm: Date.now() }, { merge: true }));
     fecharBolinhaMsg();
     _esconderBolinha();
   } catch(e) { showToast('Erro ao enviar', 'error'); }
@@ -8610,13 +8627,13 @@ async function salvarNomePerfil() {
     try {
       if (mudouNome) {
         const chaveAntiga = nomeAntigo.toLowerCase().trim().replace(/\s+/g, '_');
-        if (chaveAntiga) await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chaveAntiga));
+        if (chaveAntiga) await _comPrazo(deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chaveAntiga)));
       }
       const chaveNova = novoNome.toLowerCase().trim().replace(/\s+/g, '_');
-      await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chaveNova),
-        { name: novoNome, lastActive: Date.now(), uid: fbUser.uid }, { merge: true });
+      await _comPrazo(setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chaveNova),
+        { name: novoNome, lastActive: Date.now(), uid: fbUser.uid }, { merge: true }));
     } catch(e) {}
-    if (minhaSalaRef) { try { await setDoc(minhaSalaRef, { nome: novoNome }, { merge: true }); } catch(e) {} }
+    if (minhaSalaRef) { try { await _comPrazo(setDoc(minhaSalaRef, { nome: novoNome }, { merge: true })); } catch(e) {} }
   }
   await _sincronizarPerfil(novoNome, temNovaFoto ? _perfilNovaFotoBase64 : undefined);
   // Não deleta doc antigo — admin controla os cadastros
@@ -9213,7 +9230,7 @@ Object.assign(window, {
   abrirPainelNotas, fecharPainelNotas, salvarNota, removerNotaPrivada, removerNotaPublica,
   confirmarBoasVindas, voltarTelaInicial, _loginPreviewAvatar, _bancoPaginarPara, _limparErroBV, _loginViaRest,
   _atualizarWelcomeCard, _push_init, _push_ativar, _push_dispensar, _carregarSetlistAsync,
-  _enriquecerSetlistComLetras, carregarBanco, esc, _salvarLetraPermanente,
+  _enriquecerSetlistComLetras, carregarBanco, esc, _salvarLetraPermanente, mostrarOnboardingCifrei,
   S, // expõe estado global para diagnóstico
 });
 </script>
