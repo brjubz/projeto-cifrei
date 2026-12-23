@@ -2456,6 +2456,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 </div>
 
 <script>
+// Data de hoje em Brasília (toISOString usa UTC e vira o dia às 21h)
+function hojeBR(d) { return (d || new Date()).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }); }
 // ══════════════════════════════════════════
 //   CONFIGURAÇÕES PADRÃO
 // ══════════════════════════════════════════
@@ -2529,7 +2531,7 @@ async function initFirebaseAdm() {
     // ── Listener de acessos_app — filtrado por data de hoje (antes lia coleção inteira)
     if (_unsubAcessos) { _unsubAcessos(); _unsubAcessos = null; }
     _unsubAcessos = onSnapshot(
-      query(collection(fbDb, 'acessos_app'), where('data', '==', new Date().toISOString().slice(0, 10))),
+      query(collection(fbDb, 'acessos_app'), where('data', '==', hojeBR())),
       (snap) => {
         ADM.logsAtividade = [];
         snap.forEach(d => ADM.logsAtividade.push(d.data()));
@@ -2902,7 +2904,7 @@ async function registrarAtividadeAdm(nomeUsuario) {
     await window._fbSetDoc(window._fbDoc(fbDb, 'acessos_app', chave), {
       ts: Date.now(),
       user: nomeUsuario,
-      data: new Date().toISOString().slice(0,10),
+      data: hojeBR(),
       hora: new Date().getHours(),
       diaSemana: new Date().getDay()
     }, { merge: true });
@@ -2910,7 +2912,7 @@ async function registrarAtividadeAdm(nomeUsuario) {
 }
 
 // Data selecionada no filtro do card (padrão: hoje)
-let _dataFiltroAcesso = new Date().toISOString().slice(0, 10);
+let _dataFiltroAcesso = hojeBR();
 
 function renderOnlineHoje(dataFiltro) {
   if (dataFiltro) _dataFiltroAcesso = dataFiltro;
@@ -2919,7 +2921,7 @@ function renderOnlineHoje(dataFiltro) {
   if (!el) return;
 
   const dataAlvo = _dataFiltroAcesso;
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeBR();
   const ehHoje = dataAlvo === hoje;
 
   // Filtra logs do dia selecionado
@@ -3031,7 +3033,7 @@ function offsetData(dias) {
   const d = new Date(_dataFiltroAcesso + 'T12:00:00');
   d.setDate(d.getDate() + dias);
   const nova = d.toISOString().slice(0, 10);
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeBR();
   return nova > hoje ? hoje : nova;
 }
 
@@ -4372,7 +4374,7 @@ function _domingoAtualOuPassado() {
   // Retorna a data da ESCALA ATIVA — ou seja, a próxima escala programada no cache
   // Se não houver cache, usa o domingo mais recente
   if (_escalasAdmCache?.length) {
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = hojeBR();
     // Busca a escala mais próxima (>= hoje) — essa é a escala vigente
     const escalasOrdenadas = _escalasAdmCache.filter(e => e.data).sort((a,b) => a.data.localeCompare(b.data));
     const escalaAtiva = escalasOrdenadas.find(e => e.data >= hoje) || escalasOrdenadas[escalasOrdenadas.length - 1];
@@ -4383,7 +4385,7 @@ function _domingoAtualOuPassado() {
   const diaSemana = hoje.getDay();
   const domingo = new Date(hoje);
   domingo.setDate(hoje.getDate() - diaSemana);
-  return domingo.toISOString().slice(0, 10);
+  return hojeBR(domingo);
 }
 
 async function salvarHistoricoSetlist(setlist) {
@@ -4657,7 +4659,7 @@ function checarEnvioAutomaticoAoAbrir() {
 
   // Snapshot de 12h: salva repertório sem zerar (caso admin abra depois das 12h)
   if (now.getDay() === 0 && now.getHours() >= 12 && now.getHours() < 23) {
-    const hoje = now.toISOString().slice(0, 10);
+    const hoje = hojeBR(now);
     const ultimoSnap = localStorage.getItem('adm_snapshot_12h_data');
     if (ultimoSnap !== hoje && ADM.setlist?.length) {
       salvarHistoricoSetlist(ADM.setlist).then(() => {
@@ -4688,7 +4690,7 @@ function checarEnvioAutomaticoLoop() {
 
   // Snapshot domingo às 12h00 — salva repertório sem zerar
   if (now.getDay() === 0 && now.getHours() === 12 && now.getMinutes() === 0) {
-    const hoje = now.toISOString().slice(0, 10);
+    const hoje = hojeBR(now);
     const ultimoSnap = localStorage.getItem('adm_snapshot_12h_data');
     if (ultimoSnap !== hoje && ADM.setlist?.length) {
       salvarHistoricoSetlist(ADM.setlist).then(() => {
@@ -5670,7 +5672,7 @@ async function _iaGetContextoDados() {
   }).join('\n\n');
 
   // ── Dados do Dashboard ─────────────────────────────────────────────────────
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = hojeBR();
   const logs = ADM.logsAtividade || [];
 
   // Online hoje
@@ -6712,7 +6714,7 @@ async function _executarBackupGist(comToast = true) {
   const cfg = getCfg();
   const backup = await coletarDadosBackup();
   const conteudo = JSON.stringify(backup, null, 2);
-  const dataStr = new Date().toISOString().slice(0,10);
+  const dataStr = hojeBR();
 
   // Verifica se já tem um Gist de backup criado
   let gistId = localStorage.getItem(BACKUP_GIST_KEY);
@@ -6871,7 +6873,7 @@ async function downloadBackupJSON() {
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const dataStr = new Date().toISOString().slice(0,10);
+    const dataStr = hojeBR();
     a.href = url; a.download = `backup_cifrei_${dataStr}.json`;
     document.body.appendChild(a); a.click();
     document.body.removeChild(a); URL.revokeObjectURL(url);
@@ -6965,7 +6967,7 @@ async function restaurarBackup() {
 function goToBackup() {
   _renderBackupStatus();
   carregarHistoricoBackup();
-  const hoje = new Date().toISOString().slice(0,10);
+  const hoje = hojeBR();
   const el = document.getElementById('backup-data-hoje');
   if (el) el.textContent = hoje;
 }
@@ -7088,7 +7090,7 @@ async function renderProximaEscalaAdm() {
     if (!lista.length) { el.innerHTML = '<div style="color:#a1a1aa;font-size:13px;text-align:center;padding:12px;">Nenhuma escala cadastrada</div>'; return; }
 
     // Sempre seleciona a próxima ao carregar
-    const hoje = new Date().toISOString().slice(0,10);
+    const hoje = hojeBR();
     const idxProxima = lista.findIndex(e => (e.data||'') >= hoje);
     _escalaSelecionadaIdx = idxProxima >= 0 ? idxProxima : lista.length - 1;
 
@@ -7135,7 +7137,7 @@ function _renderDashEscalaChips(lista, hoje) {
   if (!filtrosEl || !lista?.length) return;
   const PAGE = 9;
   const total = lista.length;
-  const idxProxima = lista.findIndex(e => (e.data||'') >= (hoje || new Date().toISOString().slice(0,10)));
+  const idxProxima = lista.findIndex(e => (e.data||'') >= (hoje || hojeBR()));
   const centro = idxProxima >= 0 ? idxProxima : total - 1;
   if (_escalaDashPage === 0 && centro >= PAGE) _escalaDashPage = Math.floor(centro / PAGE);
   const start = _escalaDashPage * PAGE;
@@ -7178,7 +7180,7 @@ function _renderEscalaAdmCard(escala) {
   if (!el || !escala) return;
   const funcoes = escala.funcoes || [];
   const COLORS = ['#34d399','#60a5fa','#fbbf24','#f87171','#c084fc','#fb923c'];
-  const hoje = (_escalasAdmCache._hoje) || new Date().toISOString().slice(0,10);
+  const hoje = (_escalasAdmCache._hoje) || hojeBR();
   const isPast = (escala.data||'') < hoje;
   const dataFmt = new Date((escala.data||'')+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
@@ -7304,7 +7306,7 @@ async function carregarEscalas() {
       return;
     }
 
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = hojeBR();
     // Próximas = domingo atual ou futuro (a partir de hoje)
     // Histórico = escalas cujo domingo já passou
     const proximas = lista.filter(e => e.data >= hoje);
@@ -7531,7 +7533,7 @@ async function abrirModalEscala(id) {
     const hoje = new Date();
     const diasAteDom = (7 - hoje.getDay()) % 7 || 7;
     const proxDom = new Date(hoje); proxDom.setDate(hoje.getDate() + diasAteDom);
-    dataInput.value = proxDom.toISOString().slice(0, 10);
+    dataInput.value = hojeBR(proxDom);
     obsInput.value = '';
     membrosEl.innerHTML = '';
     // Funções padrão
@@ -8372,7 +8374,7 @@ async function _preencherSelectEscalas() {
   if (!sel || !fbDb || !window._fbGetDocs) return;
   try {
     const snap = await window._fbGetDocs(window._fbCollection(fbDb, 'escalas'));
-    const hoje = new Date().toISOString().slice(0,10);
+    const hoje = hojeBR();
     const escalas = [];
     snap.forEach(d => { const e = d.data(); if (e.data >= hoje) escalas.push(e.data); });
     escalas.sort();

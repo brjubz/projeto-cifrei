@@ -863,6 +863,8 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .resumo-ok-btn.ebd:hover { background: #fcd34d; transform: scale(1.02); }
 .resumo-ok-btn.culto { background: var(--culto-color); color: #000; }
 .resumo-ok-btn.culto:hover { background: #d8b4fe; transform: scale(1.02); }
+.resumo-aviso { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 10px; line-height: 1.5; }
+.resumo-skip-btn { width: 100%; margin-top: 8px; padding: 11px; border-radius: 12px; border: 1px solid var(--bg3); background: transparent; color: var(--muted); cursor: pointer; font-family: var(--font-chord); font-weight: 700; font-size: 13px; }
 
 /* ── FAB ─────────────────────────────────── */
 .fab-wrap{position:fixed;bottom:20px;right:18px;z-index:100;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;}
@@ -1339,7 +1341,9 @@ window.addEventListener('unhandledrejection', function(e) {
     </div>
     <div class="resumo-modal-body" id="resumo-modal-body"></div>
     <div class="resumo-modal-footer">
-      <button class="resumo-ok-btn" id="resumo-ok-btn" onclick="fecharResumoModal()">Amém! 🙌</button>
+      <div class="resumo-aviso" id="resumo-aviso"></div>
+      <button class="resumo-ok-btn" id="resumo-ok-btn" onclick="fecharResumoModal(true)">Amém! 🙌</button>
+      <button class="resumo-skip-btn" onclick="fecharResumoModal(false)">Era só ensaio (só fechar)</button>
     </div>
   </div>
 </div>
@@ -2564,7 +2568,7 @@ async function startOnlinePresence() {
 
   // ── Registra acesso em acessos_app (fonte do dashboard do ADM) ────────────
   // Chave por minuto: captura cada abertura individual do app
-  const dataHoje = new Date().toISOString().slice(0, 10);
+  const dataHoje = _hojeBR();
   const horaAtual = new Date().getHours();
   const minutoAtual = new Date().getMinutes();
   const chaveAcesso = `${dataHoje}_${String(horaAtual).padStart(2,'0')}${String(minutoAtual).padStart(2,'0')}_${presenceKey.slice(-8)}`;
@@ -3411,7 +3415,7 @@ function _gerarMensagemHome() {
   // Detecta função na próxima escala usando nome completo
   let isMin = false;
   if (_escalasCache && _escalasCache.length && nomeComp) {
-    const hojeStr2 = new Date().toISOString().slice(0, 10);
+    const hojeStr2 = _hojeBR();
     const prox2 = _escalasCache.filter(e => (e.data||'') >= hojeStr2).sort((a,b) => (a.data||'').localeCompare(b.data||''))[0];
     if (prox2) {
       const meFuncao = (prox2.funcoes||[]).find(f => (f.nome||'').toLowerCase().trim() === nomeComp);
@@ -3825,7 +3829,7 @@ function _atualizarWelcomeCard() {
     let funcaoEscalaLabel = '';
     const nomeCompBadge = (localStorage.getItem('cifrei_username') || '').toLowerCase().trim();
     if (_escalasCache && _escalasCache.length && nomeCompBadge) {
-      const hojeStrB = new Date().toISOString().slice(0, 10);
+      const hojeStrB = _hojeBR();
       const proxB = _escalasCache.filter(e => (e.data||'') >= hojeStrB).sort((a,b) => (a.data||'').localeCompare(b.data||''))[0];
       if (proxB) {
         const meB = (proxB.funcoes||[]).find(f => (f.nome||'').toLowerCase().trim() === nomeCompBadge);
@@ -3857,7 +3861,7 @@ function _atualizarWelcomeCard() {
     // Chip escala: cruza escalasCache com nome do usuário
     let chipEscalaDone = false;
     if (_escalasCache && _escalasCache.length) {
-      const hojeStr = new Date().toISOString().slice(0, 10);
+      const hojeStr = _hojeBR();
       const nomeComp = (localStorage.getItem('cifrei_username') || '').toLowerCase().trim();
       const proxEscala = _escalasCache
         .filter(e => (e.data || '') >= hojeStr && (e.funcoes || []).some(f => (f.nome || '').toLowerCase().trim() === nomeComp))
@@ -3976,6 +3980,11 @@ function getTurnoInfo() {
   return { limiteEBD, totalSongs, ebdSongs, cultoSongs };
 }
 
+// Data de hoje em Brasília (toISOString usa UTC e vira o dia às 21h)
+function _hojeBR() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}
+
 function getTurnoDoIdx(idx) {
   if (S.preview) return null;
   const { limiteEBD } = getTurnoInfo();
@@ -4077,41 +4086,69 @@ function finalizarLouvor() {
   // Reinicia o timer deste turno para próximo uso
   turnoTimers[turno].elapsed = 0;
   turnoTimers[turno].start = null;
+  // Só zera depois do último turno: a divisão Manhã/Noite é pela posição na lista,
+  // então tirar as músicas da manhã antes faria a noite virar "manhã".
+  const zerar = turno === 'culto' || S.songs.length <= getTurnoInfo().limiteEBD;
+  document.getElementById('resumo-aviso').textContent = zerar
+    ? 'Salva no histórico e zera a setlist para todos.'
+    : 'Salva a manhã no histórico. A lista só é zerada ao finalizar a noite.';
   // Guarda dados para salvar no histórico ao fechar o modal
   window._pendingFinalizacao = {
     turno,
-    data: new Date().toISOString().slice(0, 10),
-    musicas: songs.map(s => ({ title: s.title, artist: s.artist || '' }))
+    zerar,
+    data: _hojeBR(),
+    musicas: songs.map(s => ({ title: s.title || '', artist: s.artist || '', key: s.key || '', verified: s.verified === true }))
   };
   overlay.classList.add('show');
 }
 
-async function fecharResumoModal() {
+// Junta o turno ao registro do dia, no mesmo formato que o Admin e o reset de domingo usam
+async function _salvarHistoricoTurno(pf) {
+  if (!fbDb || !window._fbDoc || !window._fbSetDoc) return false;
+  try {
+    const ref = window._fbDoc(fbDb, 'historico_setlists', pf.data);
+    let musicas = [];
+    try {
+      const snap = await window._fbGetDoc(ref);
+      if (snap.exists()) musicas = snap.data().musicas || [];
+    } catch(e) {}
+    for (const m of pf.musicas) {
+      if (!musicas.some(x => (x.title || '').toLowerCase() === m.title.toLowerCase())) musicas.push(m);
+    }
+    await window._fbSetDoc(ref, {
+      data: pf.data,
+      dataFormatada: new Date(pf.data + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+      musicas, total: musicas.length, timestamp: Date.now()
+    });
+    // Invalida caches de histórico/recentes para recarregar na próxima consulta
+    _musicasRecentes = null;
+    _historicoSetlistsRaw = null;
+    try { sessionStorage.removeItem(_HIST_CACHE_KEY); } catch(e) {}
+    return true;
+  } catch(e) { console.warn('[finalizar] Erro ao salvar histórico:', e); return false; }
+}
+
+async function fecharResumoModal(salvar) {
   document.getElementById('resumo-modal-overlay').classList.remove('show');
 
   const pf = window._pendingFinalizacao;
   window._pendingFinalizacao = null;
 
-  if (pf) {
-    // 1. Salva no Firestore historico_setlists
-    if (fbDb && window._fbDoc && window._fbSetDoc) {
-      try {
-        const docId = `${pf.data}_${pf.turno}_${Date.now()}`;
-        await window._fbSetDoc(window._fbDoc(fbDb, 'historico_setlists', docId), {
-          data: pf.data, turno: pf.turno, musicas: pf.musicas, ts: Date.now()
-        });
-        // Invalida caches de histórico/recentes para recarregar na próxima consulta
-        _musicasRecentes = null;
-        _historicoSetlistsRaw = null;
-        try { sessionStorage.removeItem(_HIST_CACHE_KEY); } catch(e) {}
-      } catch(e) { console.warn('[finalizar] Erro ao salvar histórico:', e); }
+  if (pf && salvar) {
+    const salvou = await _salvarHistoricoTurno(pf);
+    if (!salvou) {
+      // Sem histórico gravado não zera: nada se perde e dá para tentar de novo
+      showToast('⚠️ Sem conexão — a setlist não foi zerada');
+    } else if (pf.zerar) {
+      S.songs = [];
+      S.idx = -1;
+      _publicarMudancaSetlist(); // fire-and-forget — UI não bloqueia
+      renderList();
+      document.getElementById('nav-cnt').textContent = 0;
+      showToast('Histórico salvo e setlist zerada ✓');
+    } else {
+      showToast('Manhã salva no histórico ✓');
     }
-
-    // 2. Zera o setlist
-    S.songs = [];
-    S.idx = -1;
-    _salvarCacheSetlist('___SETLIST_VAZIO___');
-    _publicarMudancaSetlist(); // fire-and-forget — UI não bloqueia
   }
 
   leaveReader();
@@ -4426,7 +4463,7 @@ async function _carregarSetlistAsync() {
   } catch(e) {}
 
   // 1b. REST direto googleapis.com (fallback Chrome/browsers sem bloqueio)
-  if (!songs?.length) {
+  if (rawContent === null) {
     try {
       const PROJECT = 'cifrei-e37f6';
       const r = await Promise.race([
@@ -4446,7 +4483,7 @@ async function _carregarSetlistAsync() {
   }
 
   // 2. Fallback: Gist via proxy Netlify (mais confiável em Opera/Safari)
-  if (!songs?.length) {
+  if (rawContent === null) {
     try {
       const r = await Promise.race([
         fetch(`/proxy/gist/${GIST_ID_SETLIST}/raw?t=${Date.now()}`),
@@ -4457,7 +4494,7 @@ async function _carregarSetlistAsync() {
   }
 
   // 3. Fallback: URL direta do GitHub
-  if (!songs?.length) {
+  if (rawContent === null) {
     try {
       const r = await Promise.race([
         fetch(`https://gist.githubusercontent.com/brjubz/${GIST_ID_SETLIST}/raw?t=${Date.now()}`),
@@ -5172,7 +5209,7 @@ async function _publicarMudancaSetlist() {
     const addedByTag = s.addedBy ? `[addedBy:${s.addedBy}]\n` : '';
     const letraBlock = letra?.trim() ? `\n[LETRA]\n${letra.trim()}\n[/LETRA]` : '';
     return `${title}\n${tpTag}${addedByTag}${content}${letraBlock}\n\n--END--`;
-  }).join('\n');
+  }).join('\n') || '___SETLIST_VAZIO___';
 
   // SEMPRE persiste localmente PRIMEIRO — garante que F5 reflita a mudança mesmo se Firebase falhar
   _salvarCacheSetlist(conteudo);
@@ -6115,7 +6152,7 @@ async function _registrarAtividadeSetlist(descricao) {
     try {
       await window._fbSetDoc(window._fbDoc(fbDb, 'acessos_app', `setlist_${Date.now()}_${(user).replace(/\s/g,'_')}`), {
         ts: Date.now(), user, descricao, tipo: 'setlist',
-        data: new Date().toISOString().slice(0,10),
+        data: _hojeBR(),
         hora: new Date().getHours(), diaSemana: new Date().getDay()
       });
     } catch(e) {}
@@ -6135,7 +6172,7 @@ async function _registrarAtividadeFirestore(descricao, nomeUsuario) {
   try {
     await window._fbSetDoc(window._fbDoc(fbDb, 'acessos_app', `ativ_${Date.now()}_${user.replace(/\s/g,'_')}`), {
       ts: Date.now(), user, descricao, tipo: 'edicao',
-      data: new Date().toISOString().slice(0,10)
+      data: _hojeBR()
     });
     await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_atividade'), { msg, user, ts: Date.now() });
   } catch(e) {}
@@ -8253,7 +8290,7 @@ async function _notifDeveExibir(n) {
       return minAtual >= minIni && minAtual <= minFim;
     }
     case 'data_especifica': {
-      const hoje = agora.toISOString().slice(0,10);
+      const hoje = agora.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
       if (n.data_inicio && hoje < n.data_inicio) return false;
       if (n.data_fim && hoje > n.data_fim) return false;
       if (!n.data_fim && n.data_inicio && hoje !== n.data_inicio) return false;
@@ -8646,7 +8683,7 @@ async function _carregarEscalas() {
   }
 }
 function _proximaDomingoEscala(escalas) {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const hoje = _hojeBR();
   return escalas.find(e => e.data >= hoje) || escalas[escalas.length - 1] || null;
 }
 
@@ -8682,7 +8719,7 @@ async function _renderEscalaView(escalas) {
   const track = document.getElementById('escala-track');
   if (!stage || !track) return;
 
-  const hoje     = new Date().toISOString().slice(0, 10);
+  const hoje     = _hojeBR();
   const proximas = escalas.filter(e => (e.data||'') >= hoje).sort((a,b) => a.data.localeCompare(b.data));
   const passadas = escalas.filter(e => (e.data||'') <  hoje).sort((a,b) => b.data.localeCompare(a.data));
   const limite30 = new Date(); limite30.setDate(limite30.getDate()-30);
@@ -8880,7 +8917,7 @@ function _deckSetupSwipe(stage) {
 }
 
 function _buildEscalaCardHTML(escala, full=false) {
-  const hoje   = new Date().toISOString().slice(0,10);
+  const hoje   = _hojeBR();
   const isPast = (escala.data||'') < hoje;
   const dataFmt = _formatarDataEscala(escala.data);
   const funcoes = escala.funcoes || [];
