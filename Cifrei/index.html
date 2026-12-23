@@ -2678,14 +2678,14 @@ async function startOnlinePresence() {
       if (tipo === 'banco' || tipo === 'ambos') {
         // Invalida cache local
         try { localStorage.removeItem(BANCO_CACHE_KEY); localStorage.removeItem(BANCO_CACHE_TS); } catch(e) {}
-        // Se o sinal já vem com o banco embutido, usa direto (sem esperar CDN do Gist)
-        if (data.bancoContent) {
-          _aplicarBancoRaw(data.bancoContent);
-          _salvarCacheBanco(data.bancoContent);
+        // Busca a versão atual pela API (o link raw passa por cache e viria velho)
+        try {
+          const atual = await _buscarBancoAtual();
+          _aplicarBancoRaw(atual);
+          _salvarCacheBanco(atual);
           _enriquecerSetlistComLetras();
           if (document.getElementById('view-banco')?.classList.contains('active')) renderBanco(S.banco, false);
-        } else {
-          // Fallback: rebusca do Gist
+        } catch(e) {
           S.bancoCarregado = false; S.banco = [];
           await _carregarBancoSilencioso();
           if (document.getElementById('view-banco')?.classList.contains('active')) await carregarBanco();

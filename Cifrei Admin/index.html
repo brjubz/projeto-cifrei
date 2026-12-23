@@ -2601,11 +2601,7 @@ async function sinalizarUpdate(tipo = 'setlist') {
     const payload = { updatedAt: Date.now(), tipo, savedBy: 'adm' };
     // Embute o conteúdo no sinal → app não precisa esperar o CDN do Gist
     if (tipo === 'setlist' || tipo === 'ambos') {
-      payload.setlistContent = songsToRaw(ADM.setlist);
-    }
-    // Embute banco no sinal — evita delay de CDN do Gist
-    if (tipo === 'banco' || tipo === 'ambos') {
-      payload.bancoContent = songsToRaw(ADM.banco);
+      payload.setlistContent = ADM.setlist.length ? songsToRaw(ADM.setlist) : '___SETLIST_VAZIO___';
     }
     await window._fbSetDoc(ref, payload);
   } catch(e) {
@@ -3182,6 +3178,7 @@ const ADM = {
   usuarioAtual: null,
   usuariosOnline: [],
   bancoCarregado: false,
+  bancoBase: new Map(),
   logsAtividade: [],
   curtidas: [],
 };
@@ -3562,6 +3559,7 @@ function formatarHora(d) {
 //   PARSING
 // ══════════════════════════════════════════
 function parseSongs(raw) {
+  if (!raw || raw.trim() === '___SETLIST_VAZIO___') return []; // marcador de lista vazia
   const blocks = raw.split('--END--');
   const res = [];
   for (const b of blocks) {
@@ -3643,21 +3641,30 @@ function firstChord(txt) {
 // Cache dos nomes de arquivo de cada Gist (detectado na primeira escrita)
 const gistFilenames = {};
 
+// Versão atual pela API. Acima de 1 MB a API corta o texto (truncated) e
+// aí o raw_url aponta para a revisão exata — nunca usar o pedaço cortado.
+async function fetchGistAtual(gistId) {
+  const cfg = getCfg();
+  const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+    cache: 'no-store', headers: { 'Authorization': `token ${cfg.token}` }
+  });
+  if (!res.ok) throw new Error(`Erro ${res.status} ao carregar Gist`);
+  const arq = Object.values((await res.json()).files || {})[0];
+  if (!arq) throw new Error('Gist vazio');
+  if (!arq.truncated) return arq.content || '';
+  const raw = await fetch(arq.raw_url);
+  if (!raw.ok) throw new Error(`Erro ${raw.status} ao carregar Gist`);
+  return raw.text();
+}
+
+// Para mostrar na tela: se a API falhar, aceita o link raw (pode ter até 5 min de atraso)
 async function fetchGist(gistId) {
-  const url = `https://gist.githubusercontent.com/brjubz/${gistId}/raw?t=${Date.now()}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    // Tenta via API do GitHub como fallback
-    const cfg = getCfg();
-    const res2 = await fetch(`https://api.github.com/gists/${gistId}`, {
-      headers: { 'Authorization': `token ${cfg.token}` }
-    });
-    if (!res2.ok) throw new Error(`Erro ${res.status} ao carregar Gist`);
-    const data = await res2.json();
-    const fname = Object.keys(data.files||{})[0];
-    return data.files[fname]?.content || '';
+  try { return await fetchGistAtual(gistId); }
+  catch(e) {
+    const res = await fetch(`https://gist.githubusercontent.com/brjubz/${gistId}/raw?t=${Date.now()}`);
+    if (!res.ok) throw e;
+    return res.text();
   }
-  return res.text();
 }
 
 async function getGistFilename(gistId) {
@@ -3980,6 +3987,7 @@ async function carregarBanco() {
       if (!visto.has(k)) { visto.add(k); ADM.banco.push(s); }
     }
     ADM.banco.sort((a, b) => a.title.localeCompare(b.title, 'pt'));
+    ADM.bancoBase = _fotografiaBanco(ADM.banco);
     ADM.bancoFiltrado = ADM.banco;
     ADM.bancoCarregado = true;
     renderBancoAdm();
@@ -4236,18 +4244,70 @@ function removerDobancoModal() {
   addAtividade(`Música <strong>"${nome}"</strong> removida do banco`, 'red');
 }
 
-async function salvarBanco() {
+// Grava juntando o que mudou AQUI com a versão atual do Gist. Assim o painel
+// aberto há horas não apaga o que o app (ou outra pessoa) salvou nesse meio tempo.
+const CAMPOS_MUSICA = ['title','verified','content','letra','artist','linkYT','linkSP'];
+const _chaveTitulo = t => String(t || '').toLowerCase().trim();
+const _blocoMusica = s => songsToRaw([s]).replace(/\s*--END--\s*$/, '');
+const _fotografiaBanco = lista => new Map(lista.map(s => [s, { ...s }]));
+const _mudouMusica = (s, orig) => !orig || CAMPOS_MUSICA.some(c => (s[c] ?? '') !== (orig[c] ?? ''));
+
+function mesclarBanco(rawAtual, locais, base) {
+  const blocos = rawAtual.split('--END--').map(t => t.trim()).filter(Boolean);
+  const vivos = new Set(locais);
+  const lidas = new Map(); // título como foi lido -> { orig, local }
+  for (const [obj, orig] of base) lidas.set(_chaveTitulo(orig.title), { orig, local: vivos.has(obj) ? obj : null });
+  const novas = new Map(locais.filter(s => !base.has(s)).map(s => [_chaveTitulo(s.title), s]));
+  const usadas = new Set();
+  const saida = [];
+  for (const bloco of blocos) {
+    const remota = parseSongs(bloco)[0];
+    const chave = _chaveTitulo(remota.title);
+    const item = lidas.get(chave);
+    if (item) {
+      lidas.delete(chave);               // homônimas seguintes passam intactas
+      if (!item.local) continue;         // apagada aqui
+      usadas.add(item.local);
+      const mudou = CAMPOS_MUSICA.filter(c => (item.local[c] ?? '') !== (item.orig[c] ?? ''));
+      if (!mudou.length) { saida.push([remota.title, bloco]); continue; }
+      const final = { ...remota };
+      mudou.forEach(c => final[c] = item.local[c]);
+      saida.push([final.title, _blocoMusica(final)]);
+    } else if (!novas.has(chave)) {
+      saida.push([remota.title, bloco]); // criada em outro aparelho
+    }                                    // senão: a versão nova daqui substitui
+  }
+  for (const s of locais) {
+    // nova aqui, ou editada aqui enquanto era apagada em outro lugar
+    if (!usadas.has(s) && _mudouMusica(s, base.get(s))) saida.push([s.title, _blocoMusica(s)]);
+  }
+  saida.sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+  return saida.map(x => x[1]).join('\n\n--END--\n\n') + '\n\n--END--\n';
+}
+
+// Uma gravação por vez; devolve true só se o GitHub confirmou
+let _filaBanco = Promise.resolve();
+function salvarBanco() { return (_filaBanco = _filaBanco.then(_salvarBancoAgora, _salvarBancoAgora)); }
+
+async function _salvarBancoAgora() {
   try {
     const cfg = getCfg();
     if (!cfg.token) throw new Error('Token não configurado');
-    const raw = songsToRaw(ADM.banco);
-    await updateGist(cfg.gistBanco, raw, 'banco.txt');
+    if (!ADM.bancoCarregado) throw new Error('Banco ainda não carregado — abra a aba Banco');
+    const atual = await fetchGistAtual(cfg.gistBanco);
+    if (atual.split('--END--').length < 2) throw new Error('Banco do servidor veio inválido');
+    const foto = _fotografiaBanco(ADM.banco);
+    await updateGist(cfg.gistBanco, mesclarBanco(atual, ADM.banco, ADM.bancoBase), 'banco.txt');
+    ADM.bancoBase = foto;
     showToast(`Banco salvo — ${ADM.banco.length} músicas ✓`);
     addAtividade(`Banco de músicas salvo — <strong>${ADM.banco.length} músicas</strong>`, 'green');
     atualizarStats();
     sinalizarUpdate('banco'); // notifica o app em tempo real
+    return true;
   } catch (e) {
-    showToast('Erro ao salvar banco: ' + e.message, 'error');
+    showToast('Erro ao salvar banco: ' + e.message, 'error', 6000);
+    addAtividade('Erro ao salvar banco: ' + esc(e.message), 'red');
+    return false;
   }
 }
 
@@ -4294,7 +4354,7 @@ async function executarImport() {
 
   if (novas > 0) {
     try {
-      await salvarBanco();
+      if (!await salvarBanco()) throw new Error('não confirmado pelo servidor');
       showToast(`${novas} música(s) importada(s)! ${dupla > 0 ? `(${dupla} duplicada(s) ignorada(s))` : ''}`);
       addAtividade(`Importação concluída: <strong>${novas} novas músicas</strong>`, 'green');
     } catch(e) {
@@ -4334,18 +4394,24 @@ async function enviarSetlistParaBanco() {
     // ── Salva histórico no Firebase ANTES de zerar ──
     await salvarHistoricoSetlist(ADM.setlist);
 
+    if (!ADM.bancoCarregado) await carregarBanco();
+    if (!ADM.bancoCarregado) throw new Error('Não foi possível carregar o banco');
+
     const adicionadas = [];
     for (const s of ADM.setlist) {
       const existe = ADM.banco.some(b => b.title.toLowerCase() === s.title.toLowerCase());
-      if (!existe) { ADM.banco.push({...s}); adicionadas.push(s.title); }
+      if (!existe) { ADM.banco.push({ ...s, content: (s.content || '').replace(/^\[tp:-?\d+\]\n?/, '') }); adicionadas.push(s.title); }
     }
     ADM.banco.sort((a, b) => a.title.localeCompare(b.title, 'pt'));
 
-    const rawBanco = songsToRaw(ADM.banco);
-    await updateGist(cfg.gistBanco, rawBanco, 'banco.txt');
+    if (!await salvarBanco()) throw new Error('Banco não salvo — setlist mantido');
 
     ADM.setlist = [];
-    await updateGist(cfg.gistSetlist, '', 'setlist.txt');
+    await updateGist(cfg.gistSetlist, SETLIST_PLACEHOLDER, 'setlist.txt');
+    if (fbDb && window._fbDoc && window._fbSetDoc) {
+      await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'),
+        { setlistContent: SETLIST_PLACEHOLDER, autor: 'admin', ts: Date.now() });
+    }
 
     renderSetlist();
     filtrarBancoAdm();
@@ -6012,14 +6078,14 @@ async function _iaExecutarFerramentas(textoResposta) {
   const resultados = [];
   const vistos = new Set(); // evita duplicatas
   for (const bloco of blocos) {
-    try {
-      const cmd = JSON.parse(bloco);
-      if (!cmd.acao) continue;
-      const chave = JSON.stringify(cmd);
-      if (vistos.has(chave)) continue;
-      vistos.add(chave);
-      resultados.push(await _iaExecutarComando(cmd));
-    } catch(e) {}
+    let cmd;
+    try { cmd = JSON.parse(bloco); } catch(e) { continue; }
+    if (!cmd.acao) continue;
+    const chave = JSON.stringify(cmd);
+    if (vistos.has(chave)) continue;
+    vistos.add(chave);
+    try { resultados.push(await _iaExecutarComando(cmd)); }
+    catch(e) { resultados.push(`❌ Falhou: ${e.message}`); }
   }
   return resultados;
 }
@@ -6041,11 +6107,8 @@ async function _iaExecutarComando(cmd) {
 
   // Helper: salva banco no Gist + Firebase em segundo plano
   async function _persistirBanco() {
-    try {
-      if (cfg.token) await updateGist(cfg.gistBanco, songsToRaw(ADM.banco), 'banco.txt');
-      sinalizarUpdate('banco');
-      addAtividade(`IA atualizou o banco — <strong>${ADM.banco.length} músicas</strong>`, 'blue');
-    } catch(e) { console.warn('IA persist banco:', e.message); }
+    if (!await salvarBanco()) throw new Error('não foi possível salvar o banco');
+    addAtividade(`IA atualizou o banco — <strong>${ADM.banco.length} músicas</strong>`, 'blue');
   }
 
   switch (cmd.acao) {
@@ -6076,6 +6139,7 @@ async function _iaExecutarComando(cmd) {
       const idx = ADM.setlist.findIndex(s => s.title.toLowerCase().includes((cmd.titulo||'').toLowerCase()));
       if (idx === -1) return `❌ "${cmd.titulo}" não está no setlist`;
       const nome = ADM.setlist[idx].title;
+      if (!cmd.titulo || !confirm(`A IA quer tirar "${nome}" do repertório. Confirma?`)) return `⚠️ "${nome}" mantida no setlist`;
       ADM.setlist.splice(idx, 1);
       renderSetlist && renderSetlist(); atualizarStats && atualizarStats();
       await _persistirSetlist();
@@ -6101,6 +6165,7 @@ async function _iaExecutarComando(cmd) {
       const idx = ADM.banco.findIndex(s => s.title.toLowerCase().includes((cmd.titulo||'').toLowerCase()));
       if (idx === -1) return `❌ "${cmd.titulo}" não encontrada no banco`;
       const nome = ADM.banco[idx].title;
+      if (!cmd.titulo || !confirm(`A IA quer APAGAR "${nome}" do banco de músicas. Confirma?`)) return `⚠️ "${nome}" mantida no banco`;
       ADM.banco.splice(idx, 1);
       ADM.bancoFiltrado = ADM.banco;
       renderBancoAdm && renderBancoAdm(); atualizarStats && atualizarStats();
@@ -6163,7 +6228,9 @@ async function _iaExecutarComando(cmd) {
       return `✅ "${s.title}" desverificada`;
     }
     case 'zerar_setlist': {
-      const n = ADM.setlist.length; ADM.setlist = [];
+      const n = ADM.setlist.length;
+      if (!confirm(`A IA quer limpar o repertório (${n} músicas). Confirma?`)) return '⚠️ Repertório mantido';
+      ADM.setlist = [];
       renderSetlist && renderSetlist(); atualizarStats && atualizarStats();
       await _persistirSetlist();
       return `✅ Setlist zerado (${n} músicas removidas) e salvo`;
@@ -6514,7 +6581,7 @@ Com base nesses dados acima, adicione esta música ao banco preenchendo CORRETAM
   if (acoes.length) {
     const feedback = document.createElement('div');
     feedback.style.cssText = 'background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--green);margin-top:4px;';
-    feedback.innerHTML = '<strong>⚡ Ações executadas:</strong><br>' + acoes.map(r => `• ${r}`).join('<br>');
+    feedback.innerHTML = '<strong>⚡ Ações executadas:</strong><br>' + acoes.map(r => `• ${esc(r)}`).join('<br>');
     msgsEl.appendChild(feedback);
   }
 
@@ -6649,7 +6716,7 @@ async function coletarDadosBackup() {
 
   // 1. Banco de músicas (Gist)
   try {
-    backup.dados.banco = await fetchGist(cfg.gistBanco);
+    backup.dados.banco = await fetchGistAtual(cfg.gistBanco);
   } catch(e) { backup.dados.banco = ''; }
 
   // 2. Setlist atual (Gist)
@@ -6854,9 +6921,9 @@ async function baixarBackupGist(rawUrl, filename) {
     const data = await res.json();
     const arquivo = data.files?.[filename];
     if (!arquivo) throw new Error('Arquivo não encontrado no Gist');
-    const conteudo = arquivo.content || arquivo.truncated
-      ? arquivo.content
-      : await (await fetch(arquivo.raw_url, { headers: { 'Authorization': `token ${cfg.token}` } })).text();
+    const conteudo = (arquivo.truncated || !arquivo.content)
+      ? await (await fetch(arquivo.raw_url)).text()
+      : arquivo.content;
     const blob = new Blob([conteudo], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
