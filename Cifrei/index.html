@@ -4197,8 +4197,17 @@ function firstChord(txt){
   }
   return 'N/A';
 }
-function transpNote(n,s){const b=F2S[n]||n;const i=SCALE.indexOf(b);if(i<0)return n;return SCALE[((i+s)%12+12)%12];}
+// Sem transposição devolve a nota como foi escrita; quem usa bemol continua em bemol
+const S2F={'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb'};
+function transpNote(n,s){if(!s)return n;const b=F2S[n]||n;const i=SCALE.indexOf(b);if(i<0)return n;const r=SCALE[((i+s)%12+12)%12];return n.endsWith('b')?(S2F[r]||r):r;}
 function transpChord(ch,s){return ch.replace(/[A-G][b#]?/g,m=>transpNote(m,s));}
+// Transpõe só os acordes da linha — palavras como "Final:" ficam intactas
+function transpLinha(line,s){
+  return line.split(/(\s+)/).map(p=>{
+    const cl=p.trim()?chordTok(p):'';
+    return cl&&CRE.test(cl)?p.replace(cl,transpChord(cl,s)):p;
+  }).join('');
+}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
 const VERIFIED_SVG = `<span class="verified-icon" title="Notas verificadas"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M11.608 2.055a.5.5 0 0 1 .784 0l1.834 2.158c.205.241.536.339.843.25l2.753-.8c.319-.093.635.143.684.474l.439 2.91c.05.325.285.589.6.671l2.805.748c.324.086.467.464.307.747l-1.42 2.507a.78.78 0 0 0 0 .76l1.42 2.507c.16.283.017.66-.307.747l-2.805.748a.78.78 0 0 0-.6.671l-.439 2.91c-.05.33-.365.567-.684.474l-2.753-.8a.78.78 0 0 0-.843.25l-1.834 2.158a.5.5 0 0 1-.784 0l-1.834-2.158a.78.78 0 0 0-.843-.25l-2.753.8c-.319.093-.635-.143-.684-.474l-.439-2.91a.78.78 0 0 0-.6-.671l-2.805-.748c-.324-.086-.467-.464-.307-.747l1.42-2.507a.78.78 0 0 0 0-.76l-1.42-2.507c-.16-.283-.017-.66.307-.747l2.805-.748a.78.78 0 0 0 .6-.671l.439-2.91c.05-.33.365-.567.684-.474l2.753.8a.78.78 0 0 0 .843-.25l1.834-2.158z" fill="#0095f6"/><path d="M10.5 15.5l-3-3 1.41-1.41L10.5 12.67l5.09-5.09L17 9l-6.5 6.5z" fill="#ffffff"/></svg></span>`;
@@ -5919,14 +5928,7 @@ function buildSongItem(s, globalIdx) {
   const el=document.createElement('div');el.className='song-item';
   const perms = _getPerms();
   const podeSetlist = perms.setlist;
-  const tomDisplay = (() => {
-    const SCALE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-    const F2S={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
-    const base = F2S[s.key]||s.key;
-    const i = SCALE.indexOf(base);
-    if (i < 0) return s.key;
-    return SCALE[((i+(s.tp||0))%12+12)%12];
-  })();
+  const tomDisplay = transpChord(s.key || '-', s.tp || 0);
   el.innerHTML=`
     <div class="song-arrows" style="${podeSetlist ? '' : 'visibility:hidden;pointer-events:none;'}">
       <button class="arr-btn arr-up" ${globalIdx===0?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>
@@ -6074,12 +6076,7 @@ const _SCALE_TOM = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 
 // Calcula o tom resultante após transpor N semitons
 function _transporTom(tom, semitons) {
-  if (!tom || !semitons) return tom;
-  const base = tom.replace(/m$|maj.*|min.*|dim.*|aug.*|sus.*|add.*|\d.*/,'').trim();
-  const sufixo = tom.slice(base.length);
-  const i = _SCALE_TOM.indexOf(base);
-  if (i < 0) return tom;
-  return _SCALE_TOM[((i + semitons) % 12 + 12) % 12] + sufixo;
+  return tom ? transpChord(tom, semitons) : tom;
 }
 const _F2S_TOM = {Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
 
@@ -6244,10 +6241,7 @@ function toggleEditMode() {
     _editOriginalContent = _modoVocal ? (s.letra || '') : s.content;
 
     if (!_modoVocal && S.tp !== 0) {
-      const contentTransposto = s.content.split('\n').map(line => {
-        if (!isChord(line)) return line;
-        return line.replace(/[A-G][b#]?/g, m => transpNote(m, S.tp));
-      }).join('\n');
+      const contentTransposto = s.content.split('\n').map(line => isChord(line) ? transpLinha(line, S.tp) : line).join('\n');
       ci.style.display = 'none';
       ta.value = contentTransposto;
       S.tp = 0;
@@ -6791,13 +6785,21 @@ function _aplicarTomPreferencias(songs) {
   if (!songs?.length) return;
   songs.forEach(s => { if (!s.tp) { const sv = _carregarTomPreferencia(s.title); if (sv) s.tp = sv; } });
 }
+let _pubTomTimer = null;
+function _publicarSetlistDepois() {
+  clearTimeout(_pubTomTimer);
+  _pubTomTimer = setTimeout(() => { _pubTomTimer = null; _publicarMudancaSetlist(); }, 1500);
+}
+// Fechou o app antes do tempo: grava o que ficou pendente
+window.addEventListener('pagehide', () => { if (_pubTomTimer) { clearTimeout(_pubTomTimer); _pubTomTimer = null; _publicarMudancaSetlist(); } });
+
 function adjTranspose(d){
   if(isEditing) return showToast('Salve a edição primeiro');
   S.tp+=d; document.getElementById('tp-val').textContent=S.tp>=0?'+'+S.tp:S.tp;
   if(!S.preview && S.idx >= 0) { S.songs[S.idx].tp = S.tp; _salvarTomPreferencia(S.songs[S.idx].title, S.tp); }
   renderCifra(getActiveSongContent());
   atualizarSala(S.idx, S.tp);
-  _publicarMudancaSetlist();
+  if (!S.preview) _publicarSetlistDepois();
   // Mostra/esconde botão de salvar tom
   const btnSalvar = document.getElementById('btn-salvar-tom');
   if (btnSalvar && !S.preview) btnSalvar.style.display = S.tp !== 0 ? '' : 'none';
@@ -6826,14 +6828,7 @@ async function _salvarTomNoBanco(s) {
   // Transpõe cada linha da cifra
   const contentTransposto = (orig.content || s.content || '')
     .split('\n')
-    .map(line => {
-      if (!isChord(line)) return line;
-      return line.split(/(\s+)/).map(part => {
-        const cl = part.replace(/^[|()[\]\-,.:*%]+|[|()[\]\-,.:*%]+$/g, '');
-        if (CRE.test(cl) && cl) return part.replace(cl, transpChord(cl, S.tp));
-        return part;
-      }).join('');
-    })
+    .map(line => isChord(line) ? transpLinha(line, S.tp) : line)
     .join('\n');
 
   const tomReal = _transporTom(firstChord(orig.content || s.content) || s.key || 'G', S.tp);
