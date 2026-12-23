@@ -111,6 +111,9 @@ body>*{position:relative;z-index:1;}
   box-shadow:0 0 0 4px rgba(45,214,137,.08);
 }
 .hw-avatar img{width:100%;height:100%;object-fit:cover;}
+.hw-id{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.hw-id .hw-name{margin:0;}
+.hw-id .hw-avatar{flex:none;}
 .hw-instr-badge{
   font-size:11px;font-weight:700;color:var(--green);font-family:var(--font-chord);
   background:rgba(45,214,137,.1);border:1px solid rgba(45,214,137,.2);
@@ -187,7 +190,7 @@ body>*{position:relative;z-index:1;}
 .splash-footer a:hover{color:var(--green);}
 
 /* ── NAV ────────────────────────────────── */
-nav{position:sticky;top:0;z-index:50;background:rgba(7,7,10,.88);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.06);padding:10px 20px;display:none;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(255,255,255,.03),0 4px 20px rgba(0,0,0,.3);}
+nav{position:sticky;top:0;z-index:50;background:rgba(7,7,10,.88);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(255,255,255,.06);padding:10px 20px;display:none;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(255,255,255,.03),0 4px 20px rgba(0,0,0,.3);padding-top:calc(10px + env(safe-area-inset-top,0px));}
 nav.show{display:flex;}
 .nav-logo{display:flex;align-items:center;gap:9px;cursor:pointer;}
 .nav-logo-icon{width:28px;height:28px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(45,214,137,.3));}
@@ -231,6 +234,9 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .list-header h2{font-family:var(--font-chord);font-size:26px;font-weight:900;color:#fff;letter-spacing:-.5px;}
 .list-header p{color:var(--muted);font-size:12px;margin-top:3px;}
 .presence-wrap { display: flex; align-items: center; margin-left: 12px; }
+#presence-avatars-reader { height: 30px !important; transform: none !important; }
+#presence-avatars-reader .presence-avatar { width: 28px !important; height: 28px !important; font-size: 11px; }
+#reader-progress-section { margin-top: 12px; }
 .presence-avatar {
   width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--bg);
   display: flex; align-items: center; justify-content: center;
@@ -267,7 +273,7 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .presence-avatar.em-sala-bloqueada {
   border-color: #f87171 !important;
   animation: pulseSalaBlocked 1.2s ease-out infinite;
-  cursor: not-allowed !important;
+  cursor: pointer !important;
 }
 
 .week-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gdim);border:1px solid rgba(52,211,153,.2);color:var(--green);font-family:var(--font-chord);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;padding:3px 9px;border-radius:5px;margin-top:5px;}
@@ -1661,7 +1667,7 @@ html.d2 button{font-family:'Urbanist','Inter',sans-serif;}
 html.d2 #view-reader{font-family:var(--font-lyric);}
 
 /* ── início ── */
-html.d2 #splash{background:linear-gradient(180deg,#0f3a2a 0,#0c2a20 270px,#0a1512 450px,#07070a 640px)!important;padding:20px 16px 40px!important;font-family:'Urbanist','Inter',sans-serif;}
+html.d2 #splash{background:linear-gradient(180deg,#0f3a2a 0,#0c2a20 270px,#0a1512 450px,#07070a 640px)!important;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(36px + env(safe-area-inset-bottom,0px))!important;font-family:'Urbanist','Inter',sans-serif;}
 html.d2 #splash::before{content:'';position:absolute!important;inset:0 0 auto 0!important;height:520px!important;width:auto!important;pointer-events:none;opacity:1!important;animation:none!important;
   background:radial-gradient(44% 24% at 92% 20%,rgba(0,240,123,.55),transparent 72%),radial-gradient(40% 24% at -4% 46%,rgba(45,214,137,.34),transparent 74%),
     radial-gradient(56% 26% at 46% -2%,rgba(150,255,208,.28),transparent 72%),radial-gradient(52% 30% at 70% 50%,rgba(20,140,92,.55),transparent 74%)!important;}
@@ -1675,14 +1681,11 @@ html.d2 #splash .splash-footer{position:relative;bottom:auto;margin-top:22px;}
 html.d2 #splash .home-welcome-card{background:none!important;border:0!important;box-shadow:none!important;padding:6px 4px 0!important;overflow:visible!important;border-radius:0;}
 html.d2 #splash .home-welcome-card::before,html.d2 #splash .home-welcome-card::after{display:none;}
 html.d2 #splash .hw-top{margin:0 0 12px;justify-content:flex-start;min-height:0;}
-html.d2 #splash .hw-avatar{position:absolute!important;top:-58px;right:4px;left:auto;margin:0!important;width:44px;height:44px;background:#122019!important;border:1.5px solid var(--green)!important;box-shadow:0 0 0 5px rgba(45,214,137,.16)!important;}
+html.d2 #splash .hw-avatar{background:#122019!important;border:1.5px solid var(--green)!important;box-shadow:0 0 0 3px rgba(45,214,137,.16)!important;}
 html.d2 #splash .hw-instr-badge{margin:0!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:99px;box-shadow:none!important;color:#f0f0f5!important;}
 html.d2 #splash .hw-period{font-size:18px;font-weight:500;color:rgba(240,240,245,.78)!important;margin:0;}
 html.d2 #splash .hw-name{font-family:'Urbanist','Inter',sans-serif;font-size:48px!important;font-weight:600!important;letter-spacing:-1.8px;line-height:1.02;margin:0 0 8px!important;color:#fff;}
 html.d2 #splash .hw-msg{font-family:'Urbanist','Inter',sans-serif;font-size:15px;font-weight:500;line-height:1.45;color:#c4c4c8!important;max-width:300px;}
-html.d2 .vk-nota{height:84px;width:52%;display:flex;align-items:flex-end;gap:10px;text-align:left;}
-html.d2 .vk-nota b{font-size:76px;font-weight:500;letter-spacing:-4px;line-height:.82;color:#fff;font-variant-numeric:tabular-nums;}
-html.d2 .vk-nota span{font-size:13px;line-height:1.25;color:#a9a9ba;font-weight:600;padding-bottom:1px;}
 
 html.d2 #splash .home-welcome-card .hw-ceu{position:absolute!important;top:auto!important;left:auto!important;right:0!important;bottom:0!important;width:50%!important;height:86px!important;background:none!important;border:0;margin:0;overflow:visible;-webkit-mask:none;mask:none;}
 html.d2 .hw-ceu .monte,html.d2 .hw-ceu .monte2,html.d2 .hw-ceu .nuvem,html.d2 .hw-ceu .estrela,html.d2 .hw-ceu .cadente,html.d2 .hw-ceu::before,html.d2 .hw-ceu::after{display:none!important;}
@@ -1694,7 +1697,7 @@ html.d2 #splash .hw-ceu .astro::before,html.d2 #splash .hw-ceu .astro::after{dis
 /* repertório: degradê verde */
 html.d2 #splash .home-cards-grid{gap:9px;margin-top:6px;}
 html.d2 #splash .home-card.home-card-primary,html.d2 #splash .home-card.home-card-primary:hover{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;align-items:end;min-height:150px;padding:16px 16px 18px 18px;border:0!important;border-radius:32px;overflow:hidden;text-align:left;
-  background:radial-gradient(58% 92% at 6% 6%,#2dd689,transparent 72%),radial-gradient(48% 84% at 74% -6%,rgba(150,255,208,.75),transparent 70%),radial-gradient(70% 100% at 104% 104%,#04120c,transparent 74%),radial-gradient(60% 80% at 30% 110%,#00a862,transparent 70%),#10583b!important;
+  background:radial-gradient(58% 92% at 6% 6%,#1b8a5b,transparent 72%),radial-gradient(48% 84% at 74% -6%,rgba(110,200,160,.3),transparent 70%),radial-gradient(70% 100% at 104% 104%,#030c08,transparent 74%),radial-gradient(60% 80% at 30% 110%,#00623f,transparent 70%),#0a3324!important;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 24px 36px -20px rgba(0,0,0,.9)!important;}
 html.d2 #splash .home-card-primary .hc-icon{grid-area:1/1;justify-self:start;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65);box-shadow:none!important;}
 html.d2 #splash .home-card-primary .hc-icon svg{width:17px;height:17px;color:#fff;}
@@ -1754,9 +1757,6 @@ html.d2 .song-item.culto .song-num,html.d2 .song-item.culto:hover .song-num{back
 /* ══ refino: menos enfeite, mais informação ══ */
 html.d2 #splash .home-area{gap:14px;}
 html.d2 #splash .hw-msg{max-width:330px;}
-html.d2 .vk-nota{width:66%;margin-top:6px;}
-html.d2 .vk-nota span{font-size:13.5px;color:#f0f0f5;font-weight:600;}
-html.d2 .vk-nota em{display:block;font-style:normal;font-size:12.5px;font-weight:500;color:#8b8b9e;margin-top:2px;}
 html.d2 #splash .home-welcome-card .hw-ceu{width:36%!important;}
 
 html.d2 #splash .home-card-primary.tem-turnos .hc-sub{display:none;}
@@ -1788,13 +1788,81 @@ html.d2 #view-escala>div:first-child{margin:0 -20px;background:rgba(7,7,10,.86)!
 html.d2 .song-item .arr-btn:disabled{opacity:0!important;}
 html.d2 #splash .hw-msg{text-wrap:pretty;}
 
-html.d2 .vk-nota i{display:block;font-style:normal;}
-html.d2 .vk-nota.texto b{font-size:52px;letter-spacing:-2px;}
+/* home compacta: cabe na tela do celular sem nada por cima */
+html.d2 #splash .splash-title{height:34px;font-size:24px!important;}
+html.d2 #splash .home-area{margin-top:8px;gap:10px;}
+html.d2 #splash .hw-id{display:flex;align-items:center;gap:11px;margin:2px 0 8px;min-width:0;position:relative;z-index:1;}
+html.d2 #splash .hw-id .hw-avatar{width:42px;height:42px;margin:0!important;flex:none;}
+html.d2 #splash .hw-name{font-size:38px!important;margin:0!important;min-width:0;overflow-wrap:anywhere;letter-spacing:-1.3px;}
+html.d2 #splash .hw-period{font-size:15px;margin-bottom:2px;}
+html.d2 #splash .hw-msg{font-size:13.5px;}
+html.d2 .vk-tag{display:flex;align-self:flex-start;width:fit-content;max-width:74%;align-items:center;gap:7px;margin-top:12px;padding:7px 12px 7px 10px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);color:#e9edf0;font-size:12px;font-weight:600;line-height:1;position:relative;z-index:1;white-space:nowrap;}
+html.d2 .vk-tag i{width:6px;height:6px;border-radius:50%;background:#2dd689;flex:none;}
+html.d2 .vk-tag span{overflow:hidden;text-overflow:ellipsis;}
+html.d2 .vk-tag.hoje{background:rgba(45,214,137,.18);box-shadow:inset 0 0 0 1px rgba(45,214,137,.5);}
+html.d2 #splash .home-welcome-card .hw-ceu{width:24%!important;height:46px!important;}
+html.d2 #splash .home-card.home-card-primary,html.d2 #splash .home-card.home-card-primary:hover{min-height:126px;}
+html.d2 .vk-qtd b{font-size:38px;}
+html.d2 #splash .home-card.home-card-sm,html.d2 #splash .home-card.home-card-sm:hover{padding:12px 12px 13px;border-radius:22px;}
+html.d2 #splash .home-card-sm .hc-label{margin-top:10px;font-size:14px;}
+html.d2 #splash .home-card-sm .hc-icon{width:32px;height:32px;}
+html.d2 #splash #home-aviso-wrap>div>div:first-child{padding:13px 14px 14px 16px!important;border-radius:22px!important;}
+html.d2 #splash #home-aviso-link[style*="inline-flex"]{margin-top:10px!important;padding:8px 15px;}
+html.d2 #splash:has(#home-area[style*="flex"]){justify-content:flex-start!important;}
+html.d2 #splash:has(#home-area[style*="flex"]) .splash-footer{margin-top:auto;padding-top:14px;}
+html.d2 #splash .home-welcome-card .hw-ceu{bottom:10px!important;}
+/* um botao so no cartao da semana: o cartao inteiro ja abre a lista */
+html.d2 #splash .home-card-primary .hc-icon{display:none!important;}
+html.d2 #splash .home-card.home-card-primary,html.d2 #splash .home-card.home-card-primary:hover{min-height:118px;}
+/* céu no canto de cima: sol com raios e halo e nuvens; à noite, lua e estrelas */
+html.d2 #splash .home-welcome-card .hw-ceu{top:-52px!important;bottom:auto!important;right:8px!important;width:164px!important;height:92px!important;pointer-events:none;}
+html.d2 .hw-ceu .arco{stroke:rgba(255,255,255,.26)!important;stroke-width:1.2!important;stroke-dasharray:2 7!important;animation:ceuArco 9s linear infinite;}
+html.d2 #splash .hw-ceu .astro{width:28px!important;height:28px!important;margin:-5px 0 0 -5px;}
+html.d2 #splash .hw-ceu .astro.sol{background:radial-gradient(circle at 36% 34%,#fff8dc,#ffd257 46%,#f59e0b 100%)!important;box-shadow:0 0 14px 3px rgba(251,191,36,.7),0 0 42px 16px rgba(251,146,36,.26)!important;}
+html.d2 #splash .hw-ceu .astro.sol::before{content:''!important;display:block!important;position:absolute;inset:-14px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,102,.95) 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 80%,transparent 96%);mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 80%,transparent 96%);animation:solGira 22s linear infinite;}
+html.d2 #splash .hw-ceu .astro.sol::after{content:''!important;display:block!important;position:absolute;inset:-2px;border-radius:50%;border:1px solid rgba(255,224,140,.8);animation:solOnda 3.2s ease-out infinite;}
+html.d2 #splash .hw-ceu .astro.lua{background:transparent!important;box-shadow:inset -10px -5px 0 0 #eef2ff!important;transform:rotate(14deg);filter:drop-shadow(0 0 9px rgba(190,208,255,.85));}
+html.d2 #splash .hw-ceu .nuvem{display:block!important;position:absolute!important;height:11px!important;width:42px!important;border-radius:99px!important;background:rgba(255,255,255,.16)!important;box-shadow:none!important;filter:none!important;opacity:1;animation:nuvemVai 14s ease-in-out infinite alternate!important;}
+html.d2 #splash .hw-ceu .nuvem::before{content:''!important;display:block!important;position:absolute;left:10px;top:-7px;right:auto;bottom:auto;width:18px;height:17px;border-radius:50%;background:rgba(255,255,255,.16);box-shadow:none;}
+html.d2 #splash .hw-ceu .nuvem::after{display:none!important;}
+html.d2 #splash .hw-ceu .nuvem.n1{top:62px!important;left:12%!important;}
+html.d2 #splash .hw-ceu .nuvem.n2{top:30px!important;left:66%!important;width:28px!important;opacity:.6;animation-delay:-8s!important;}
+html.d2 #splash .hw-ceu:has(.astro.lua) .estrela{display:block!important;}
+html.d2 #splash .hw-ceu:has(.astro.lua) .nuvem{opacity:.45;}
+html.d2 #splash .hw-ceu:has(.astro.lua) .cadente{display:block!important;}
+@keyframes ceuArco{to{stroke-dashoffset:-90}}
+@keyframes solGira{to{transform:rotate(360deg)}}
+@keyframes solOnda{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.2);opacity:0}}
+@keyframes nuvemVai{from{transform:translateX(-10px)}to{transform:translateX(16px)}}
+/* fim de tarde: o sol desce no horizonte, o céu esquenta e passam passarinhos */
+.home-welcome-card[data-periodo="entardecer"]{--ceu:#ffb070;--ceu-fundo:linear-gradient(180deg,#2a3f78 0%,#a2577a 52%,#f0784a 100%);}
+html[data-periodo="entardecer"]{--amb:#ff7a59;}
+html.d2 #splash .hw-ceu .horizonte,html.d2 #splash .hw-ceu .ave{display:none;position:absolute;pointer-events:none;}
+html.d2 #splash .hw-ceu:has(.astro.poente) .horizonte,html.d2 #splash .hw-ceu:has(.astro.poente) .ave{display:block;}
+html.d2 #splash .hw-ceu .astro.poente{width:34px!important;height:34px!important;margin:-5px 0 0 -8px;background:linear-gradient(180deg,#ffe7a3 0%,#ffb155 30%,#ff7d52 54%,transparent 54% 60%,#fa6660 60% 70%,transparent 70% 77%,#ec5075 77% 85%,transparent 85% 91%,#d9467f 91%)!important;box-shadow:0 0 12px 2px rgba(255,150,60,.65)!important;animation:poenteDesce 5s ease-in-out infinite alternate;}
+html.d2 #splash .hw-ceu .horizonte{left:22%;right:-4px;top:74px;height:1.5px;background:linear-gradient(90deg,transparent,rgba(255,176,120,.85) 35%,rgba(255,176,120,.85) 88%,transparent);}
+html.d2 #splash .hw-ceu .horizonte::before,html.d2 #splash .hw-ceu .horizonte::after{content:''!important;display:block!important;position:absolute;height:2px;border-radius:2px;background:rgba(255,160,110,.7);animation:reflexo 2.6s ease-in-out infinite alternate;}
+html.d2 #splash .hw-ceu .horizonte::before{top:6px;right:8px;width:34px;}
+html.d2 #splash .hw-ceu .horizonte::after{top:12px;right:16px;width:18px;opacity:.6;animation-delay:-1.3s;}
+html.d2 #splash .hw-ceu .ave{width:15px;height:7px;animation:aveVoa 11s linear infinite;}
+html.d2 #splash .hw-ceu .ave::before,html.d2 #splash .hw-ceu .ave::after{content:''!important;display:block!important;position:absolute;top:1px;width:8px;height:5px;border-top:1.6px solid rgba(255,232,214,.9);border-radius:50%;animation:asaE .9s ease-in-out infinite alternate;}
+html.d2 #splash .hw-ceu .ave::before{left:0;transform-origin:right center;}
+html.d2 #splash .hw-ceu .ave::after{right:0;transform-origin:left center;animation-name:asaD;}
+html.d2 #splash .hw-ceu .ave.a1{top:28px;left:28%;}
+html.d2 #splash .hw-ceu .ave.a2{top:44px;left:42%;transform:scale(.7);animation-delay:-4s;}
+html.d2 #splash .hw-ceu:has(.astro.poente) .nuvem{display:none!important;}
+@keyframes aveVoa{0%{translate:-14px 4px;opacity:0}15%{opacity:1}85%{opacity:1}100%{translate:56px -10px;opacity:0}}
+@keyframes asaE{from{rotate:22deg}to{rotate:-14deg}}
+@keyframes asaD{from{rotate:-22deg}to{rotate:14deg}}
+@keyframes poenteDesce{from{translate:0 -2px}to{translate:0 3px}}
+@keyframes reflexo{to{transform:translateX(-7px);opacity:.35}}
+@media (prefers-reduced-motion:reduce){html.d2 .hw-ceu *,html.d2 .hw-ceu *::before,html.d2 .hw-ceu *::after{animation:none!important;}}
+
 html.d2 #splash .home-welcome-card.tem-nota .hw-instr-badge{display:none!important;}
 html.d2 #splash .home-welcome-card.tem-nota .hw-top{margin:0;height:0;min-height:0;}
 html.d2 #splash .home-welcome-card.tem-nota .hw-chips{margin-top:0;}
 html.d2 #splash .home-welcome-card.tem-nota .hw-chip:first-child{display:none;}
-html.d2 #splash .home-welcome-card:not(.tem-nota){padding-bottom:86px!important;}
+html.d2 #splash .home-welcome-card:not(.tem-nota){padding-bottom:40px!important;}
 /* tablet e computador: o nome do app fica alinhado com a coluna do meio */
 html.d2 #splash .splash-title{align-self:center;width:100%;max-width:400px;margin:0 auto;padding-left:4px;}
 
@@ -1891,7 +1959,7 @@ document.documentElement.classList.add('d2');
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), alvos = [], n;
     while ((n = w.nextNode())) {
       var p = n.parentElement;
-      if (!p || p.closest('script,style,textarea,.cifra-content,#sono-cifra-content,#diag-output,[contenteditable="true"],option')) continue;
+      if (!p || p.closest('script,style,textarea,.cifra-content,#sono-cifra-content,#diag-output,#hw-msg,[contenteditable="true"],option')) continue;
       RE.lastIndex = 0;
       if (RE.test(n.nodeValue)) alvos.push(n);
     }
@@ -1975,8 +2043,10 @@ document.documentElement.classList.add('d2');
     if (!cartao) return;
     var d = new Date();
     var h = d.getHours() + d.getMinutes() / 60;
-    var qual = h < 5 ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite';
-    var dia = h >= 5 && h < 18, p = dia ? (h - 5) / 13 : ((h - 18 + 24) % 24) / 11;
+    var por = d.getMonth() >= 9 || d.getMonth() <= 2 ? 19 : 18; // pôr do sol: mais tarde no verão
+    var poente = h >= por - 2 && h < por, dia = h >= 5 && h < por;
+    var qual = h < 5 ? 'madrugada' : h < 12 ? 'manha' : poente ? 'entardecer' : h < por ? 'tarde' : 'noite';
+    var p = poente ? .78 + .08 * (h - por + 2) : dia ? (h - 5) / (por - 5) : ((h - por + 24) % 24) / (29 - por);
     p = Math.min(Math.max(p, .06), .94);
     var cena = cartao.querySelector('.hw-ceu');
     if (!cena) {
@@ -1986,11 +2056,11 @@ document.documentElement.classList.add('d2');
         .map(function (e, i) { return '<i class="estrela" style="left:' + e[0] + '%;top:' + e[1] + 'px;animation-delay:' + (i % 5) * .6 + 's"></i>'; }).join('');
       cena.innerHTML = '<svg viewBox="0 0 100 86" preserveAspectRatio="none"><path class="arco" d="M28 74Q61 2 94 74"/>' +
         '<path class="monte2" d="M-2 66C14 52 34 74 56 64S86 48 102 58V90H-2Z"/>' +
-        '<path class="monte" d="M-2 76C16 64 30 68 46 75S74 84 102 66V90H-2Z"/></svg>' + estrelas + '<i class="nuvem n1"></i><i class="nuvem n2"></i><i class="cadente"></i><span class="astro"></span>';
+        '<path class="monte" d="M-2 76C16 64 30 68 46 75S74 84 102 66V90H-2Z"/></svg>' + estrelas + '<i class="nuvem n1"></i><i class="nuvem n2"></i><i class="cadente"></i><i class="ave a1"></i><i class="ave a2"></i><span class="astro"></span><i class="horizonte"></i>';
       cartao.insertBefore(cena, cartao.firstChild);
     }
     if (cartao.dataset.periodo !== qual) { cartao.dataset.periodo = qual; document.documentElement.dataset.periodo = qual; }
-    var astro = cena.querySelector('.astro'), tipo = 'astro ' + (dia ? 'sol' : 'lua');
+    var astro = cena.querySelector('.astro'), tipo = 'astro ' + (poente ? 'poente' : dia ? 'sol' : 'lua');
     if (astro.className !== tipo) astro.className = tipo;
     astro.dataset.p = p;
     if (!astro.dataset.indo) porAstro(astro, p);
@@ -2140,12 +2210,13 @@ document.documentElement.classList.add('d2');
     return guardada && d ? d.contar(guardada) : null;
   }
   function buscarLista(d) {
-    if (!d || !d.db || !window._fbGetDoc || Date.now() - buscadoEm < 60000) return;
+    if (!d || !d.db || !window._fbGetDoc || document.hidden || Date.now() - buscadoEm < 600000) return;
     buscadoEm = Date.now();
     window._fbGetDoc(window._fbDoc(d.db, 'salas', 'setlist_musico')).then(function (s) {
+      if (s.exists()) d.anotar(s.data());
       var texto = s.exists() ? s.data().setlistContent : null;
       if (typeof texto === 'string') nServidor = d.contar(texto);
-    }).catch(function () { buscadoEm = Date.now() - 45000; });
+    }).catch(function () { buscadoEm = Date.now() - (localStorage.getItem('cifrei_semana') ? 300000 : 580000); });
   }
   function contarBanco() {
     if (window.S && window.S.banco && window.S.banco.length) return window.S.banco.length;
@@ -2167,18 +2238,17 @@ document.documentElement.classList.add('d2');
     var curta = data ? dd(data.getDate()) + '/' + dd(data.getMonth() + 1) : '';
 
     cartao.classList.toggle('tem-nota', dias !== null);
-    if (dias === null) tirar(cartao, 'vk-nota');
+    if (dias === null) tirar(cartao, 'vk-tag');
     else {
       var selo = document.getElementById('hw-instr-badge');
       var papel = selo && selo.style.display !== 'none' ? selo.textContent.replace(/^[^\p{L}]+/u, '').trim() : '';
-      var numero = dias === 0 ? 'Hoje' : String(dias);
-      var legenda = dias === 0 ? (minha ? 'você está na escala' : 'é dia de culto')
-        : (dias === 1 ? 'dia' : 'dias') + ' para ' + (minha ? 'a sua escala' : 'domingo');
-      var linha = [data ? semana + ', ' + curta : '', papel].filter(Boolean).join(' · ');
-      var caixa = por(cartao, 'vk-nota', '<b></b><span><i></i><em></em></span>');
-      caixa.classList.toggle('texto', dias === 0);
-      var partes = [caixa.querySelector('b'), caixa.querySelector('i'), caixa.querySelector('em')];
-      [numero, legenda, linha].forEach(function (v, i) { if (partes[i].textContent !== v) partes[i].textContent = v; });
+      var texto = minha ? 'Escala ' + (dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : 'em ' + dias + ' dias')
+        : dias === 0 ? 'Hoje é domingo' : dias === 1 ? 'Domingo é amanhã' : 'Domingo em ' + dias + ' dias';
+      if (minha && papel) texto += ' · ' + papel;
+      var tag = por(cartao, 'vk-tag', '<i></i><span></span>');
+      tag.classList.toggle('hoje', minha && dias === 0);
+      var alvo = tag.querySelector('span');
+      if (alvo.textContent !== texto) alvo.textContent = texto;
     }
     return data ? semana + ' ' + curta : null;
   }
@@ -2192,14 +2262,22 @@ document.documentElement.classList.add('d2');
 
     var rep = document.getElementById('start-card'), n = contarLista(d);
     if (rep) {
-      rep.classList.toggle('tem-turnos', n > 0);
-      if (n === null) tirar(rep, 'vk-qtd');
-      else por(rep, 'vk-qtd', '<b>' + n + '</b><small>' + (n === 1 ? 'música' : 'músicas') + '</small>');
+      rep.classList.toggle('tem-turnos', !!d && d.semana !== null);
+      tirar(rep, 'vk-qtd'); // o total saiu do cartão; Manhã e Culto já dizem
       var corpo = rep.querySelector('.hc-body');
-      if (n > 0) {
-        var limite = d && typeof d.limite === 'number' ? d.limite : 3, manha = Math.min(limite, n);
-        por(corpo, 'vk-turnos', '<span>' + SOL + 'Manhã ' + manha + '</span><span>' + LUA + 'Noite ' + (n - manha) + '</span>');
-      } else tirar(corpo, 'vk-turnos');
+      // uma etiqueta só: quem ministra já escolheu o repertório desta semana ou não
+      var semana = d ? d.semana : null;
+      if (semana === null || semana === undefined) tirar(corpo, 'vk-turnos');
+      else {
+        var quem = d.ministros || [], nomes = quem.join(' e '), varios = quem.length > 1;
+        var frase = semana > 0
+          ? (quem.length ? nomes + (varios ? ' já definiram' : ' já definiu') + ' as músicas' : 'Músicas já definidas')
+          : (quem.length ? nomes + (varios ? ' ainda não escolheram' : ' ainda não escolheu') + ' o repertório' : 'Músicas ainda não escolhidas');
+        var limpa = frase.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
+        por(corpo, 'vk-turnos', '<span' + (semana > 0 ? '>' : ' class="pendente">') + (semana > 0
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>') + limpa + '</span>');
+      }
     }
 
     var subs = area.querySelectorAll('.home-card-sm .hc-sub'), banco = contarBanco();
@@ -2502,7 +2580,6 @@ async function _btnEntrarClick() {
     if (dbg) dbg.textContent = '';
     _atualizarWelcomeCard();
     _push_init();
-    if (!localStorage.getItem('cifrei_onboarding_done') && window.mostrarOnboardingCifrei) window.mostrarOnboardingCifrei();
     // Firebase inicia em background
     if (typeof window.initFirebase === 'function') window.initFirebase();
   } catch(e) {
@@ -2582,25 +2659,11 @@ window.addEventListener('unhandledrejection', function(e) {
 <!-- ══ SPLASH ══════════════════════════════ -->
 <div id="splash">
 
-  <div class="splash-title">cifrei<sup style="font-size: 0.4em; font-weight: 700; margin-left: 4px;">&reg;</sup></div>
+  <div class="splash-title marca"><span class="marca-nome">cifrei<sup>&reg;</sup></span></div>
   
   <!-- MENSAGEM DE BOAS VINDAS (legacy, oculto) -->
   <div class="splash-welcome" id="splash-welcome" style="display:none;"></div>
 
-  <!-- BANNER PUSH NOTIFICATION -->
-  <div id="push-banner" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:8000;width:calc(100% - 32px);max-width:400px;background:linear-gradient(135deg,rgba(24,24,30,.97),rgba(18,18,24,.99));border:1px solid rgba(52,211,153,.3);border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,.5);backdrop-filter:blur(20px);">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <span style="font-size:24px;">🔔</span>
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;">Ativar notificações</div>
-        <div style="font-size:11px;color:var(--muted);">Receba avisos mesmo com o app fechado</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-shrink:0;">
-        <button onclick="_push_ativar()" style="background:var(--green);color:#000;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Ativar</button>
-        <button onclick="_push_dispensar()" style="background:transparent;color:var(--faint);border:none;border-radius:8px;padding:6px 8px;font-size:18px;cursor:pointer;line-height:1;">×</button>
-      </div>
-    </div>
-  </div>
 
   <!-- HOME -->
   <div class="home-area" id="home-area" style="display:none;">
@@ -2608,14 +2671,16 @@ window.addEventListener('unhandledrejection', function(e) {
     <!-- Welcome card -->
     <div class="home-welcome-card" id="home-welcome-card">
       <div class="hw-top">
+        <div id="hw-instr-badge" class="hw-instr-badge" style="display:none;"></div>
+      </div>
+      <div class="hw-period" id="hw-period">Boa tarde,</div>
+      <div class="hw-id">
         <div class="hw-avatar" id="hw-avatar">
           <img id="hw-avatar-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;">
           <span id="hw-avatar-init">?</span>
         </div>
-        <div id="hw-instr-badge" class="hw-instr-badge" style="display:none;"></div>
+        <div class="hw-name" id="hw-name">Júlio!</div>
       </div>
-      <div class="hw-period" id="hw-period">Boa tarde,</div>
-      <div class="hw-name" id="hw-name">Júlio!</div>
       <div class="hw-msg" id="hw-msg">Bem-vindo de volta.</div>
       <div class="hw-chips" id="hw-chips"></div>
     </div>
@@ -2678,6 +2743,33 @@ window.addEventListener('unhandledrejection', function(e) {
         </div>
         <!-- triângulo do canto dobrado -->
         <div style="position:absolute;bottom:0;left:0;width:0;height:0;border-style:solid;border-width:20px 0 0 20px;border-color:transparent transparent transparent rgba(255,255,255,.06);"></div>
+      </div>
+    </div>
+
+    <!-- Convite de notificação (depois do aviso da equipe) -->
+    <div id="push-banner" style="display:none;width:100%;background:#121217;border:1px solid rgba(52,211,153,.3);border-radius:22px;padding:14px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:24px;">🔔</span>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:2px;">Ativar notificações</div>
+        <div id="push-banner-texto" style="font-size:11px;color:var(--muted);">Receba avisos mesmo com o app fechado</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button onclick="_push_ativar()" style="background:var(--green);color:#000;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Ativar</button>
+        <button onclick="_push_dispensar()" style="background:transparent;color:var(--faint);border:none;border-radius:8px;padding:6px 8px;font-size:18px;cursor:pointer;line-height:1;">×</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Convite para instalar -->
+    <div id="pwa-banner-android" style="display:none;width:100%;">
+      <div class="cv-cartao">
+        <img src="/icon-app.png" alt="" onerror="this.style.display='none'">
+        <div class="cv-texto"><b>Instalar o cifrei</b><span>Abre em tela cheia, direto da tela inicial.</span></div>
+        <div class="cv-botoes">
+          <button type="button" class="cv-nao" onclick="fecharBannerPWA()">Agora não</button>
+          <button type="button" class="cv-sim" onclick="instalarPWA()">Instalar</button>
+        </div>
       </div>
     </div>
 
@@ -2760,7 +2852,8 @@ window.addEventListener('unhandledrejection', function(e) {
     </button>
     <button class="nav-icon-btn" onclick="togglePadNavBtn()" title="Pad" id="nav-pad-btn" style="position:relative;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M6 8V6"/><path d="M10 8V6"/><path d="M14 8V6"/><path d="M18 8V6"/><rect x="5" y="12" width="2" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="9" y="12" width="2" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="13" y="12" width="2" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="17" y="12" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
-      <span id="nav-pad-dot" style="display:none;position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#a78bfa;box-shadow:0 0 6px #a78bfa;animation:pulseGlow 1.5s ease-in-out infinite;"></span>
+      <span class="pad-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="pad-tom" aria-hidden="true"></span>
     </button>
     <button class="nav-icon-btn active" id="nav-list-btn" onclick="voltarLista()" title="Setlist" aria-label="Ver setlist">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
@@ -3509,7 +3602,7 @@ const VAPID_PUBLIC_KEY = 'BK052NEcFidHfxcv0XpiBBKD9W3qo9fGZN58hBO-FO2nH7eZWcU5xG
 // ── FIREBASE PRESENÇA EM TEMPO REAL ──
 let fbDb, fbAuth, fbUser, hbInterval, presenceUnsub;
 // Unsubscribe handles para listeners de sincronização — evitam leituras orfãs
-let _unsubSetlistSync = null, _unsubAdmUpdate = null;
+let _unsubSetlistSync = null, _unsubAdmUpdate = null, _unsubBancoVersao = null;
 let _fbInitPromise = null; // Promise que resolve quando Firebase estiver pronto
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'cifrei-app';
 const avatarColors = ['#34d399', '#60a5fa', '#fbbf24', '#f87171', '#c084fc', '#e879f9'];
@@ -3760,6 +3853,175 @@ async function _carregarLinksPlaylistFirestore() {
   } catch(e) {}
 }
 
+// ── Pedido para entrar numa sala fechada (avatar com borda vermelha) ──
+// O pedido é um documento em "salas" sem o campo "ativo", então não conta como sala.
+const PEDIDO_ESPERA = 45000;
+let _pedidoMeu = null;      // o que eu enviei e ainda não teve resposta
+let _pedidosRecebidos = [];
+let _aceitoAgora = '';      // evita avisar duas vezes a entrada de quem acabei de aceitar
+const _pedidosVistos = new Set();
+
+function _avisoSala(titulo, texto, tipo) {
+  document.getElementById('aviso-sala')?.remove();
+  const caixa = document.createElement('div');
+  caixa.id = 'aviso-sala'; caixa.className = tipo; caixa.setAttribute('role', 'status');
+  const b = document.createElement('b'); b.textContent = titulo;
+  const t = document.createElement('span'); t.textContent = texto;
+  caixa.append(b, t);
+  caixa.onclick = () => caixa.remove();
+  document.body.appendChild(caixa);
+  setTimeout(() => caixa.remove(), 5000);
+}
+
+async function pedirEntrada(donoUid, donoNome) {
+  if (!fbDb || !fbUser) return;
+  if (_pedidoMeu) return showToast(`Aguardando ${_pedidoMeu.nome} responder...`);
+  const id = `pedido_${donoUid}_${fbUser.uid}`, ts = Date.now();
+  _pedidoMeu = { id, ts, dono: donoUid, nome: donoNome };
+  // o prazo começa já: com internet fraca o envio demora a confirmar
+  _avisoSala('Pedido enviado', `Aguardando ${donoNome} aceitar.`, 'espera');
+  _pedidoMeu.prazo = setTimeout(() => {
+    if (_pedidoMeu?.ts !== ts) return;
+    _pedidoMeu = null;
+    setDoc(doc(fbDb, 'salas', id), { status: 'expirado' }, { merge: true }).catch(() => {});
+    _avisoSala('Sem resposta', `${donoNome} não respondeu ao pedido.`, 'erro');
+  }, PEDIDO_ESPERA);
+  setDoc(doc(fbDb, 'salas', id), { tipo: 'pedido', de: fbUser.uid, deNome: localStorage.getItem('cifrei_username') || '?', para: donoUid, status: 'pendente', ts })
+    .catch(() => {
+      if (_pedidoMeu?.ts !== ts) return;
+      clearTimeout(_pedidoMeu.prazo); _pedidoMeu = null;
+      _avisoSala('Não deu para pedir', 'Verifique a internet e tente de novo.', 'erro');
+    });
+}
+
+function _tratarPedidosSala(pedidos) {
+  _pedidosRecebidos = pedidos;
+  if (!fbUser) return;
+  const aberto = document.getElementById('pedido-sala');
+  pedidos.forEach(([id, p]) => {
+    // resposta ao meu pedido
+    if (_pedidoMeu && id === _pedidoMeu.id && p.ts === _pedidoMeu.ts && (p.status === 'aceito' || p.status === 'recusado')) {
+      const { dono, nome, prazo } = _pedidoMeu;
+      clearTimeout(prazo); _pedidoMeu = null;
+      if (p.status === 'aceito') { _avisoSala('Pedido aceito', `Você entrou na sala de ${nome}.`, 'ok'); _entrarDeQualquerTela(dono, nome); }
+      else _avisoSala('Pedido recusado', `${nome} não aceitou sua entrada agora.`, 'erro');
+      return;
+    }
+    if (p.para !== fbUser.uid) return;
+    if (p.status !== 'pendente') { if (aberto?.dataset.id === id) aberto.remove(); return; }
+    const restante = PEDIDO_ESPERA - (Date.now() - p.ts);
+    // só o dono responde (quem está visitando não tem sala) · folga para relógio errado do outro celular
+    if (restante > -120000 && minhaSalaRef && _unsubSalasShared && !S.observandoSala && !_pedidosVistos.has(id + p.ts) && !document.getElementById('pedido-sala')) {
+      _pedidosVistos.add(id + p.ts);
+      _mostrarPedido(id, p, restante > 0 ? restante : PEDIDO_ESPERA);
+    }
+  });
+}
+
+function _mostrarPedido(id, p, restante) {
+  const caixa = document.createElement('div');
+  caixa.id = 'pedido-sala'; caixa.dataset.id = id; caixa.setAttribute('role', 'alertdialog');
+  const av = document.createElement('span'); av.className = 'vk-av';
+  const nome = String(p.deNome || '?');
+  if (!_aplicarAvatarCustom(av, nome)) { av.style.backgroundColor = avatarColors[nome.length % avatarColors.length]; av.textContent = nome.charAt(0).toUpperCase(); }
+  const texto = document.createElement('p');
+  const forte = document.createElement('b'); forte.textContent = nome;
+  texto.append(forte, ' deseja entrar na sua sala.');
+  const botoes = document.createElement('div'); botoes.className = 'ps-botoes';
+  const responder = async aceito => {
+    caixa.remove();
+    if (aceito) { _aceitoAgora = nome; setTimeout(() => { _aceitoAgora = ''; }, 20000); }
+    try { await setDoc(doc(fbDb, 'salas', id), { status: aceito ? 'aceito' : 'recusado' }, { merge: true }); }
+    catch (e) { return _avisoSala('Não deu para responder', 'Verifique a internet.', 'erro'); }
+    if (aceito) _avisoSala('Entrada aceita', `${nome} agora está na sua sala.`, 'ok');
+    _tratarPedidosSala(_pedidosRecebidos); // próximo da fila
+  };
+  [['Recusar', false], ['Aceitar', true]].forEach(([rotulo, aceito]) => {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = rotulo;
+    btn.className = aceito ? 'ps-sim' : 'ps-nao';
+    btn.onclick = () => responder(aceito);
+    botoes.appendChild(btn);
+  });
+  caixa.append(av, texto, botoes);
+  document.body.appendChild(caixa);
+  navigator.vibrate?.(180);
+  setTimeout(() => { if (caixa.isConnected) { caixa.remove(); _tratarPedidosSala(_pedidosRecebidos); } }, restante);
+}
+
+// entra na sala mesmo que a pessoa esteja na tela inicial
+async function _entrarDeQualquerTela(uid, nome) {
+  const splash = document.getElementById('splash');
+  if (splash && splash.style.display !== 'none') {
+    await iniciar();
+    for (let i = 0; i < 60 && (splash.style.display !== 'none' || !S.songs.length); i++) await new Promise(r => setTimeout(r, 200));
+  }
+  await entrarNaSala(uid, nome);
+}
+
+// ── Quem mais está no app agora, no cartão do repertório da tela inicial ──
+const ONLINE_JANELA = 5 * 60 * 1000; // o sinal de presença sai a cada 2 minutos
+let _onlineLido = 0, _onlinePing = 0, _onlineLista = [];
+async function _homeOnline() {
+  const cartao = document.getElementById('start-card');
+  const nome = localStorage.getItem('cifrei_username');
+  if (cartao && !cartao.querySelector('.vk-online')) _desenharOnline(cartao, []); // o cartão já nasce no tamanho final
+  if (!cartao || !nome || !fbDb || !fbUser || document.hidden || !cartao.offsetParent) return;
+  const chave = nome.toLowerCase().trim().replace(/\s+/g, '_');
+  const agora = Date.now();
+  if (!_unsubSalasAtivas) escutarSalasAtivas();
+  if (agora - _onlinePing > 120000) { // quem está só na tela inicial também conta como online
+    _onlinePing = agora;
+    setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chave), { name: nome, lastActive: agora, uid: fbUser.uid }, { merge: true }).catch(() => {});
+    _carregarAvatarsCache();
+  }
+  if (agora - _onlineLido > 60000) { // lê só quem deu sinal há pouco: custo pequeno na cota
+    _onlineLido = agora;
+    try {
+      const ref = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
+      const desde = agora - ONLINE_JANELA;
+      const q = typeof ref.where === 'function' ? ref.where('lastActive', '>', desde) : _fbQuery(ref, _fbWhere('lastActive', '>', desde));
+      const lista = [];
+      (await getDocs(q)).forEach(d => { const u = d.data(); if (d.id !== chave && u.name) lista.push(u); });
+      _onlineLista = lista.sort((a, b) => a.name.localeCompare(b.name));
+    } catch (e) { _onlineLista = []; _onlineLido = agora - 50000; }
+  }
+  _desenharOnline(cartao, _onlineLista);
+}
+function _desenharOnline(cartao, lista) {
+  let caixa = cartao.querySelector('.vk-online');
+  const salaDe = u => { const s = _salasAtivas[u.uid]; return !s ? '' : s.bloqueada !== false ? 'sala-fechada' : 'sala-aberta'; };
+  const marca = lista.map(u => u.name + salaDe(u) + (_avatarsCache[u.name.toLowerCase().trim()]?.foto ? '*' : '')).join('|');
+  if (caixa && caixa.dataset.marca === (marca || '-')) return;
+  if (!caixa) { caixa = document.createElement('div'); caixa.className = 'vk-online'; cartao.appendChild(caixa); }
+  caixa.dataset.marca = marca || '-';
+  caixa.classList.toggle('vazio', !lista.length);
+  const fila = document.createElement('div'); fila.className = 'vk-fila';
+  for (let i = 0; i < (lista.length ? 0 : 3); i++) { const av = document.createElement('span'); av.className = 'vk-av off'; fila.appendChild(av); }
+  lista.slice(0, 5).forEach(u => {
+    const av = document.createElement('span'); av.className = 'vk-av'; av.title = u.name;
+    if (!_aplicarAvatarCustom(av, u.name)) { av.style.backgroundColor = avatarColors[u.name.length % avatarColors.length]; av.textContent = u.name.charAt(0).toUpperCase(); }
+    const sala = salaDe(u);
+    if (sala) {
+      av.classList.add(sala);
+      av.title = u.name + (sala === 'sala-aberta' ? ' — toque para entrar' : ' — toque para pedir para entrar');
+      av.setAttribute('role', 'button'); av.tabIndex = 0;
+      av.onclick = e => {
+        e.stopPropagation(); // não abrir a lista junto
+        if (sala === 'sala-aberta') _entrarDeQualquerTela(u.uid, u.name); else pedirEntrada(u.uid, u.name);
+      };
+    }
+    fila.appendChild(av);
+  });
+  if (lista.length > 5) { const mais = document.createElement('span'); mais.className = 'vk-av mais'; mais.textContent = '+' + (lista.length - 5); fila.appendChild(mais); }
+  const nomes = lista.map(u => u.name.trim().split(/\s+/)[0]);
+  const texto = document.createElement('small');
+  texto.textContent = !nomes.length ? 'Ninguém online agora' : nomes.length === 1 ? nomes[0] + ' está online' : nomes.length === 2 ? nomes[0] + ' e ' + nomes[1] + ' online'
+    : nomes[0] + ', ' + nomes[1] + ' e mais ' + (nomes.length - 2) + ' online';
+  caixa.replaceChildren(fila, texto);
+}
+setInterval(_homeOnline, 3000);
+setTimeout(_homeOnline, 0);
+
 async function startOnlinePresence() {
   const userName = localStorage.getItem('cifrei_username');
   if (!userName || !fbDb) return;
@@ -3833,6 +4095,7 @@ async function startOnlinePresence() {
   if (_unsubSetlistSync) { _unsubSetlistSync(); _unsubSetlistSync = null; }
   _unsubSetlistSync = onSnapshot(doc(fbDb, 'salas', 'setlist_musico'), (snap) => {
     if (!snap.exists() || snap.metadata?.fromCache) return;
+    _anotarSemana(snap.data());
     const raw = snap.data().setlistContent;
     if (typeof raw !== 'string' || !_setlistPronta) return;
     if (_aplicarSetlistRemota(raw)) _slRedesenhar();
@@ -3864,22 +4127,19 @@ async function startOnlinePresence() {
       if (tipo === 'banco' || tipo === 'ambos') {
         // Invalida cache local
         try { localStorage.removeItem(BANCO_CACHE_KEY); localStorage.removeItem(BANCO_CACHE_TS); } catch(e) {}
-        // Busca a versão atual pela API (o link raw passa por cache e viria velho)
-        try {
-          const atual = await _buscarBancoAtual();
-          _aplicarBancoRaw(atual);
-          _salvarCacheBanco(atual);
-          _enriquecerSetlistComLetras();
-          if (document.getElementById('view-banco')?.classList.contains('active')) renderBanco(S.banco, false);
-        } catch(e) {
-          S.bancoCarregado = false; S.banco = [];
-          await _carregarBancoSilencioso();
-          if (document.getElementById('view-banco')?.classList.contains('active')) await carregarBanco();
-        }
+        await _recarregarBanco();
       }
       showToast('Repertório atualizado ✓');
     } catch(e) { console.warn('Erro no reload automático:', e); }
   }, (err) => console.warn('Listener ADM update:', err));
+
+  // Versão do banco: pega também quem estava com o app fechado na hora da edição
+  if (_unsubBancoVersao) _unsubBancoVersao();
+  _unsubBancoVersao = onSnapshot(doc(fbDb, 'salas', 'banco_versao'), (snap) => {
+    if (!snap.exists() || snap.metadata?.fromCache) return;
+    const v = snap.data().ts;
+    if (v && String(v) !== localStorage.getItem('cifrei_banco_versao')) _recarregarBanco(v);
+  }, () => {});
 }
 
 // ── SISTEMA DE NOTAS POR MÚSICA ──────────────────────────────────────────────
@@ -4140,7 +4400,7 @@ function _iniciarListenerSalaShared(salaId) {
     if (d.ultimoEvento && d.ultimoEvento !== S._ultimoEventoSala) {
       S._ultimoEventoSala = d.ultimoEvento;
       const meuNome = localStorage.getItem('cifrei_username') || '';
-      if (d.eventoTipo === 'entrada' && d.eventoNome && d.eventoNome !== meuNome) {
+      if (d.eventoTipo === 'entrada' && d.eventoNome && d.eventoNome !== meuNome && d.eventoNome !== _aceitoAgora) {
         showToast(`${d.eventoNome} se juntou a você 🎵`);
       } else if (d.eventoTipo === 'saida' && d.eventoNome && d.eventoNome !== meuNome) {
         showToast(`${d.eventoNome} saiu da sala`);
@@ -4355,8 +4615,12 @@ async function escutarSalasAtivas() {
   if (_unsubSalasAtivas) return;
   _unsubSalasAtivas = onSnapshot(_consultaRecentes('salas'), (snap) => {
     _salasAtivas = {};
-    snap.forEach(d => { const data = d.data(); if (data.ativo) _salasAtivas[d.id] = data; });
+    const pedidos = [];
+    snap.forEach(d => { const data = d.data(); if (data.tipo === 'pedido') pedidos.push([d.id, data]); else if (data.ativo) _salasAtivas[d.id] = data; });
     renderPresence(_presenceUsers || []);
+    _tratarPedidosSala(pedidos);
+    const cartao = document.getElementById('start-card');
+    if (cartao && cartao.querySelector('.vk-online')) _desenharOnline(cartao, _onlineLista);
   }, () => { _unsubSalasAtivas = null; });
   // salas_shared: listener movido para abrirSala() — só ativo para donos de sala
 }
@@ -4402,7 +4666,7 @@ function _criarAvatarDiv(u, opções = {}) {
       div.title = `${u.name} — sincronizado ✓`;
     } else if (salaBloqueada) {
       div.classList.add('em-sala-bloqueada');
-      div.title = `${u.name} está tocando — sala bloqueada 🔒`;
+      div.title = `${u.name} está tocando — toque para pedir para entrar`;
     } else {
       div.classList.add('em-sala');
       div.title = `${u.name} está tocando — toque para entrar`;
@@ -4462,6 +4726,8 @@ function renderPresence(users) {
       } else if (!euMesmo && obsEle) {
         div.style.cursor = 'pointer';
         div.addEventListener('click', () => sairDaSala());
+      } else if (!euMesmo && temSala && salaBloqueada && !S.preview) {
+        div.addEventListener('click', () => pedirEntrada(u.id, u.name));
       }
       c.appendChild(div);
     });
@@ -4583,16 +4849,455 @@ function _brtNow() {
 
 function getSaudacao(nome) {
   const h = _brtNow().getHours();
-  const periodo = h < 5 ? 'Boa madrugada' : h < 12 ? 'Bom dia' : h < 14 ? 'Bom almoço' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const periodo = h < 5 ? 'Boa madrugada' : h < 12 ? 'Bom dia' : h < 14 ? 'Bom almoço' : h < _horaEscurece() ? 'Boa tarde' : 'Boa noite';
   return `${periodo}, ${nome}!`;
 }
 
-function _pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// ── Repertório de frases da tela inicial ──
+// Sorteio por dia, horário e função, sem repetir as que a pessoa viu há pouco.
+// {nome} = primeiro nome · {dias} = dias até domingo
+// em função porque o app pede a frase antes de o script chegar até aqui
+function _frases() { return {
+  geral: [
+    'Deus merece o seu melhor, não o que sobrou do seu tempo. 🙌',
+    'Ensaio é pra ajustar. Aprender a música é em casa. 🏠',
+    'Chegue ao ensaio com a lição de casa feita. 📚',
+    'Estude até acertar. Depois, até não errar. 🎯',
+    'Excelência no louvor começa no estudo de hoje. 📖',
+    'Soli Deo gloria: a glória é só d’Ele. 🙌',
+    '“Louvai ao Senhor, porque é bom cantar louvores ao nosso Deus.” Salmo 147.1',
+    'O alvo não é impressionar ninguém: é glorificar a Deus. 🙏',
+    'Cante a Palavra: ela também ensina a igreja. 📖',
+    'Já pegou as músicas ou só deu uma olhada nos títulos? 👀',
+    'Ensaio adiado é susto marcado. ⏰',
+    'A cifra não entra na cabeça por osmose. Infelizmente. 😅',
+    '“Na hora sai” é o jeito mais rápido de não sair. 🙃',
+    'Abrir o app já é um começo. Agora ensaia. 😏',
+    'Que bom te ver por aqui, {nome}! 🙌',
+    'Seu instrumento mandou dizer que está com saudade. 👀',
+    'Louvor bom começa antes do domingo. Bora? 🎶',
+    'Ore antes de ensaiar. E ensaie depois de orar. 🙏',
+    'O app mostra a cifra. Estudar é com você. 😉',
+    'Um pouco todo dia vale mais que correria no sábado. ⏳',
+    'Quem ensaia, improvisa melhor. Quem não ensaia… improvisa o tempo todo. 😬',
+    'Coração no lugar e música estudada. 💚',
+    'Hoje é um ótimo dia pra decorar aquela ponte. 🌉',
+    'Lembrete: “depois eu vejo a cifra” é uma lenda urbana. 👻',
+    '“Servi ao Senhor com alegria.” Salmo 100.2 🙌',
+    'O repertório está te esperando de braços abertos. 🤗',
+    'Uma música bem sabida vale mais que dez “mais ou menos”. 🎯',
+    'Tudo para a glória de Deus, até o ensaio. 1 Coríntios 10.31 ✨',
+    'Travou num acorde? Repita devagar até sair limpo. 🐢',
+    'O tom certo é aquele que a igreja consegue cantar. 😉',
+    'Que o louvor de domingo nasça no seu quarto, hoje. 🕊️',
+    'Já bebeu água hoje, {nome}? 💧',
+    'A melhor hora de tirar a dúvida é antes do culto. 📩',
+    'Menos “eu acho que é assim”, mais cifra aberta. 📖',
+    'Um louvor de cada vez, estudado até o fim. 📖',
+    'Ensaiar bem é cuidar da igreja que vai cantar. 🤝',
+    '“Cantai-lhe um cântico novo; tocai bem e com júbilo.” Salmo 33.3 🎼',
+    'O ensaio em casa, que ninguém vê, também é serviço a Deus. 🙏',
+    'Time que ora junto, toca junto. 🤝',
+    'Chegar no horário também é servir. ⏰',
+    'Celular carregado, cifra salva, coração aberto. 🔋',
+    'Se o domingo fosse hoje, você estaria pronto? 🤔',
+    'Aquela música que você acha que sabe… confere só a segunda parte. 🕵️',
+    'Pegue o trecho mais difícil e só pare quando sair. ✅',
+    'Pausa também é música. Respeite. 🤫',
+    'O louvor é da igreja toda: toque pra ela cantar. 🙌',
+    'O que se estuda em casa aparece no ensaio. 👂',
+    'Repertório novo assusta só até a terceira vez. 🎢',
+    'Faça com capricho. É pra Ele. 👑',
+    'Um bom dia para agradecer por poder servir. 🙏',
+    'Música é o jeito bonito de dizer “obrigado, Senhor”. 🎵',
+    'Dica do dia: ouça a versão original antes de inventar moda. 🎧',
+    'Errou? Volte ao trecho e repita até sair certo. 🔁',
+    'Bora chegar preparado no domingo, {nome}? 🎯',
+  ],
+  dia: {
+    1: [
+      'Segunda-feira: o domingo passou, a graça continua. 🌤️',
+      'Segundou! Comece leve: ouça uma música da lista. 🎧',
+      'Segunda: comece cedo a ouvir a lista nova. 🎧',
+      'Segunda: agradeça por ontem e comece a estudar a próxima. 📖',
+      'Segunda-feira: organize cabos e material com calma. 🔌',
+      'Semana nova, repertório novo (ou quase). 🆕',
+      'Segunda: ótima pra agradecer pelo culto de ontem. 🙏',
+      'Café na mão, cifra na tela: semana bem começada. ☕',
+      'Começar a semana cantando desarma qualquer segunda. 🎶',
+      'Segunda-feira pede um louvor calminho. 🌿',
+      'Ontem foi domingo. Hoje é dia de guardar o que Deus fez. 💚',
+      '{nome}, faltam {dias} dias pro domingo. Comece a estudar. 😉',
+    ],
+    2: [
+      'Terça-feira: bom dia pra escolher o repertório da semana. 🗂️',
+      'Terçou! Que tal ouvir as músicas no caminho? 🚗',
+      'Terça é a segunda que já se acostumou. 😌',
+      'Terça-feira: uma passada tranquila na lista. ✅',
+      'Terça combina com aprender aquele arranjo. 🧩',
+      'Quem começa na terça chega no sábado sorrindo. 😎',
+      'Terça-feira: sem pressa, ainda dá tempo de caprichar. 🕰️',
+      'Hoje: uma música, do começo ao fim, sem parar. 🏁',
+      'Terça: estudo em casa é o que faz o ensaio render. 🏠',
+      'Meio da manhã ou fim do dia: a terça aceita um louvor. 🎵',
+      'Terça-feira, {nome}! Já olhou os tons da semana? 🎚️',
+    ],
+    3: [
+      'Quarta-feira: metade do caminho até domingo. ⛰️',
+      'Quartou! Hora de firmar o trecho mais difícil. 💪',
+      'Quarta é dia de oração: leve o louvor junto. 🙏',
+      'Quarta-feira: o repertório já saiu? Dá uma espiada. 👀',
+      'No meio da semana, um refrão pra levantar o ânimo. 🙌',
+      'Quarta: se ainda não começou, hoje é o dia perfeito. 🎯',
+      'Quarta: chegue ao ensaio já sabendo a sua parte. 🎯',
+      'Metade da semana, inteiro o coração. 💚',
+      'Quarta: toque uma vez devagar antes de tocar bonito. 🐢',
+      'Quarta-feira: faltam {dias} dias. Estude hoje. 📖',
+    ],
+    4: [
+      'Quinta-feira: o domingo já dá tchauzinho de longe. 👋',
+      'Quintou! Passa a lista inteira uma vez? 🔁',
+      'Quinta é o ensaio geral do seu quarto. 🛏️',
+      'Quinta-feira: confira os tons antes que o sábado cobre. 🎚️',
+      'Hoje decore o refrão. Amanhã, a música inteira. 💪',
+      'Quinta: aquela música difícil não vai se aprender sozinha. 🙃',
+      'Quinta-feira: hora de juntar as partes e revisar. 🧩',
+      'Faltam {dias} dias. Respira e abre a cifra. 🌬️',
+      'Quinta pede foco: menos rede social, mais refrão. 📵',
+      'Quinta-feira: já mandou aquela dúvida pro time? 💬',
+    ],
+    5: [
+      'Sexta-feira: bom dia pra fechar o estudo das músicas. 📖',
+      'Sexta-feira: antes do lazer, estude a lista. 😉',
+      'Sexta: tire o instrumento da capa e estude. 🎸',
+      'Sexta: bom momento pra ajustar o que ainda está torto. 🔧',
+      'Sexta-feira com cheirinho de domingo chegando. 🌅',
+      'Sexta: descanse a voz, mas não a memória. 🧠',
+      'Sextou, {nome}! Domingo está logo ali. 🗓️',
+      'Sexta-feira: repertório primeiro, pizza depois. 🍕',
+      'Fim de semana chegando: cifra conferida é sono tranquilo. 😴',
+      'Sexta: hora de separar cabo, palheta e boa vontade. 🧰',
+    ],
+    6: [
+      'Sábado de preparo: amanhã é o Dia do Senhor. 🙏',
+      'Sabadou! Última passada com calma. 🔁',
+      'Sábado: confere bateria, pilha e carregador. 🔋',
+      'Véspera! Durma cedo, sua voz agradece. 😴',
+      'Sábado: revise a sua parte em casa, com capricho. 🔧',
+      'Separa a roupa e o coração pra amanhã. 👕💚',
+      'Sábado: ore pelo culto. E depois ensaie também. 🙏',
+      'Amanhã é dia! Lista aberta, dúvidas fechadas. ✅',
+      'Sábado à vista: menos grito no futebol, mais voz amanhã. ⚽',
+      'Véspera boa é véspera sem surpresa. Revisa os finais. 🏁',
+      'Sabadou, {nome}! Aquele ajuste final? 🎯',
+    ],
+  },
+  // puxão de orelha de sexta e sábado
+  cobranca: {
+    5: [
+      '{nome}, você não vai pegar as músicas só hoje, né? 👀',
+      'Abrindo só na sexta? Semana que vem comece na segunda. 👀',
+      '“Semana que vem eu começo cedo.” Você, semana passada. 🙃',
+      'Sextou! E as músicas, já estão na sua cabeça? 🤔',
+      'O sofá chama, o repertório também. Atenda o segundo. 🛋️',
+      'Primeira vez na lista esta semana? Estude sem pressa hoje. 📖',
+      'Ainda dá tempo, mas o tempo já está olhando feio. ⏳',
+    ],
+    6: [
+      'Você não tá indo pegar as músicas só hoje, né, {nome}? 👀',
+      'Primeira ouvida no sábado? É pouco. Estude hoje com calma. 🎧',
+      'Amanhã não vale “achei que era em outro tom”. Confere hoje. 🎚️',
+      'Fala a verdade: hoje é o primeiro ensaio da semana? 😏',
+      'O churrasco pode esperar uma música. A igreja também agradece. 🍖',
+      'Hoje é dia de fechar os detalhes. Amanhã é culto. ⏰',
+      'Se a segunda estrofe é surpresa pra você, pare tudo e ouça. 😅',
+    ],
+  },
+  periodo: {
+    madrugada: [
+      'Madrugando? Até o metrônomo está dormindo. 😴',
+      'Essa hora é boa pra ouvir baixinho e orar. 🌙',
+      'Ensaio de madrugada só com fone, combinado? Os vizinhos agradecem. 🎧',
+      'A cifra espera até amanhã. Vai dormir. 🛌',
+      'Sem sono? Aproveita e decora um refrão. 🌌',
+      'Silêncio total… menos esse acorde na sua cabeça. 🔁',
+      'Coruja do ministério, apresente-se! 🦉',
+      'Deus não dorme. Você precisa: descanse n’Ele. 😌',
+    ],
+    manha: [
+      'Que o primeiro som do dia seja gratidão. ☀️',
+      'Manhã é ótima pra memorizar: a cabeça está fresquinha. 🧠',
+      'Café primeiro, acorde depois. ☕',
+      'Voz de manhã é grave de graça. Aproveita! 😄',
+      '“Novas são cada manhã; grande é a tua fidelidade.” Lamentações 3.23 ☀️',
+      'Um louvor pra começar o dia, {nome}? 🎶',
+      'Amanheceu! Bora cantar mentalmente no chuveiro. 🚿',
+      'Manhã boa pra ouvir a lista no caminho. 🚌',
+      'Quem louva cedo começa o dia no tom certo. 🌤️',
+    ],
+    almoco: [
+      'Hora do almoço: aproveite pra ouvir a lista. 🎧',
+      'Barriga cheia, ouvido aberto. 🍽️',
+      'Intervalo rapidinho: dá pra ouvir duas músicas. ⏱️',
+      'Depois do almoço, um refrão pra decorar. 📖',
+      'Intervalo do almoço: revise as entradas das músicas. 🕛',
+      'Não toque com a mão engordurada. Aviso de amigo. 🍗',
+    ],
+    tarde: [
+      'Soninho da tarde? Aproveite e estude uma música. 🎧',
+      'Tarde boa pra revisar tons sem pressa. 🌇',
+      'Café da tarde combina com cifra nova. ☕🎵',
+      'Entre uma tarefa e outra, um refrão. 🔄',
+      'Que a sua tarde tenha mais harmonia que o trânsito. 🚦',
+      'Pausa de cinco minutos: escolhe uma música da lista. ⏸️',
+      'E aí, {nome}, os dedos já acordaram? 🖐️',
+      'Tarde produtiva é tarde com ponte decorada. 🌉',
+    ],
+    noite: [
+      'Fim de dia combina com adoração. 🌙',
+      'Boa hora pra estudar a parte mais difícil da lista. 🌙',
+      'Antes da série, estude uma música da lista. 📺',
+      'Dia cheio? Descanse no Senhor. 🙏',
+      'Baixa o volume, aumenta a devoção. 🔉',
+      'Encerre o dia agradecendo, {nome}. 🙏',
+      'Noite estrelada, repertório iluminado. ✨',
+      'Última olhada na lista antes de dormir? 👀',
+    ],
+  },
+  funcao: {
+    ministro: [
+      'Quem ministra começa de joelhos. 🙏',
+      'Ore pela igreja que vai cantar com você. 💚',
+      'Menos discurso, mais Palavra entre os louvores. 📖',
+      'Ensaie também o que vai falar. Sim, também. 😅',
+      'Uma frase simples e sincera vale mais que um discurso. ⚡',
+      'Já escolheu o texto que acompanha os louvores? 📜',
+      'Conduzir é apontar pra Cristo e sair da frente. 📖',
+      'Combine os sinais com a banda antes. Ninguém adivinha. 🧠',
+      'Transição bonita é transição combinada. 🔗',
+      '{nome}, o centro é Cristo, não quem conduz. 🙏',
+      'Planejamento e oração andam juntos. 🤝',
+      'Escolha o tom pensando na igreja, não só em você. 😉',
+      'Que sua ministração seja curta no relógio e funda no coração. ⏳',
+      'Ouça Deus na Palavra antes de falar à igreja. 📖',
+      'Que tal mandar uma palavra de ânimo pro time? 📣',
+      'Repetir o refrão é bom. Sete vezes já é maratona. 😂',
+      'Deus não precisa de performance. Quer o coração. 💛',
+      'Já orou pela banda hoje? 🙏',
+    ],
+    voz: [
+      'Água, {nome}. Muita água. 💧',
+      'Sua voz é o único instrumento que não dá pra trocar a corda. 🎤',
+      'Aqueça antes: trrr, brrr e sem vergonha. 😂',
+      'Letra decorada deixa o rosto livre pra adorar. 😊',
+      'Backing bom é aquele que abraça, não que disputa. 🤗',
+      'Gelado antes de cantar? Melhor não. Cuide da voz. 🧊',
+      'Respira pela barriga, não pelo susto. 🫁',
+      'Confira onde você entra. E onde não entra. 😅',
+      'O microfone não é sorvete, mas também não é inimigo. 🍦',
+      'Cante a letra entendendo o que ela diz. 📖',
+      'Sorriso também aparece no som. 😄',
+      'Nota alta demais? Fala com o time antes, não no culto. 📩',
+      'Dormir é técnica vocal. Ciência pura. 😴',
+      'Terminem as frases juntos: o segredo dos bons vocais. 🤝',
+      'Pigarrear machuca. Um gole d’água resolve melhor. 🚰',
+      'Ouça quem canta ao seu lado tanto quanto você mesmo. 👂',
+      'Uma harmonia simples e afinada ganha de qualquer malabarismo. 🎯',
+      'Cante pra igreja cantar junto, não pra te ouvir. 🎶',
+      'Maçã ajuda; grito no estádio atrapalha. 🍎',
+    ],
+    violao: [
+      'Palheta reserva: porque a primeira sempre foge. 🎸',
+      'Capotraste: confere a casa. Depois confere de novo. 🔍',
+      'Afinou? Afinou mesmo? Então toca. 😏',
+      'Menos nota, mais música. Conselho de quem ouve. 😂',
+      'Solo é bonito. Entrar junto é mais bonito ainda. 🤝',
+      'Aquela pestana não vai se vencer sozinha. 💪',
+      'Corda velha, som triste. Já trocou este ano? 🧵',
+      'Batida firme segura o time inteiro. 🥁',
+      'Acorde fugindo da memória? Estude até ele ficar. 🎯',
+      'Treine a troca mais chata bem devagar. 🐢',
+      'Pedal com pilha fraca escolhe sempre o pior momento. 🔋',
+      'Volume 3 já é alto. Acredite. 🔊',
+      'Os dedos só aprendem a troca com treino. 🎸',
+      'Guitarra com efeito demais vira nave espacial. 🚀',
+      'Olhe pro líder durante a música: é dele o sinal das mudanças. 👀',
+      'Um acorde limpo vale mais que três apressados. 😌',
+      'Cabo bom é amigo pra toda hora. 🔌',
+      '{nome}, aquela introdução merece mais uma passada. 🔁',
+      'Dedilhado calmo, coração calmo. 🌿',
+    ],
+    baixo: [
+      'Confira as notas de passagem antes do ensaio. 🎸',
+      'Grave no lugar ajuda a igreja a cantar segura. 🧱',
+      'Fundamental, tônica e paz. 🎸',
+      'Casa com o bumbo que dá certo. 🥁🤝',
+      'Slap no hino? Pense com carinho. 😂',
+      'Menos é mais. Principalmente a quinta corda. 🤫',
+      'Uma nota longa e certa vale mais que dez corridas. 🎯',
+      'Baixista feliz é baixista no tempo. ⏱️',
+      'Confira o volume: quem senta na frente agradece. 🔉',
+      '{nome}, guarde o fraseado pro momento certo. 😉',
+      'Silêncio antes do refrão: o segredo mais bem guardado. 🤐',
+      'Passa a linha com o metrônomo. Ele não julga. Só marca. 🕰️',
+      'Servir sem aparecer: é isso mesmo. 💚',
+      'Corda abafada também é música. 🎶',
+    ],
+    bateria: [
+      'Com grande bateria vem grande responsabilidade. 🥁',
+      'Tocar baixo também é tocar com vontade. 🥁',
+      'Metrônomo é seu amigo. Mesmo quando insiste. 🕰️',
+      'Virada bonita é a que volta no lugar. 🎯',
+      'Baqueta reserva no bolso, sempre. 🥢',
+      'Acelerar no refrão é fácil. Segurar o tempo pede ensaio. 🕰️',
+      'Você conta, todo mundo confia. 1, 2, 3, 4! ☝️',
+      'Prato não precisa de todo esse carinho. 💥',
+      'Dinâmica: do sussurro ao trovão, sem susto. ⛈️',
+      'Combine o final. “Vai sentindo” não é arranjo. 🙃',
+      '{nome}, o tempo da banda passa pela sua mão. Cuide bem. 🥁',
+      'Treino de pad conta. A mesa da cozinha também. 🍽️',
+      'Vassourinha também pede treino. 🧹',
+      'No louvor calmo, menos caixa e mais alma. 🌿',
+      'Chegue cedo: montar bateria é quase uma mudança. 📦',
+    ],
+    teclado: [
+      'Das 88 teclas, hoje usaremos exatamente as certas. 🎹',
+      'Pad no fundo, oração na frente. 🕊️',
+      'Mão esquerda, o baixista agradece se você pegar leve. 🤝',
+      'O timbre escolhido ontem sumiu? Salve o preset! 💾',
+      'Acorde com nona: use com alegria, não com exagero. 😄',
+      'Sustain não é fundo de louvor infinito. Solta o pedal! 🦶',
+      'Uma introdução simples acalma a igreja inteira. 🌅',
+      'Confira o transpose antes de começar. De verdade. 🔍',
+      '{nome}, faça a cama pra igreja cantar, não pra aparecer. 🛏️',
+      'Menos camadas, mais clareza. 🎚️',
+      'Adoração não depende do timbre, e sim do coração. 💚',
+      'Fonte do teclado: já separou? ⚡',
+      'Toque pensando no vocal: deixe espaço. 🫶',
+      'Antes do culto, confira volume e timbre do teclado. 🎹',
+    ],
+    som: [
+      'Som bem passado é cuidado com a igreja. 🎚️',
+      'Teste os microfones antes: microfonia se evita. 📢',
+      'Pilha nova no microfone evita susto no culto. 🔋',
+      'Passar o som é um ato de amor ao próximo. 🎚️',
+      'Retorno bom, banda feliz, igreja cantando. 😄',
+      'Som bem cuidado ajuda sem chamar atenção. 🎚️',
+      'Cabo identificado é paz no coração. 🏷️',
+      '“Aumenta o meu” é o pedido campeão do ensaio. 🎶',
+      'Voz na frente, instrumento atrás. A letra precisa ser ouvida. 📖',
+      'Ganho primeiro, volume depois. 🎛️',
+      '{nome}, som bom é o que deixa a Palavra ser ouvida. 📖',
+      'Anota a regulagem que deu certo. O futuro agradece. 📝',
+      'Desliga o mute antes de achar que queimou. 🔇',
+      'Menos grave no vocal, mais clareza no refrão. ✨',
+    ],
+  },
+  perto: [
+    'Domingo está batendo na porta. Toc toc! 🚪',
+    'Faltando {dias} dia(s): revisa começo e fim de cada música. 🏁',
+    'Reta final! Respira, ora e confere os tons. 🎚️',
+    'É quase domingo. A lista da semana está te olhando. 👀',
+    'Agora é polir, não reinventar. 🧽',
+    'Surpresa boa só de aniversário. No louvor, combina antes. 🎂',
+    'Ouça a lista inteira uma vez, na ordem. 🔢',
+    'Domingo pertinho: celular carregado e cifra salva. 🔋',
+    'Se ainda tem dúvida, é hoje que se pergunta. 💬',
+    'Quase lá, {nome}! Que Deus seja glorificado. 🙌',
+  ],
+  saudade: [
+    'Olha quem voltou! {nome}, que saudade! 🥹',
+    'Faz um tempinho, hein? Que bom te ver. 💚',
+    'O app já estava preparando um cartaz de “procura-se”. 🔎😂',
+    'De volta ao posto! O repertório mudou um pouco, dá uma olhada. 👀',
+    'Sua falta foi notada (e não só pelo afinador). 🎵',
+    'Bem na hora: sempre tem lugar pra quem volta. 🤗',
+    'Que alegria te ver de novo por aqui! 🎉',
+    'Sumiu, hein? O ensaio sentiu. 😅',
+  ],
+  domingo: {
+    cedo: [
+      'É domingo! Bora, que a EBD começa cedo. ⏰',
+      'Levanta, {nome}! Ensaio às 8h. ☀️',
+      'Domingo cedinho: ore, tome um café e vá com calma. ☕🙏',
+      'Ainda é cedo: dá tempo de chegar sem correria. 🚶',
+      'Amanheceu o Dia do Senhor. Bora servir! ☀️',
+      'Pegou tudo? Cabo, palheta, pilha, sorriso. 🎒',
+    ],
+    ebd: [
+      'Manhã de EBD: que cada música aponte pra Palavra. 📖',
+      'É dia do Senhor! Sirva com alegria. 🙌',
+      'Ensaio, oração e bora louvar. 🎶',
+      'Na EBD: olho no líder, ouvido no time. 👀👂',
+      'Respira fundo: a glória é d’Ele, não nossa. 💚',
+      'Domingo de manhã tem cheiro de café e refrão. ☕',
+      'Celular no silencioso, coração no volume máximo. 📳',
+    ],
+    entre: [
+      'Bom almoço! Descanse a voz até a noite. 🍽️',
+      'Entre um culto e outro, cochilo liberado. 🛌',
+      'Entre um culto e outro, água e calma. 💧',
+      'Que a Palavra da EBD continue ecoando. 📖',
+      'Às 18h tem ensaio de novo. Não vale sumir! 😂',
+      'Lasanha primeiro, repertório da noite depois. 🍝',
+      'Recarregue: você, o celular e o pedal. 🔋',
+      'Aproveita a tarde pra olhar a lista do culto. 👀',
+    ],
+    preculto: [
+      'Ensaio do culto às 18h. Venha preparado! 🎸',
+      'Quase 19h: afine o instrumento e o coração. 💚',
+      'Última oração antes de começar. 🙏',
+      'Passagem de som: o momento “1, 2, teste”. 🎤',
+      'Que cada transição hoje seja suave. 🕊️',
+      'Confira os tons antes de começar. 🎚️',
+    ],
+    culto: [
+      'Hora do culto: toda a glória é d’Ele. 🙌',
+      'Adoremos em espírito e em verdade. 🙌',
+      'Agora é culto. Coração atento e foco no Senhor. 💛',
+      'Que a igreja cante mais alto que a banda. 🎶',
+      'Celular na estante, olhos no alto. ✨',
+      'Noite de gratidão. Bom culto, {nome}. 🌙',
+    ],
+    depois: [
+      'A Deus toda a glória, hoje e sempre. 💚',
+      'Bom descanso, {nome}. O Senhor seja contigo. 🌙',
+      'Que a Palavra ouvida hoje dê fruto na sua semana. 📖',
+      'Guarde no coração a Palavra deste domingo. ✨',
+      'Enrolar cabo também é servir. 🔌',
+      'Lanche pós-culto é tradição. Vai lá! 🍕',
+    ],
+  },
+}; }
+
+// sorteia um grupo pelo peso e, dentro dele, uma frase que a pessoa não viu há pouco
+function _sortearFrase(grupos) {
+  const CHAVE = 'cifrei_frases_vistas';
+  let vistas = [];
+  try { vistas = JSON.parse(localStorage.getItem(CHAVE)) || []; } catch (e) {}
+  const marca = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h.toString(36); };
+  const livres = () => { const ja = new Set(vistas); return grupos.map(([l, p]) => [l.filter(t => !ja.has(marca(t))), p]).filter(([l]) => l.length); };
+  let disp = livres();
+  if (!disp.length) { vistas = vistas.slice(-8); disp = livres(); } // já viu todas: recomeça
+  if (!disp.length) disp = grupos;
+  let r = Math.random() * disp.reduce((a, g) => a + g[1], 0);
+  const lista = (disp.find(g => (r -= g[1]) <= 0) || disp[0])[0];
+  const texto = lista[Math.floor(Math.random() * lista.length)];
+  vistas.push(marca(texto));
+  try { localStorage.setItem(CHAVE, JSON.stringify(vistas.slice(-300))); } catch (e) {}
+  return texto;
+}
+
+var _fraseAtual; // a mesma frase enquanto a tela só se redesenha
+
+// hora em que escurece: antes disso o app ainda diz "Boa tarde"
+function _horaEscurece() { const m = _brtNow().getMonth(); return m >= 9 || m <= 2 ? 19 : 18; }
 
 function _gerarMensagemHome() {
   const brt = _brtNow();
   const h   = brt.getHours();
-  const dow = brt.getDay(); // 0=Dom
+  const dow = brt.getDay(); // 0 = domingo
   const nome = (localStorage.getItem('cifrei_username') || '').split(' ')[0] || 'Músico';
   const nomeComp = (localStorage.getItem('cifrei_username') || '').toLowerCase().trim();
   const instr = (localStorage.getItem('cifrei_instrumento') || '').toLowerCase();
@@ -4600,391 +5305,46 @@ function _gerarMensagemHome() {
   const diasSemLogin = ultimoLogin ? Math.floor((Date.now() - ultimoLogin) / 86400000) : 0;
   const diasParaDom = dow === 0 ? 7 : 7 - dow;
 
-  const saudacao = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const saudacao = h < 12 ? 'Bom dia' : h < _horaEscurece() ? 'Boa tarde' : 'Boa noite';
   const greeting = `${saudacao}, ${nome}!`;
 
-  const isGuitar = /violão|violao|guitarra/.test(instr);
-  const isBass   = /baixo/.test(instr);
-  const isDrums  = /bater/.test(instr);
-  const isKeys   = /teclado|piano/.test(instr);
-  const isVoice  = /voz|vocal|canto/.test(instr);
-  const isSono   = /sonoplasta|sono/.test(instr);
-  const isCifraUser = isGuitar || isBass || isDrums || isKeys;
-
-  // Detecta função na próxima escala usando nome completo
-  let isMin = false;
+  // Quem ministra na próxima escala vê as frases de ministração, nunca as de instrumento
+  let ministra = false;
   if (_escalasCache && _escalasCache.length && nomeComp) {
-    const hojeStr2 = _hojeBR();
-    const prox2 = _escalasCache.filter(e => (e.data||'') >= hojeStr2).sort((a,b) => (a.data||'').localeCompare(b.data||''))[0];
-    if (prox2) {
-      const meFuncao = (prox2.funcoes||[]).find(f => (f.nome||'').toLowerCase().trim() === nomeComp);
-      if (meFuncao) isMin = /ministra/i.test(meFuncao.funcao || '');
-    }
+    const hoje = _hojeBR();
+    const prox = _escalasCache.filter(e => (e.data || '') >= hoje).sort((a, b) => (a.data || '').localeCompare(b.data || ''))[0];
+    const eu = prox && (prox.funcoes || []).find(f => (f.nome || '').toLowerCase().trim() === nomeComp);
+    ministra = !!eu && /ministra/i.test(eu.funcao || '');
   }
-  // isVocalUser: cantores/vocais E quem ministra (nunca vê frases de cifra)
-  const isVocalUser = isVoice || isMin;
+  const funcao = ministra ? 'ministro'
+    : /voz|vocal|canto/.test(instr) ? 'voz'
+    : /violão|violao|guitarra/.test(instr) ? 'violao'
+    : /baixo/.test(instr) ? 'baixo'
+    : /bater/.test(instr) ? 'bateria'
+    : /teclado|piano/.test(instr) ? 'teclado'
+    : /sono|som|mesa/.test(instr) ? 'som' : '';
 
-  const isManha     = h >= 5  && h < 12;
-  const isTarde     = h >= 12 && h < 18;
-  const isNoite     = h >= 18 && h < 22;
-  const isNoiteTarde= h >= 22 || h < 5;
+  const periodo = h < 5 ? 'madrugada' : h < 12 ? 'manha' : h < 14 ? 'almoco' : h < _horaEscurece() ? 'tarde' : 'noite';
+  const janela = dow !== 0 ? '' : h < 8 ? 'cedo' : h < 13 ? 'ebd' : h < 17 ? 'entre' : h < 19 ? 'preculto' : h < 21 ? 'culto' : 'depois';
 
-  let msg;
-
-  if (diasSemLogin >= 14) {
-    if (isVocalUser) msg = _pick([
-      `${diasSemLogin} dias longe! O ministério sente quando uma voz faz falta.`,
-      `De volta depois de ${diasSemLogin} dias. Que bom te ver de volta ao louvor!`,
-    ]);
-    else if (isCifraUser) msg = _pick([
-      `Faz ${diasSemLogin} dias que você sumiu! Tem repertório novo esperando por você.`,
-      `De volta depois de ${diasSemLogin} dias. O instrumento estava com saudade.`,
-    ]);
-    else msg = _pick([
-      `Faz ${diasSemLogin} dias que você sumiu! O ministério sente quando um membro faz falta.`,
-      `De volta depois de ${diasSemLogin} dias. Que bom te ver de volta!`,
-    ]);
-  } else if (dow === 0) {
-    // Domingo: dois louvores — EBD manhã (ensaio 8h, EBD 9h) e Culto noite (ensaio 18h, 19h)
-    const cedo  = h < 8;          // antes do ensaio da EBD
-    const ebd   = h >= 8 && h < 13;  // ensaio + EBD
-    const entre = h >= 13 && h < 17; // entre os dois louvores
-    const preC  = h >= 17 && h < 19; // ensaio do culto
-    // h >= 19: culto em andamento
-
-    if (h < 13) {
-      // Manhã = EBD (não é culto!)
-      if (isMin) msg = _pick([
-        cedo ? 'Ensaio da EBD às 8h! Vai chegando — 3 músicas de manhã.' :
-               'EBD hoje de manhã. Que o Espírito guie cada palavra da ministração.',
-        'Domingo tem dois louvores. Começa bem a EBD — Deus cuida do restante.',
-        'Manhã de domingo: 3 músicas na EBD. Cada uma é uma oração ao Senhor.',
-      ]);
-      else if (isVoice) msg = _pick([
-        cedo ? 'Ensaio da EBD às 8h! Aquece a voz antes de sair de casa.' :
-               '3 músicas na EBD de manhã — cada nota cantada é uma oração.',
-        'Hidratação e fé. A voz é o instrumento mais exposto — cuida bem.',
-        'Aquece bem a voz — você é a ponte entre a letra e o coração da EBD.',
-      ]);
-      else if (isGuitar) msg = _pick([
-        cedo ? 'Já afinou a guitarra? Ensaio da EBD às 8h!' :
-               'EBD de manhã. Afinação verificada? 3 músicas pra hoje.',
-        'Violão afinado, coração preparado. Vai chegando pro ensaio!',
-        ebd ? 'Ensaio da EBD! Capo e transposições das 3 músicas conferidos?' :
-              'Manhã de domingo. Tudo afinado pro louvor da EBD.',
-      ]);
-      else if (isBass) msg = _pick([
-        cedo ? 'Ensaio às 8h! O grave tá pronto pra EBD?' :
-               'Manhã de domingo. O baixo sustenta o louvor — você sustenta o baixo.',
-        'O grave ancora todo mundo. A congregação da EBD vai sentir o fundamento.',
-      ]);
-      else if (isDrums) msg = _pick([
-        cedo ? 'Bateria pronta? Ensaio da EBD às 8h — não atrasa!' :
-               'EBD de manhã. O tempo começa em você.',
-        'Kick marcado, dinâmica certa. Confia no que foi preparado.',
-      ]);
-      else if (isKeys) msg = _pick([
-        cedo ? 'Patches conferidos? Ensaio às 8h — não atrasa!' :
-               'EBD de manhã. Das teclas, você vai usar exatamente as certas.',
-        'Pad atmosférico ou piano — a congregação da EBD vai sentir a escolha.',
-      ]);
-      else if (isSono) msg = _pick([
-        cedo ? 'Mesa zerada antes do ensaio? Começamos às 8h!' :
-               'Manhã de EBD. Roteiro de microfones revisado?',
-        'Seu trabalho abre o caminho para o louvor da EBD alcançar cada coração.',
-      ]);
-      else msg = _pick([
-        cedo ? 'Ensaio da EBD às 8h — vai chegando!' :
-               '3 músicas na EBD de manhã. Que cada uma alcance o coração da congregação.',
-        'Domingo tem dois louvores. A EBD de manhã abre o caminho.',
-      ]);
-    } else if (entre) {
-      // Entre os dois louvores
-      msg = _pick([
-        'EBD encerrada! Almoça bem e descansa — ensaio do culto às 18h.',
-        'Entre os dois louvores. EBD foi bem? Culto esta noite às 19h.',
-        'Almoço merecido! 3 músicas na EBD, mais 4 no culto esta noite.',
-        'Intervalo entre EBD e culto. Recupera as energias — retorno às 18h.',
-      ]);
-    } else if (preC) {
-      // Ensaio do culto (17-19h)
-      if (isMin) msg = _pick([
-        h < 18 ? 'Ensaio do culto às 18h! Vai chegando.' :
-                 'Ensaio do culto! Que cada transição seja guiada pelo Espírito.',
-        'Pré-culto. Afina o coração junto com os instrumentos.',
-      ]);
-      else if (isVoice) msg = _pick([
-        h < 18 ? 'Ensaio às 18h! Vai chegando e aquece a voz.' :
-                 'Ensaio do culto! A congregação vai seguir sua voz esta noite.',
-        'Pré-culto: confirma as entradas difíceis das 4 músicas.',
-      ]);
-      else if (isGuitar) msg = _pick([
-        h < 18 ? 'Ensaio às 18h! Já afinou a guitarra pro culto?' :
-                 'Ensaio! Uma última revisão de capo e transposições.',
-        'Pré-culto — confia no que foi preparado no ensaio.',
-      ]);
-      else if (isSono) msg = _pick([
-        h < 18 ? 'Ensaio às 18h! Roteiro do culto revisado?' :
-                 'Ensaio do culto! Mesa zerada, ganhos conferidos?',
-      ]);
-      else msg = _pick([
-        h < 18 ? 'Ensaio do culto às 18h — vai chegando!' :
-                 'Ensaio em andamento! 4 músicas pro culto desta noite.',
-        'Culto às 19h. Confia no que foi ensaiado.',
-      ]);
-    } else {
-      // 19h+ — culto em andamento
-      if (isMin) msg = _pick([
-        'Hora de ministrar. O Senhor vai à frente.',
-        'Culto desta noite! Que cada transição da ministração seja guiada pelo Espírito.',
-        'Momento do culto. Que a ministração prepare o coração da congregação para a Palavra.',
-      ]);
-      else if (isVoice) msg = _pick([
-        'A congregação vai seguir sua voz. Lidere com fé.',
-        'É culto! Que cada palavra cantada chegue ao coração da congregação.',
-        'Hora do louvor. Cante como se fosse a última vez.',
-      ]);
-      else if (isCifraUser) msg = _pick([
-        isGuitar ? 'É culto! Violão afinado, coração alinhado.' : 'É culto! Hora de servir com o instrumento.',
-        'O ritmo do culto começa com você. Confia no que foi ensaiado.',
-        'Que a excelência técnica sirva à adoração desta noite.',
-      ]);
-      else if (isSono) msg = _pick([
-        'Sem o som, não há culto. Sua mesa é tão essencial quanto o púlpito.',
-        'É culto! Monitor nos instrumentos, ganho nos cantores. Vamos!',
-      ]);
-      else msg = _pick([
-        'Culto desta noite. Que o louvor edifique a congregação.',
-        'Domingo à noite. Servir com música é um privilégio, não uma tarefa.',
-        'Hora do culto. Que a Palavra e o louvor falem ao coração da congregação.',
-      ]);
+  const ctx = [new Date(brt).toDateString(), periodo, janela, funcao, nome].join('|');
+  if (!_fraseAtual || _fraseAtual.ctx !== ctx || Date.now() - _fraseAtual.ts > 90000) {
+    const FRASES = _frases();
+    const grupos = [];
+    const por = (lista, peso) => { if (lista && lista.length) grupos.push([lista, peso]); };
+    if (diasSemLogin >= 14) por(FRASES.saudade, 1);
+    else if (janela) { por(FRASES.domingo[janela], 7); por(FRASES.funcao[funcao], 3); }
+    else {
+      por(FRASES.funcao[funcao], 4);
+      por(FRASES.dia[dow], 3);
+      por(FRASES.cobranca[dow], 6);
+      por(FRASES.periodo[periodo], periodo === 'madrugada' ? 6 : 2);
+      por(FRASES.geral, 2);
+      if (diasParaDom <= 2) por(FRASES.perto, 2);
     }
-  } else if (diasParaDom <= 2) {
-    const prep = diasParaDom === 1 ? 'amanhã' : `em ${diasParaDom} dias`;
-    if (isMin) msg = _pick([
-      `Você ministra ${prep}. A unção do Espírito supre onde o preparo humano tem limite.`,
-      `Domingo é ${prep}. Já orou pela ministração?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Que a ministração de domingo seja poderosa.`,
-    ]);
-    else if (isVoice) msg = _pick([
-      `Domingo é ${prep}. Letras decoradas e tonalidades certas?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Aquece a voz e passa as entradas difíceis.`,
-      `Domingo é ${prep}. A voz é o instrumento — descanse e hidrate bem.`,
-    ]);
-    else if (isGuitar) msg = _pick([
-      `Domingo é ${prep}. Capo e transposições confirmados?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Repertório revisado?`,
-      `Domingo é ${prep}. Trechos que geralmente travam: revisados?`,
-    ]);
-    else if (isBass) msg = _pick([
-      `Domingo é ${prep}. Linha de baixo definida pra cada música?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. O groove tá certo?`,
-    ]);
-    else if (isDrums) msg = _pick([
-      `Domingo é ${prep}. Introduções e viradas marcadas no ensaio?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Abre e fecha de cada música está no sangue?`,
-    ]);
-    else if (isKeys) msg = _pick([
-      `Domingo é ${prep}. Patches e arranjos prontos?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Texturas e transposições conferidas?`,
-    ]);
-    else if (isSono) msg = _pick([
-      `Domingo é ${prep}. Roteiro da mesa de som revisado?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} pro culto. Check de microfones no ensaio?`,
-    ]);
-    else msg = _pick([
-      `Domingo é ${prep}! Repertório revisado?`,
-      `Falta${diasParaDom > 1 ? 'm' : ''} ${diasParaDom === 1 ? 'um dia' : diasParaDom + ' dias'} para o culto. Hora de confirmar o setlist.`,
-    ]);
-  } else if (isNoiteTarde) {
-    const hora = h >= 22 ? 'Noite adentro' : 'Madrugada';
-    if (isMin) msg = _pick([
-      `${hora} em oração. A intimidade com Deus nessa hora alimenta a ministração.`,
-      'Quem ministra prepara primeiro o coração. Esse silêncio é precioso.',
-    ]);
-    else if (isVoice) msg = _pick([
-      'Voz descansada canta melhor. Não força demais hoje à noite.',
-      `${hora} meditando nas letras. Isso é dedicação de verdade.`,
-      'À essa hora o silêncio favorece — boa pra memorizar as letras do repertório.',
-    ]);
-    else if (isGuitar) msg = _pick([
-      `${hora} com o violão. Clássico do músico de ministério.`,
-      'Dedilhado suave pra não acordar ninguém — mas o preparo é total.',
-      `À essa hora o silêncio favorece — boa pra trabalhar aquela progressão com calma.`,
-    ]);
-    else if (isBass) msg = _pick([
-      `${hora} com o baixo no fone. Dedicação de verdade.`,
-      'Groove noturno. O baixo tá pronto pro culto.',
-    ]);
-    else if (isDrums) msg = _pick([
-      `Baterista ${h >= 22 ? 'tarde da noite' : 'na madrugada'} — fone no ouvido pra não acordar ninguém!`,
-      'Pad ou almofada: boca abaixo, palitinho na mão. O tempo não para.',
-    ]);
-    else if (isKeys) msg = _pick([
-      'Teclado no volume baixo, dedicação no máximo.',
-      `${hora} explorando harmonias. Isso é preparo de nível elevado.`,
-    ]);
-    else msg = _pick([
-      'Quando o ministério vira devoção, até a madrugada vira ensaio.',
-      `${hora} dedicado ao ministério. Isso é amor ao serviço.`,
-    ]);
-  } else if (dow === 6) {
-    // Sábado — pools por papel
-    if (isMin) msg = _pick([
-      'Sábado de preparo. Que a oração de hoje fortifique a ministração de amanhã.',
-      'Véspera do culto. Já entregou a ministração de amanhã nas mãos do Senhor?',
-      'Sábado! Descanso, oração e confiança — a tríade do ministro antes do culto.',
-    ]);
-    else if (isVoice) msg = _pick([
-      'Sábado de ensaio! Melhor acertar o tom hoje do que amanhã no culto.',
-      'Véspera do culto. Letras, tonalidades e entradas — tudo revisado?',
-      'Sábado! Cuide bem da voz hoje. Evite gritar, beba água.',
-    ]);
-    else if (isCifraUser) msg = _pick([
-      'Sábado de ensaio! Melhor errar hoje do que amanhã no culto.',
-      isGuitar ? 'Último dia: revisa os trechos que geralmente travam no culto.' :
-      isBass   ? 'Sábado: linha de baixo bem marcada pra cada música.' :
-      isDrums  ? 'Sábado: confirma abertura e final de cada música.' :
-                 'Sábado: patches e arranjos conferidos pra amanhã.',
-      'Último dia de preparação. Tudo certo com as cifras?',
-    ]);
-    else if (isSono) msg = _pick([
-      'Sábado de preparação técnica. Roteiro de som do culto revisado?',
-      'Véspera do culto. Mesa de som pronta, microfones testados?',
-    ]);
-    else msg = _pick([
-      'Sábado de ensaio! Melhor errar hoje do que amanhã no culto.',
-      'Último dia de preparação antes do culto. Tudo certo?',
-    ]);
-  } else if (dow >= 1 && dow <= 3) {
-    // Segunda, terça, quarta — pools exclusivos
-    const diasNome = ['', 'segunda', 'terça', 'quarta'][dow];
-    const dn = diasNome.charAt(0).toUpperCase() + diasNome.slice(1);
-    if (isMin) {
-      const minPool = [
-        `${dn}-feira. Bom momento pra orar pelos dois louvores deste domingo.`,
-        'Início de semana é quando a intimidade com Deus começa a preparar o domingo.',
-        `${dn}-feira. Que a EBD e o culto de domingo já comecem a ser gestados na sua devoção.`,
-      ];
-      if (dow === 2) minPool.unshift('Terça-feira: prazo ideal para definir o setlist — 3 músicas pra EBD e 4 pro culto. O ministério precisa de tempo pra se preparar!');
-      msg = _pick(minPool);
-    }
-    else if (isVoice) msg = _pick([
-      `${dn}-feira. Bom momento pra memorizar as letras do próximo setlist.`,
-      'Início de semana: aquece a voz com leveza — o culto ainda está longe.',
-      `${dn}-feira. Explore as letras do repertório com mais atenção hoje.`,
-    ]);
-    else if (isGuitar) msg = _pick([
-      `${dn}-feira: perfeito pra trabalhar aquela passagem difícil com calma.`,
-      `${dn}-feira. Que tal aquele acorde que sempre trava?`,
-      'Início de semana é quando o repertório da semana passada ainda está fresco.',
-    ]);
-    else if (isBass) msg = _pick([
-      `${dn}-feira. Bom tempo pra refinar as linhas de baixo do repertório.`,
-      'Início de semana: o groove é construído na prática diária.',
-    ]);
-    else if (isDrums) msg = _pick([
-      'Início de semana é hora de trabalhar dinâmica e independência no pad.',
-      `${dn}-feira. Metrônomo ligado, padrões novos em prática.`,
-    ]);
-    else if (isKeys) msg = _pick([
-      `${dn}-feira. Que tal explorar um arranjo novo no teclado essa semana?`,
-      'Início de semana: boa hora pra trabalhar as texturas do próximo setlist.',
-    ]);
-    else if (isSono) msg = _pick([
-      `${dn}-feira. Mesa de som revisada após o culto do domingo?`,
-      'Início de semana: bom momento pra estudar o repertório e preparar os presets.',
-    ]);
-    else msg = _pick([
-      'Início de semana é quando o repertório da semana passada ainda está fresco.',
-      'Nova semana começa agora. O banco de músicas tem muita coisa boa esperando.',
-      'Cada ensaio é investimento. O culto colhe o que a semana plantou.',
-    ]);
-  } else if (dow === 4 || dow === 5) {
-    // Quinta ou sexta
-    const diasNome = ['', '', '', '', 'quinta', 'sexta'][dow];
-    const dn = diasNome.charAt(0).toUpperCase() + diasNome.slice(1);
-    if (isMin) msg = _pick([
-      `${dn}-feira. O domingo está chegando — como está o preparo espiritual da ministração?`,
-      `Já é ${dn}-feira! Bom momento pra uma última entrega em oração.`,
-    ]);
-    else if (isVoice) msg = _pick([
-      `${dn}-feira. Aquece a voz e passa as entradas difíceis.`,
-      `Já é ${dn}-feira! Domingo perto — letras e tonalidades estão no ponto?`,
-      `${dn}-feira — o domingo está chegando. Voz descansada e letras decoradas?`,
-    ]);
-    else if (isGuitar) msg = _pick([
-      `${dn}-feira: revisa os trechos que geralmente travam no culto.`,
-      `Já é ${dn}-feira! Uma última passagem geral nas cifras do setlist.`,
-      `${dn}-feira — faltam ${7 - dow} dias. Capo e transposições estão certos?`,
-    ]);
-    else if (isBass) msg = _pick([
-      `${dn}-feira. Linha de baixo bem marcada pra cada música?`,
-      `Já é ${dn}-feira! Faltam ${7 - dow} dias — groove pronto pro domingo?`,
-    ]);
-    else if (isDrums) msg = _pick([
-      `${dn}-feira. Confirma a abertura e o final de cada música.`,
-      `Já é ${dn}-feira! Semana avançando — dinamica de culto revisada?`,
-    ]);
-    else if (isKeys) msg = _pick([
-      `${dn}-feira. Patches e arranjos prontos pro domingo?`,
-      `Já é ${dn}-feira! Faltam ${7 - dow} dias — transposições confirmadas?`,
-    ]);
-    else if (isSono) msg = _pick([
-      `${dn}-feira. Roteiro de som do próximo culto já está pronto?`,
-      `Já é ${dn}-feira! Microfones, ganhos e monitores — tudo revisado pro domingo?`,
-    ]);
-    else msg = _pick([
-      `${dn}-feira — o domingo está chegando. Repertório em dia?`,
-      `Já é ${dn}-feira! Bom momento pra uma última passagem geral.`,
-      `Faltam ${7 - dow} dias pro culto. Ritmo de preparação.`,
-    ]);
-  } else {
-    // Fallback — pools exclusivos
-    if (isMin) msg = _pick([
-      'Ministrar é conduzir o coração do povo à presença do Senhor.',
-      'A ministração começa na intimidade com Deus. O palco é só a extensão disso.',
-      'Quem ministra prepara o terreno para a Palavra. Que este culto seja fértil.',
-      'A unção não dispensa o preparo. Sensibilidade ao Espírito e preparo: juntos.',
-    ]);
-    else if (isVoice) msg = _pick([
-      'A voz conecta a letra à alma. Cuide bem do instrumento.',
-      'Hidratação e descanso são parte do preparo vocal.',
-      'Tonal ou congregacional — cada música pede uma entrega diferente.',
-      'A congregação canta junto quando a voz lidera com convicção.',
-    ]);
-    else if (isGuitar) msg = _pick([
-      'Dó, Mi, Sol… qual progressão vamos estudar hoje?',
-      'Uma progressão nova por semana transforma o louvor.',
-      'Já aqueceu os dedos hoje?',
-      'Violão: o instrumento mais democrático do ministério presbiteriano.',
-    ]);
-    else if (isBass) msg = _pick([
-      'Fundamental, literalmente. O baixo define a harmonia do louvor.',
-      'Sem o baixo, a congregação sente — mesmo sem saber o porquê.',
-      'O groove certo faz o culto fluir.',
-    ]);
-    else if (isDrums) msg = _pick([
-      'O tempo é tudo no louvor. E o tempo começa em você.',
-      'Quatro tempos, uma congregação.',
-      'Metrônomo ligado?',
-    ]);
-    else if (isKeys) msg = _pick([
-      'Das 88 teclas, hoje usaremos exatamente as certas.',
-      'Pad atmosférico ou piano solo — a escolha define o tom do culto.',
-      'Qual textura harmônica o próximo setlist pede?',
-    ]);
-    else if (isSono) msg = _pick([
-      'O som que a congregação ouve define a experiência do culto. Você faz isso acontecer.',
-      'Mesa de som invisível ao olho, essencial ao coração. Seu trabalho importa.',
-      'Equalização, ganho, monitor — cada ajuste é um ato de serviço ao louvor.',
-    ]);
-    else msg = _pick([
-      'Cada ensaio é investimento. O culto colhe o que a semana plantou.',
-      'Ministério de louvor presbiteriano: excelência a serviço da Palavra.',
-      'Serve com música. Tudo o mais, Deus provê.',
-    ]);
+    _fraseAtual = { ctx, ts: Date.now(), texto: _sortearFrase(grupos) };
   }
+  const msg = _fraseAtual.texto.replace(/\{nome\}/g, nome).replace(/\{dias\} dia\(s\)/g, diasParaDom === 1 ? '1 dia' : `${diasParaDom} dias`).replace(/\{dias\}/g, diasParaDom);
 
   return { greeting, msg };
 }
@@ -5014,7 +5374,7 @@ function _atualizarWelcomeCard() {
   }
 
   // Período separado do nome (h já é horário de Brasília)
-  const periodo = h < 5 ? 'Boa madrugada,' : h < 12 ? 'Bom dia,' : h < 14 ? 'Bom almoço,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
+  const periodo = h < 5 ? 'Boa madrugada,' : h < 12 ? 'Bom dia,' : h < 14 ? 'Bom almoço,' : h < _horaEscurece() ? 'Boa tarde,' : 'Boa noite,';
   const elPeriod = document.getElementById('hw-period');
   const elName   = document.getElementById('hw-name');
   if (elPeriod) elPeriod.textContent = periodo;
@@ -5266,8 +5626,8 @@ function finalizarLouvor() {
   header.className = 'resumo-modal-header ' + turno;
   icon.className = 'resumo-modal-icon ' + turno;
   icon.textContent = isEBD ? '☀️' : '🌙';
-  title.textContent = isEBD ? 'Manhã Finalizada!' : 'Noite Finalizado!';
-  subtitle.textContent = isEBD ? 'Resumo do Louvor da Manhã' : 'Resumo do Louvor da Noite';
+  title.textContent = isEBD ? 'Manhã Finalizada!' : 'Culto Finalizado!';
+  subtitle.textContent = isEBD ? 'Resumo do Louvor da Manhã' : 'Resumo do Louvor do Culto';
   okBtn.className = 'resumo-ok-btn ' + turno;
   const tempo = formatarTempo(elapsed);
   body.innerHTML = `
@@ -5847,8 +6207,11 @@ async function _lerSetlistDaSemana() {
     } catch(e) {}
   }
 
+  // 1c. Banco não respondeu: vale a última lista vista neste aparelho (a cópia reserva não é zerada pelo robô)
+  if (rawContent === null && _lerCacheSetlist()) songs = parseSongs(_lerCacheSetlist());
+
   // 2. Fallback: Gist via proxy Netlify (mais confiável em Opera/Safari)
-  if (rawContent === null) {
+  if (rawContent === null && songs === null) {
     try {
       const r = await Promise.race([
         fetch(`/proxy/gist/${GIST_ID_SETLIST}/raw?t=${Date.now()}`),
@@ -5859,7 +6222,7 @@ async function _lerSetlistDaSemana() {
   }
 
   // 3. Fallback: URL direta do GitHub
-  if (rawContent === null) {
+  if (rawContent === null && songs === null) {
     try {
       const r = await Promise.race([
         fetch(`https://gist.githubusercontent.com/brjubz/${GIST_ID_SETLIST}/raw?t=${Date.now()}`),
@@ -5869,13 +6232,10 @@ async function _lerSetlistDaSemana() {
     } catch(e) {}
   }
 
-  // 4. Fallback final: cache local — SÓ se a rede falhou completamente
+  // 4. Só grava no aparelho o que veio da rede
   // rawContent !== null significa que a rede respondeu (mesmo que setlist seja vazio/zerado)
   // Nesse caso NÃO usa cache para não mostrar setlist antigo após zeragem
-  if (rawContent === null) {
-    const cached = _lerCacheSetlist();
-    if (cached) songs = parseSongs(cached);
-  } else {
+  if (rawContent !== null) {
     // Rede respondeu: atualiza cache com conteúdo mais recente (incluindo placeholder de zeragem)
     _salvarCacheSetlist(rawContent);
   }
@@ -5958,6 +6318,7 @@ async function recarregar(voltarPara) {
         if (snap.exists() && typeof snap.data().setlistContent === 'string') raw = snap.data().setlistContent;
       } catch(e) {}
     }
+    if (raw === null && _setlistPronta) { renderList(); showToast('Sem conexão: mostrando a lista que está no aparelho'); return; }
     if (raw === null) raw = await fetchTxt(GIST_ID_SETLIST);
     _aplicarSetlistRemota(raw);
     _enriquecerSetlistComLetras();
@@ -6066,7 +6427,7 @@ async function _carregarBancoSilencioso() {
   _setConnStatus('syncing');
   try {
     const txt = await Promise.race([
-      fetchTxt(GIST_ID_BANCO),
+      _baixarBanco(),
       new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout silencioso')), 25000))
     ]);
     _aplicarBancoRaw(txt);
@@ -6126,7 +6487,7 @@ async function carregarBanco(){
     if (!cache.expirado) return;
     // Cache expirado — atualiza em background
     if (cntEl) cntEl.textContent = S.banco.length + ' músicas · atualizando...';
-    fetchTxt(GIST_ID_BANCO).then(txt => {
+    _baixarBanco().then(txt => {
       _aplicarBancoRaw(txt); _salvarCacheBanco(txt);
       if (document.getElementById('view-banco')?.classList.contains('active')) {
         _mostrarBanco();
@@ -6142,7 +6503,7 @@ async function carregarBanco(){
   _bancoFetchAtivo = true;
   _mostrarCarregando();
   try {
-    const txt = await fetchTxt(GIST_ID_BANCO);
+    const txt = await _baixarBanco();
     _aplicarBancoRaw(txt);
     _salvarCacheBanco(txt);
     _mostrarBanco();
@@ -6276,15 +6637,6 @@ async function _push_init() {
     if (Notification.permission === 'granted') {
       await _push_ativar(); return;
     }
-    // Permissão dispensada pelo usuário — não pergunta mais
-    if (localStorage.getItem('cifrei_push_perm') === 'dismissed') return;
-    // Permissão ainda não pedida — mostra banner após 4s
-    if (Notification.permission === 'default') {
-      setTimeout(() => {
-        const b = document.getElementById('push-banner');
-        if (b) b.style.display = 'block';
-      }, 4000);
-    }
   } catch(e) {}
 }
 
@@ -6297,7 +6649,7 @@ async function _push_ativar() {
       userVisibleOnly: true,
       applicationServerKey: _urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
     });
-    await _push_salvarSubscription(sub);
+    if (!(await _push_salvarSubscription(sub))) throw new Error('não gravou');
     localStorage.setItem('cifrei_push_perm', 'granted');
     showToast('Notificações ativadas ✓');
   } catch(e) {
@@ -6306,8 +6658,48 @@ async function _push_ativar() {
 }
 
 function _push_dispensar() {
-  document.getElementById('push-banner').style.display = 'none';
-  localStorage.setItem('cifrei_push_perm', 'dismissed');
+  const b = document.getElementById('push-banner');
+  b.style.display = 'none';
+  if (b.dataset.chave) localStorage.setItem('cifrei_push_adiado', b.dataset.chave);
+}
+
+// Convida a ativar só quando a pessoa está para receber algum aviso
+async function _push_talvezPedir() {
+  try {
+    if (!VAPID_PUBLIC_KEY || !('PushManager' in window) || !('Notification' in window) || !fbDb) return;
+    if (Notification.permission !== 'default' || localStorage.getItem('cifrei_push_perm') === 'dismissed') return;
+    const nome = (localStorage.getItem('cifrei_username') || '').toLowerCase().trim();
+    const login = (localStorage.getItem('cifrei_login') || '').toLowerCase().trim();
+    const instalar = document.getElementById('pwa-banner-android');
+    if (!nome || instalar?.style.display === 'block' || document.getElementById('pwa-banner-ios')) return;
+
+    const hoje = _hojeBR();
+    const limite = new Date(Date.parse(hoje + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+    const escalas = (_escalasCache?.length ? _escalasCache : await _carregarEscalas()) || [];
+    const souEu = e => (e.funcoes || []).some(f => (f.nome || '').toLowerCase().trim() === nome);
+
+    let motivo = null;
+    const snap = await getDocs(collection(fbDb, 'notificacoes_config'));
+    snap.forEach(d => {
+      const j = d.data();
+      if (motivo || j.tipo !== 'push_job' || j.status !== 'pendente') return;
+      const alvo = (j.destinoLogin || '').toLowerCase().trim();
+      const paraMim = j.destino === 'todos'
+        || (j.destino === 'usuario' && (alvo === nome || (login && alvo === login)))
+        || (j.destino === 'escalada' && escalas.some(e => e.data === j.escaladaData && souEu(e)));
+      if (paraMim) motivo = { chave: d.id, texto: 'A equipe vai enviar um aviso para você.' };
+    });
+    if (!motivo) {
+      const minha = escalas.filter(e => e.data >= hoje && e.data <= limite && souEu(e)).sort((x, y) => x.data.localeCompare(y.data))[0];
+      if (minha) motivo = { chave: 'escala_' + minha.data, texto: `Você está na escala de ${minha.data.slice(8)}/${minha.data.slice(5, 7)}.` };
+    }
+    if (!motivo || localStorage.getItem('cifrei_push_adiado') === motivo.chave) return;
+
+    const b = document.getElementById('push-banner');
+    b.dataset.chave = motivo.chave;
+    document.getElementById('push-banner-texto').textContent = motivo.texto + ' Ative para receber os avisos da equipe.';
+    b.style.display = 'block';
+  } catch (e) { console.warn('[push]', e.message); }
 }
 
 async function _push_salvarSubscription(sub) {
@@ -6321,7 +6713,8 @@ async function _push_salvarSubscription(sub) {
       updatedAt: Date.now(),
       platform: /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ? 'mobile' : 'web',
     });
-  } catch(e) {}
+    return true;
+  } catch(e) { console.warn('[push] não gravou o aparelho:', e.message); return false; }
 }
 
 // Retorna {cor, label, semanas} ou null
@@ -6579,7 +6972,9 @@ function _aplicarSetlistRemota(raw, base = _slBase) {
   _setlistPronta = true;
   _salvarCacheSetlist(raw);
   if (slEscrever(slLer(final).map(slBloco)) === slEscrever(slLer(local).map(slBloco))) return false; // nada novo na tela
+  const antes = _assinaturaAberta();
   _trocarSetlist(final === novaBase ? remotas : parseSongs(final));
+  _redesenharAberta(antes);
   return true;
 }
 
@@ -6648,7 +7043,7 @@ async function adicionarAoSetlist(title){
     }
     if (!song.content) {
       try {
-        S._bancoRaw = await fetchTxt(GIST_ID_BANCO);
+        S._bancoRaw = await _baixarBanco();
         const dados = _extrairConteudoMusica(S._bancoRaw, title);
         if (dados) { song.content = dados.content; song.letra = dados.letra; }
       } catch(e) {}
@@ -6697,7 +7092,7 @@ async function abrirPreview(title) {
       const cifraEl = document.getElementById('cifra');
       if (cifraEl) cifraEl.innerHTML = '<div style="color:var(--faint);padding:20px;text-align:center;">⏳ Carregando...</div>';
       try {
-        S._bancoRaw = await fetchTxt(GIST_ID_BANCO);
+        S._bancoRaw = await _baixarBanco();
         const dados = _extrairConteudoMusica(S._bancoRaw, title);
         if (dados) { song.content = dados.content; song.letra = dados.letra; }
       } catch(e) {
@@ -7103,6 +7498,7 @@ async function _validarAcessoCifrei() {
 
 // ── RENDER LIST COM TAGS DE TURNO E BARRAS DE PROGRESSO ──
 function renderList(){
+  if (_arrasto) _encerrarArrasto(); // lista mudou no meio do arrasto
   document.getElementById('list-cnt-txt').textContent = S.songs.length ? S.songs.length+' músicas' : '';
   const c=document.getElementById('song-list');c.innerHTML='';
   if(!S.songs.length){
@@ -7170,7 +7566,7 @@ function renderList(){
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
-        Noite
+        Culto
       </div>
       <div class="turno-line"></div>
     `;
@@ -7313,10 +7709,9 @@ function buildSongItem(s, globalIdx) {
   const podeSetlist = perms.setlist;
   const tomDisplay = transpChord(s.key || '-', s.tp || 0);
   el.innerHTML=`
-    <div class="song-arrows" style="${podeSetlist ? '' : 'visibility:hidden;pointer-events:none;'}">
-      <button class="arr-btn arr-up" ${globalIdx===0?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg></button>
-      <button class="arr-btn arr-dn" ${globalIdx===S.songs.length-1?'disabled':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg></button>
-    </div>
+    ${podeSetlist ? `<button type="button" class="song-grip" aria-label="Arrastar para mudar a ordem" title="Arraste para mudar a ordem">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.7"/><circle cx="15" cy="5" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="19" r="1.7"/><circle cx="15" cy="19" r="1.7"/></svg>
+    </button>` : '<span></span>'}
     <div class="song-body">
       <div style="display:flex;align-items:center;flex:1;min-width:0;">
         <div class="song-num">${globalIdx+1}</div>
@@ -7337,11 +7732,116 @@ function buildSongItem(s, globalIdx) {
 
   // addEventListener — sem inline onclick, funciona em todos os browsers/devices
   el.querySelector('.song-body').addEventListener('click', () => openSong(globalIdx));
-  el.querySelector('.arr-up')?.addEventListener('click', (e) => { e.stopPropagation(); moveSong(globalIdx, -1); });
-  el.querySelector('.arr-dn')?.addEventListener('click', (e) => { e.stopPropagation(); moveSong(globalIdx, 1); });
+  if (podeSetlist) _ligarArrasto(el, globalIdx);
   el.querySelector('.del-song-btn')?.addEventListener('click', (e) => { e.stopPropagation(); removeSong(globalIdx); });
 
   return el;
+}
+
+// ── Arrastar para mudar a ordem: segure o cartão (ou puxe pelos pontinhos) ──
+var _arrasto = null; // var: renderList roda antes de o script chegar aqui
+document.addEventListener('touchmove', e => { if (_arrasto) e.preventDefault(); }, { passive: false });
+
+function _ligarArrasto(el, indice) {
+  let espera = null, x0 = 0, y0 = 0;
+  const desistir = () => { clearTimeout(espera); espera = null; };
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('.del-song-btn')) return;
+    x0 = e.clientX; y0 = e.clientY;
+    if (e.target.closest('.song-grip')) { e.preventDefault(); _iniciarArrasto(el, indice, e); return; }
+    espera = setTimeout(() => _iniciarArrasto(el, indice, e), 350);
+  });
+  // mexeu antes da hora: a pessoa está rolando a tela
+  el.addEventListener('pointermove', e => { if (espera && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) desistir(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => el.addEventListener(t, desistir));
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.querySelector('.song-grip').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const d = e.key === 'ArrowUp' ? -1 : 1;
+    moveSong(indice, d);
+    document.querySelectorAll('#song-list .song-grip')[indice + d]?.focus();
+  });
+}
+
+function _rolagemDe(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement)
+    if (p.scrollHeight > p.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(p).overflowY)) return p;
+  return document.scrollingElement || document.documentElement;
+}
+
+function _iniciarArrasto(el, de, ev) {
+  if (_arrasto || !el.isConnected) return;
+  const itens = [...document.querySelectorAll('#song-list .song-item')];
+  itens.forEach(i => { i.style.animation = 'none'; });
+  const rolo = _rolagemDe(el);
+  _arrasto = { el, de, para: de, itens, rolo, y0: ev.clientY, y: ev.clientY, rolo0: rolo.scrollTop, id: ev.pointerId,
+    vagas: itens.map(i => { const r = i.getBoundingClientRect(); return { topo: r.top, meio: r.top + r.height / 2 }; }) };
+  el.classList.add('arrastando');
+  itens.forEach(i => { if (i !== el) i.classList.add('abrindo-vaga'); });
+  navigator.vibrate?.(25);
+  window.addEventListener('pointermove', _moverArrasto);
+  window.addEventListener('pointerup', _soltarArrasto);
+  window.addEventListener('pointercancel', _encerrarArrasto);
+  _arrasto.quadro = requestAnimationFrame(_rolarArrasto);
+  _posicionarArrasto();
+}
+
+function _moverArrasto(e) {
+  if (!_arrasto || e.pointerId !== _arrasto.id) return;
+  _arrasto.y = e.clientY;
+  _posicionarArrasto();
+}
+
+function _posicionarArrasto() {
+  const a = _arrasto;
+  if (!a) return;
+  const dy = a.y - a.y0 + a.rolo.scrollTop - a.rolo0;
+  a.el.style.transform = `translateY(${dy}px) scale(1.02)`;
+  // destino: a vaga cujo meio está mais perto do cartão que está na mão
+  const meio = a.vagas[a.de].meio + dy;
+  a.vagas.reduce((perto, v, i) => { const d = Math.abs(v.meio - meio); if (d < perto) { a.para = i; return d; } return perto; }, Infinity);
+  a.itens.forEach((item, i) => {
+    if (i === a.de) return;
+    const vaga = i > a.de && i <= a.para ? i - 1 : i < a.de && i >= a.para ? i + 1 : i;
+    item.style.transform = vaga === i ? '' : `translateY(${a.vagas[vaga].topo - a.vagas[i].topo}px)`;
+  });
+}
+
+// perto da borda a lista rola sozinha
+function _rolarArrasto() {
+  const a = _arrasto;
+  if (!a) return;
+  const borda = 110;
+  const v = a.y < borda ? (a.y - borda) / 8 : a.y > innerHeight - borda ? (a.y - innerHeight + borda) / 8 : 0;
+  if (v) { a.rolo.scrollTop += v; _posicionarArrasto(); }
+  a.quadro = requestAnimationFrame(_rolarArrasto);
+}
+
+function _encerrarArrasto() {
+  const a = _arrasto;
+  if (!a) return null;
+  _arrasto = null;
+  cancelAnimationFrame(a.quadro);
+  window.removeEventListener('pointermove', _moverArrasto);
+  window.removeEventListener('pointerup', _soltarArrasto);
+  window.removeEventListener('pointercancel', _encerrarArrasto);
+  a.itens.forEach(i => { i.classList.remove('arrastando', 'abrindo-vaga'); i.style.transform = ''; });
+  // o toque que soltou o cartão não pode abrir a música
+  const engolir = e => { e.stopPropagation(); e.preventDefault(); };
+  window.addEventListener('click', engolir, true);
+  setTimeout(() => window.removeEventListener('click', engolir, true), 80);
+  return a;
+}
+
+function _soltarArrasto(e) {
+  _moverArrasto(e); // vale o ponto onde o dedo soltou
+  const a = _encerrarArrasto();
+  if (!a || a.para === a.de || !a.el.isConnected) return; // lista mudou no meio do arrasto: não mexe
+  const [musica] = S.songs.splice(a.de, 1);
+  S.songs.splice(a.para, 0, musica);
+  renderList();
+  _publicarMudancaSetlist();
 }
 
 function moveSong(i, d){
@@ -7586,6 +8086,7 @@ function toggleEditMode() {
       s.letra = ta.value;
       ta.style.display = 'none'; ci.style.display = 'block';
       isEditing = false; renderLetra(s.letra);
+      _guardarEdicao(s.title, 'letra', s.letra, _editOriginalContent);
       _salvarLetraPermanente(s);
       if (!S.preview) _publicarMudancaSetlist();
       if (_salaAtualId || minhaSalaRef) atualizarSalaComLetra(S.idx, s.letra);
@@ -7608,6 +8109,7 @@ function toggleEditMode() {
       s.key = firstChord(s.content) || '-';
       ta.style.display = 'none'; ci.style.display = 'block';
       isEditing = false; renderReader();
+      _guardarEdicao(s.title, 'content', s.content, _editOriginalContent);
       _salvarCifraPermanente(s);
       if (!S.preview) _publicarMudancaSetlist();
       if (_salaAtualId || minhaSalaRef) atualizarSala(S.idx, S.tp, s.content);
@@ -7747,6 +8249,112 @@ async function _buscarBancoAtual() {
   return txt;
 }
 
+// Banco pela API (versão atual); o link "raw" passa por cache e só serve de reserva
+function _baixarBanco() {
+  const limite = new Promise((_, rej) => setTimeout(() => rej(new Error('demorou')), 9000));
+  return Promise.race([_buscarBancoAtual(), limite]).catch(() => fetchTxt(GIST_ID_BANCO));
+}
+
+// Aviso de que o banco mudou: quem abrir o app depois também baixa a versão nova
+function _sinalizarBanco() {
+  if (!fbDb || !window._fbDoc || !window._fbSetDoc) return;
+  window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'banco_versao'), { ts: Date.now() }).catch(() => {});
+}
+
+// Um aparelho grava o banco por vez: duas edições juntas apagavam uma à outra
+async function slComTrava(fb, tarefa) {
+  const dono = Math.random().toString(36).slice(2);
+  const ref = fb && window._fbTransacao && window._fbDoc ? window._fbDoc(fb, 'salas', 'trava_banco') : null;
+  let peguei = false;
+  for (let i = 0; ref && !peguei && i < 12; i++) {
+    try {
+      peguei = await Promise.race([
+        window._fbTransacao(async tx => {
+          const s = await tx.get(ref);
+          const d = (typeof s.exists === 'function' ? s.exists() : s.exists) ? s.data() : {};
+          if (d.dono && d.ate > Date.now()) return false;
+          tx.set(ref, { dono, ate: Date.now() + 20000 });
+          return true;
+        }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('sem resposta')), 4000))
+      ]);
+    } catch (e) { break; } // sem o banco de dados: salvar sem trava é melhor que não salvar
+    if (!peguei) await new Promise(r => setTimeout(r, 1000));
+  }
+  try { return await tarefa(); }
+  finally { if (peguei) window._fbSetDoc(ref, { dono: '', ate: 0 }).catch(() => {}); }
+}
+var _filaDoBanco;
+function _naVezDoBanco(tarefa) {
+  return (_filaDoBanco = (_filaDoBanco || Promise.resolve()).catch(() => {}).then(() => slComTrava(fbDb, tarefa)));
+}
+
+// Edição que não chegou ao banco fica guardada e é reenviada
+function _lerEdicoes() { try { return JSON.parse(localStorage.getItem('cifrei_edicoes') || '{}'); } catch (e) { return {}; } }
+function _mudarEdicoes(f) { const p = _lerEdicoes(); f(p); try { localStorage.setItem('cifrei_edicoes', JSON.stringify(p)); } catch (e) {} }
+function _guardarEdicao(titulo, campo, valor, antes) {
+  _mudarEdicoes(p => { const k = slId(titulo) + '|' + campo; p[k] = { titulo, campo, valor, antes: p[k] ? p[k].antes : antes }; });
+}
+function _baixarEdicao(titulo, campo) { _mudarEdicoes(p => { delete p[slId(titulo) + '|' + campo]; }); }
+function _reenviarEdicoes() {
+  if (!Object.keys(_lerEdicoes()).length || !navigator.onLine) return;
+  _naVezDoBanco(async () => {
+    S._bancoRaw = await _buscarBancoAtual();
+    const igual = (a, b) => slAparar(slNormalizar(a)) === slAparar(slNormalizar(b));
+    const enviar = [];
+    for (const e of Object.values(_lerEdicoes())) {
+      const m = parseSongs(S._bancoRaw).find(x => slId(x.title) === slId(e.titulo));
+      if (!m || igual(m[e.campo], e.valor)) { _baixarEdicao(e.titulo, e.campo); continue; }
+      if (!igual(m[e.campo], e.antes)) { // outra pessoa editou depois: não passa por cima
+        _baixarEdicao(e.titulo, e.campo);
+        showToast(`"${e.titulo}" foi mudada por outra pessoa. Sua edição antiga não foi enviada.`);
+        continue;
+      }
+      _atualizarBancoRaw(m.title, e.campo === 'content' ? e.valor : m.content, e.campo === 'letra' ? e.valor : m.letra, m.key, m.verified);
+      enviar.push(e);
+    }
+    if (enviar.length && await _gravarBancoNoGist()) {
+      enviar.forEach(e => _baixarEdicao(e.titulo, e.campo));
+      showToast('Edição guardada foi enviada ✓');
+    }
+  }).catch(e => console.warn('[edição] reenvio:', e.message));
+}
+window.addEventListener('online', _reenviarEdicoes);
+setTimeout(_reenviarEdicoes, 12000);
+
+// Alguém editou o banco: baixa a versão nova e atualiza o que está na tela
+var _recargaBanco;
+function _recarregarBanco(versao) {
+  return (_recargaBanco = (_recargaBanco || Promise.resolve()).then(async () => {
+    const txt = await _buscarBancoAtual();
+    const antes = _assinaturaAberta();
+    _aplicarBancoRaw(txt); _salvarCacheBanco(txt);
+    if (versao) localStorage.setItem('cifrei_banco_versao', String(versao));
+    if (S.preview) {
+      const n = S.banco.find(b => slId(b.title) === slId(S.preview.title));
+      if (n) { S.preview.content = n.content; S.preview.letra = n.letra; }
+    }
+    _enriquecerSetlistComLetras();
+    _redesenharAberta(antes);
+    if (document.getElementById('view-banco')?.classList.contains('active')) filtrarBanco();
+  }).catch(e => console.warn('[banco] recarga:', e.message)));
+}
+function _assinaturaAberta() {
+  const s = S.preview || S.songs[S.idx];
+  return s ? { id: slId(s.title), texto: (s.content || '') + '\u0001' + (s.letra || '') } : null;
+}
+// A música aberta foi editada por outra pessoa: redesenha sem perder o lugar
+function _redesenharAberta(antes) {
+  if (!antes || isEditing || !document.getElementById('view-reader')?.classList.contains('active')) return;
+  const agora = _assinaturaAberta();
+  if (!agora || agora.id !== antes.id || agora.texto === antes.texto) return;
+  const rolados = [];
+  for (let e = document.getElementById('cifra'); e; e = e.parentElement) if (e.scrollTop) rolados.push([e, e.scrollTop]);
+  renderReader();
+  rolados.forEach(([e, y]) => { e.scrollTop = y; });
+  showToast('Música atualizada ✓');
+}
+
 function _bancotoRaw() {
   // Se temos o raw completo, usa ele como base (mais seguro — contém todos os conteúdos)
   if (S._bancoRaw) return S._bancoRaw;
@@ -7789,6 +8397,7 @@ async function _gravarBancoNoGist() {
                   `HTTP ${patch.status}`;
       throw new Error(msg);
     }
+    _sinalizarBanco();
     return true;
   } catch(e) {
     console.error('[banco] ❌ Erro ao gravar banco no Gist:', e.message);
@@ -7796,10 +8405,11 @@ async function _gravarBancoNoGist() {
   }
 }
 
-async function _salvarCifraPermanente(s) {
+function _salvarCifraPermanente(s) { return _naVezDoBanco(() => _gravarCifra(s)); }
+async function _gravarCifra(s) {
   // Sempre parte da versão mais nova; sem ela não grava o banco
   try { S._bancoRaw = await _buscarBancoAtual(); }
-  catch(e) { console.warn('[cifra] banco:', e.message); showToast('⚠️ Sem conexão com o banco — a cifra não foi salva nele', 'error'); return; }
+  catch(e) { console.warn('[cifra] banco:', e.message); showToast('📴 Sem conexão: a cifra ficou guardada e vai ser enviada', 'error'); return; }
 
   if (!S.bancoCarregado) {
     S.banco = parseSongs(S._bancoRaw);
@@ -7833,6 +8443,7 @@ async function _salvarCifraPermanente(s) {
   const noBanco = _atualizarBancoRaw(s.title, s.content, letraAtual, tomReal, s.verified || orig?.verified || false);
   if (!noBanco) { // música só existe na setlist
     await _publicarMudancaSetlist();
+    _baixarEdicao(s.title, 'content');
     showToast('Cifra salva só na setlist (música não está no banco)');
     return;
   }
@@ -7846,9 +8457,10 @@ async function _salvarCifraPermanente(s) {
     }
     // Atualiza setlist_musico com cifra nova para F5 pegar versão correta
     await _publicarMudancaSetlist();
+    _baixarEdicao(s.title, 'content');
     showToast('Cifra salva ✓');
   } else {
-    showToast('❌ Erro ao salvar cifra — verifique o token nas configurações.', 'error');
+    showToast('❌ O banco recusou agora. A cifra ficou guardada e vai ser enviada de novo.', 'error');
   }
   if (!ok) return;
   const nomeUsuario = localStorage.getItem('cifrei_username') || 'Músico';
@@ -7856,10 +8468,11 @@ async function _salvarCifraPermanente(s) {
   _registrarAtividadeFirestore(`editou a cifra de <strong>${esc(s.title)}</strong>`, nomeUsuario);
 }
 
-async function _salvarLetraPermanente(s) {
+function _salvarLetraPermanente(s) { return _naVezDoBanco(() => _gravarLetra(s)); }
+async function _gravarLetra(s) {
   // Sempre parte da versão mais nova (evita sobrescrever edições de outros)
   try { S._bancoRaw = await _buscarBancoAtual(); }
-  catch(e) { console.warn('[letra] banco:', e.message); showToast('⚠️ Sem conexão com o banco — a letra não foi salva nele', 'error'); return false; }
+  catch(e) { console.warn('[letra] banco:', e.message); showToast('📴 Sem conexão: a letra ficou guardada e vai ser enviada', 'error'); return false; }
 
   // Parseia para garantir S.banco atualizado
   if (!S.bancoCarregado) {
@@ -7890,6 +8503,7 @@ async function _salvarLetraPermanente(s) {
   const keyAtual = orig?.key || s.key || '-';
   if (!_atualizarBancoRaw(s.title, contentAtual, s.letra, keyAtual, s.verified || orig?.verified || false)) {
     await _publicarMudancaSetlist();
+    _baixarEdicao(s.title, 'letra');
     showToast('Letra salva só na setlist (música não está no banco)');
     return false;
   }
@@ -7904,7 +8518,8 @@ async function _salvarLetraPermanente(s) {
     }
     await _publicarMudancaSetlist();
   }
-  showToast(ok ? 'Letra salva ✓' : '❌ Erro ao salvar — token sem permissão de escrita no Gist');
+  if (ok) _baixarEdicao(s.title, 'letra');
+  showToast(ok ? 'Letra salva ✓' : '❌ O banco recusou agora. A letra ficou guardada e vai ser enviada de novo.');
   if (!ok) return false;
   const nomeUsuario = localStorage.getItem('cifrei_username') || 'Músico';
   _registrarAtividadeSetlist(`${nomeUsuario} editou a letra de "${s.title}"`, true);
@@ -8019,7 +8634,7 @@ function atualizarProgressoReader(idx) {
     pct = cultoCount > 1 ? Math.round((posNoCulto / cultoCount) * 100) : 100;
     fill.className = 'reader-progress-fill culto';
     label.className = 'reader-progress-turno-label culto';
-    label.innerHTML = MOON_SVG + ' Noite';
+    label.innerHTML = MOON_SVG + ' Culto';
   }
   fill.style.width = pct + '%';
 }
@@ -8038,7 +8653,7 @@ function atualizarFinalizarBar(idx) {
   btn.className = 'finalizar-louvor-btn ' + turnoFinal;
   const iconeEBD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
   const iconeCulto = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-  btn.innerHTML = (isEBD ? iconeEBD : iconeCulto) + ` Finalizar Louvor ${isEBD ? 'Manhã' : 'Noite'}`;
+  btn.innerHTML = (isEBD ? iconeEBD : iconeCulto) + ` Finalizar Louvor ${isEBD ? 'Manhã' : 'do Culto'}`;
 }
 
 function renderReader(){
@@ -8296,8 +8911,9 @@ function salvarTomAtual() {
   });
 }
 
-async function _salvarTomNoBanco(s) {
-  const delta = S.tp; // guarda agora: trocar de música durante a espera mudava o valor
+function _salvarTomNoBanco(s) { const delta = S.tp; return _naVezDoBanco(() => _gravarTom(s, delta)); }
+async function _gravarTom(s, delta) {
+  // delta vem de fora: trocar de música durante a espera mudava o valor
   if (delta === 0) return; // sem transposição, nada a fazer
   if (!S.bancoCarregado) await _carregarBancoSilencioso();
   try { S._bancoRaw = await _buscarBancoAtual(); }
@@ -8374,7 +8990,7 @@ function stopScroll(){
   b.classList.remove('active');
   document.getElementById('scroll-ico').innerHTML='<polygon points="5 3 19 12 5 21 5 3"/>';
 }
-function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+function toggleFS(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()?.catch(()=>{});} // iPhone não tem tela cheia
 window._modChk = 5; // ✓ showView, toggleScroll, adjFont, renderCifra ok
 document.addEventListener('fullscreenchange',()=>{
   const i=document.getElementById('fs-ico');if(!i)return;
@@ -8818,7 +9434,7 @@ function _renderSonoSetlist() {
     el.innerHTML = S.songs.map((s,i) => `
       <div class="sono-music-row" onclick=\"_callWhenReady('abrirSonoCifra',[${i}])\">
         <span style="font-size:11px;color:var(--faint);width:18px;text-align:right;flex-shrink:0;">${i+1}</span>
-        <span class="sono-music-tag ${i < limiteEBD ? 'ebd' : 'culto'}">${i < limiteEBD ? 'Manhã' : 'Noite'}</span>
+        <span class="sono-music-tag ${i < limiteEBD ? 'ebd' : 'culto'}">${i < limiteEBD ? 'Manhã' : 'Culto'}</span>
         <div style="flex:1;min-width:0;">
           <div class="sono-music-nome">${esc(s.title)}</div>
           ${s.artist ? `<div style="font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.artist)}</div>` : ''}
@@ -9739,6 +10355,8 @@ function fecharOnboardingCifrei() {
 // ── SISTEMA DE NOTIFICAÇÕES DO FIREBASE ────────────────────────────────────────
 async function _carregarEExibirNotificacoes() {
   if (!fbDb) return;
+  // Espera o tutorial ou outra janela fechar
+  if (window.cifreiOcupado?.()) { setTimeout(_carregarEExibirNotificacoes, 5000); return; }
   try {
     const snap = await getDocs(collection(fbDb, 'notificacoes_config'));
     const notifs = [];
@@ -9755,6 +10373,8 @@ async function _carregarEExibirNotificacoes() {
 }
 
 async function _notifDeveExibir(n) {
+  // O tutorial de primeiro acesso agora é o guiado (antes aparecia duas vezes)
+  if (n.tipo === 'tutorial' && n.regra === 'primeiro_acesso') return false;
   const user = localStorage.getItem('cifrei_username') || 'anon';
   const storageKey = `notif_visto_${n.id}_${user}`;
   const acessoKey = `cifrei_acesso_count_${user}`;
@@ -10065,7 +10685,7 @@ async function salvarNomePerfil() {
   const welcomeEl = document.getElementById('splash-welcome');
   if (welcomeEl && welcomeEl.style.display !== 'none') {
     const hora = _brtNow().getHours();
-    const saud = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+    const saud = hora < 12 ? 'Bom dia' : hora < _horaEscurece() ? 'Boa tarde' : 'Boa noite';
     welcomeEl.textContent = `${saud}, ${novoNome}! \u{1F44B}`;
   }
   if (typeof startOnlinePresence === 'function') startOnlinePresence();
@@ -10654,7 +11274,30 @@ console.log('[cifrei] Módulo carregado OK');
 })();
 
 // design novo: dados que a tela inicial mostra (somente leitura)
-window._d2Dados = () => ({ pronta: _setlistPronta, musicas: S.songs.length, limite: _limiteManha, db: fbDb, contar: t => slLer(t).length });
+// ── Etiqueta do repertório na tela inicial ──
+// Só conta como "desta semana" a música que entrou na lista depois do último zeramento:
+// assim, mesmo que o robô atrase, a tela não diz "já definiu" com música da semana passada.
+function _anotarSemana(dados) {
+  if (!dados || typeof dados.setlistContent !== 'string') return;
+  const marcas = dados.marcas || {}, ts = dados.ts || 0;
+  try { localStorage.setItem('cifrei_semana', JSON.stringify(slLer(dados.setlistContent).map(m => marcas[m.id] || ts))); } catch (e) {}
+}
+function _contarSemana() {
+  let tempos = null;
+  try { tempos = JSON.parse(localStorage.getItem('cifrei_semana')); } catch (e) {}
+  if (!Array.isArray(tempos)) return null; // ainda não sei: melhor não afirmar nada
+  const agora = Date.now();
+  const corte = slCortes(_escalasCache || [], agora - 9 * 86400000, agora).pop()?.corte || 0;
+  return tempos.filter(t => t > corte).length;
+}
+// quem ministra na próxima escala (nome como está cadastrado, até duas palavras)
+function _ministrosDaProxima() {
+  const hoje = _hojeBR();
+  const prox = (_escalasCache || []).filter(e => (e.data || '') >= hoje).sort((a, b) => a.data.localeCompare(b.data))[0];
+  const curto = n => { const p = String(n).trim().split(/\s+/); return p.length > 1 && !/^(d[aeo]s?|e)$/i.test(p[1]) ? p[0] + ' ' + p[1] : p[0]; };
+  return [...new Set((prox?.funcoes || []).filter(f => /ministra/i.test(f.funcao || '') && f.nome).map(f => curto(f.nome)))];
+}
+window._d2Dados = () => ({ semana: _contarSemana(), ministros: _ministrosDaProxima(), anotar: _anotarSemana, pronta: _setlistPronta, musicas: S.songs.length, limite: _limiteManha, db: fbDb, contar: t => slLer(t).length });
 Object.assign(window, {
   iniciar, abrirBanco, handleRefresh, voltarLista, voltarHome, moveSong, openSong, removeSong,
   toggleEditMode, leaveReader, navSong, adjTranspose, adjFont, adjSpacing, adjSpeed,
@@ -10670,7 +11313,7 @@ Object.assign(window, {
   abrirSonoplastia, abrirPopupChamados, fecharPopupChamados, enviarChamado, enviarChamadoPersonalizado, atenderChamado, abrirCifraDaSono, abrirSonoCifra, fecharSonoCifra, copiarLetraSono, _toggleNotifSono, abrirModalMsgSono,
   abrirPainelNotas, fecharPainelNotas, salvarNota, removerNotaPrivada, removerNotaPublica,
   confirmarBoasVindas, voltarTelaInicial, _loginPreviewAvatar, _bancoPaginarPara, _limparErroBV, _loginViaRest,
-  _atualizarWelcomeCard, _push_init, _push_ativar, _push_dispensar, _carregarSetlistAsync,
+  _atualizarWelcomeCard, _push_init, _push_ativar, _push_dispensar, _push_talvezPedir, _carregarSetlistAsync,
   _enriquecerSetlistComLetras, carregarBanco, esc, _salvarLetraPermanente, mostrarOnboardingCifrei,
   S, // expõe estado global para diagnóstico
 });
@@ -11126,7 +11769,7 @@ window.selecionarCorda = selecionarCorda;
           </div>
           <input type="range" id="pad-volume" min="0" max="100" value="70" oninput="setPadVolume(this.value)" style="width:100%;accent-color:#a78bfa;cursor:pointer;height:4px;">
         </div>
-        <div>
+        <div id="pad-reverb-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
             <span style="font-size:9px;color:rgba(255,255,255,.25);letter-spacing:1.5px;text-transform:uppercase;">Reverb</span>
           </div>
@@ -11152,6 +11795,7 @@ window.selecionarCorda = selecionarCorda;
       <div id="pad-notas-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:7px;">
         <!-- Preenchido via JS -->
       </div>
+      <button id="pad-salvar" type="button" onclick="salvarPadsNoAparelho()" style="display:none"></button>
     </div>
 
     <!-- Botão parar -->
@@ -11167,6 +11811,11 @@ window.selecionarCorda = selecionarCorda;
 </div>
 
 <style>
+#modal-pad:not(.sint) #pad-reverb-box { display: none; }
+#pad-salvar { width: 100%; margin-top: 10px; padding: 9px; background: none; border: 0; color: rgba(255,255,255,.55); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+#pad-salvar:disabled { cursor: default; color: rgba(52,211,153,.8); }
+.pad-key { position: relative; }
+.pad-key.salvo::after { content: ''; position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #34d399; }
 .pad-modo {
   padding: 5px 13px; background: rgba(255,255,255,.04);
   border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.4);
@@ -11209,62 +11858,65 @@ const PAD_NOMES_MODO = {
   major:'Maior',minor:'Menor',sus2:'Sus 2',sus4:'Sus 4',maj7:'Maj 7',min7:'Min 7'
 };
 
-let _padCtx=null, _padOscs=[], _padGainNode=null, _padReverbNode=null, _padReverbGainMp3=null;
+let _padCtx=null, _padOscs=[], _padGainNode=null, _padReverbNode=null;
 let _padModoAtual='major', _padNotaAtual=null, _padVolume=0.7, _padReverb=0.6;
 let _padCanvasRAF=null;
 let _padUrls = null;
 let _padAudioEl = null;
 
 async function _carregarUrlsPads() {
-  if (_padUrls !== null) return _padUrls;
+  if (_padUrls) return _padUrls;
+  try {
+    const guardadas = JSON.parse(localStorage.getItem('cifrei_pads_urls') || 'null');
+    if (guardadas && Object.keys(guardadas).length) { _padUrls = guardadas; return _padUrls; }
+  } catch (e) {}
+  await _atualizarUrlsPads();
+  return _padUrls || {};
+}
+
+async function _atualizarUrlsPads() {
   try {
     const db = window._fbDb;
-    if (!db || !window._fbGetDocs || !window._fbCollection) {
-      _padUrls = {};
-      return _padUrls;
-    }
+    if (!db || !window._fbGetDocs || !window._fbCollection) return false;
     const snap = await window._fbGetDocs(window._fbCollection(db, 'pads_config'));
-    _padUrls = {};
-    snap.forEach(d => { if (d.id === 'urls') Object.assign(_padUrls, d.data()); });
+    const dados = {};
+    snap.forEach(d => { if (d.id === 'urls') Object.assign(dados, d.data()); });
     // Filtra só campos de URL (ignora _nome, _size, _ts)
-    const notas = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-    const urlsFiltradas = {};
-    notas.forEach(n => { if (_padUrls[n]) urlsFiltradas[n] = _padUrls[n]; });
-    _padUrls = urlsFiltradas;
-  } catch(e) {
+    const novas = {};
+    PAD_NOTAS.forEach(n => { if (dados[n]) novas[n] = dados[n]; });
+    if (!Object.keys(novas).length) return false; // resposta vazia (sem internet) não apaga o que já temos
+    const mudou = JSON.stringify(novas) !== JSON.stringify(_padUrls);
+    _padUrls = novas;
+    localStorage.setItem('cifrei_pads_urls', JSON.stringify(novas));
+    return mudou;
+  } catch (e) {
     console.warn('[pad] Erro ao carregar URLs:', e.message);
-    _padUrls = {};
+    return false;
   }
-  return _padUrls;
 }
 
 function _setPadDot(ativo) {
-  const dot = document.getElementById('nav-pad-dot');
   const btn = document.getElementById('nav-pad-btn');
-  if (dot) dot.style.display = ativo ? 'block' : 'none';
-  if (btn) btn.style.color = ativo ? '#a78bfa' : '';
+  if (!btn) return;
+  btn.classList.toggle('tocando', ativo);
+  btn.title = ativo ? 'Parar o pad' : 'Pad';
+  btn.setAttribute('aria-label', ativo ? 'Parar o pad de ' + _padNotaAtual : 'Abrir o pad');
+  btn.querySelector('.pad-tom').textContent = ativo ? _padNotaAtual : '';
 }
 
 function togglePadNavBtn() {
-  // Se pad está tocando → para e fecha
-  if (_padNotaAtual) {
-    pararPad();
-    return;
-  }
-  // Se modal está aberto → fecha sem parar
   const modal = document.getElementById('modal-pad');
-  if (modal && modal.style.display !== 'none') {
-    modal.style.display = 'none';
-    return;
-  }
-  // Abre o modal
+  if (modal && modal.style.display !== 'none') { modal.style.display = 'none'; return; }
+  // Tela fechada e pad tocando: o primeiro toque só para o som; o seguinte abre
+  if (_padNotaAtual) { pararPad(); return; }
   abrirPad();
 }
 
 function abrirPad() {
   document.getElementById('modal-pad').style.display = 'flex';
-  _padUrls = null;
-  _renderNotasPad();
+  _renderNotasPad().then(async () => {
+    if (await _atualizarUrlsPads()) await _renderNotasPad(); // o admin trocou algum arquivo
+  });
 }
 
 async function _renderNotasPad() {
@@ -11272,8 +11924,10 @@ async function _renderNotasPad() {
   const label = document.getElementById('pad-notas-label');
   if (!grid) return;
 
-  label.textContent = 'Carregando...';
-  grid.innerHTML = '<div style="color:rgba(255,255,255,.2);font-size:12px;grid-column:span 6;text-align:center;padding:8px;">⏳</div>';
+  if (!_padUrls) {
+    label.textContent = 'Carregando...';
+    grid.innerHTML = '<div style="color:rgba(255,255,255,.2);font-size:12px;grid-column:span 6;text-align:center;padding:8px;">⏳</div>';
+  }
 
   const urls = await _carregarUrlsPads();
   const TODAS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -11290,8 +11944,9 @@ async function _renderNotasPad() {
   const cols = disponiveis.length <= 4 ? disponiveis.length : disponiveis.length <= 6 ? 3 : 4;
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
   grid.innerHTML = disponiveis.map(n => `
-    <button class="pad-key" data-nota="${n}" onclick="tocarPad('${n}',this)">${n}</button>
+    <button class="pad-key${n === _padNotaAtual ? ' tocando' : ''}" data-nota="${n}" onclick="tocarPad('${n}',this)">${n}</button>
   `).join('');
+  await _padVerSalvos();
 }
 function fecharPad() {
   // Só fecha o modal — o pad continua tocando em background
@@ -11311,16 +11966,14 @@ function selecionarModoPad(modo, btn) {
 function setPadVolume(v) {
   _padVolume = v / 100;
   // MP3
-  if (_padAudioEl) _padAudioEl.volume = Math.min(1, _padVolume * 0.85);
+  if (_padAtual) { clearInterval(_padAtual.rampa); _padVol(_padAtual, _padVolume * 0.85); }
   // Sintetizador
   if (_padGainNode && _padCtx) _padGainNode.gain.setTargetAtTime(_padVolume * 0.4, _padCtx.currentTime, 0.1);
 }
 
 function setPadReverb(v) {
   _padReverb = v / 100;
-  // MP3 — reverb via Web Audio
-  if (_padReverbGainMp3) _padReverbGainMp3.gain.setTargetAtTime(_padReverb * 0.7, _padCtx.currentTime, 0.1);
-  // Sintetizador
+  // Só o sintetizador: o pad gravado toca puro, para não engasgar
   if (_padReverbNode && _padCtx) _padReverbNode.gain.setTargetAtTime(_padReverb, _padCtx.currentTime, 0.1);
 }
 
@@ -11341,22 +11994,245 @@ function _criarReverb(ctx) {
 }
 
 let _padPedido = 0; // cada toque/parada invalida o que ainda estava carregando
-async function tocarPad(nota, btn) {
-  const pedido = ++_padPedido;
-  // Para tudo que estiver tocando com crossfade
-  if (_padOscs.length > 0 || _padAudioEl) {
-    _fadeOutPad(1.5);
-    await new Promise(r => setTimeout(r, 300));
-  }
+// ── Pad gravado: feito para não falhar no meio do louvor ──
+// Toca direto no <audio> (segue com a tela apagada), troca de tom sem buraco
+// e guarda no aparelho os tons usados, para não depender da internet.
+const PAD_GUARDA = 'cifrei-pads';
+const PAD_NOTAS = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+let _padAtual = null;       // o que está tocando: { el, nota, url, salvo, vol }
+let _padCarregando = null;  // próximo tom, ainda carregando (o atual continua tocando)
+let _padSalvos = new Set(); // tons já guardados no aparelho
+let _padCtxIOS = null;
+let _padGuardando = new Set();
+// No iPhone o volume do <audio> é travado: lá o volume passa por Web Audio
+const _padVolumeAjustavel = (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return true; } })();
 
+// Tem de ser chamado dentro do toque, antes de qualquer espera
+function _padPrepararIOS() {
+  if (_padVolumeAjustavel) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // toca mesmo no modo silencioso
+    if (!_padCtxIOS || _padCtxIOS.state === 'closed') _padCtxIOS = new (window.AudioContext || window.webkitAudioContext)();
+    if (_padCtxIOS.state !== 'running') _padCtxIOS.resume().catch(() => {});
+  } catch (e) {}
+}
+
+const _padChave = nota => '/pad-salvo/' + encodeURIComponent(nota) + '.mp3';
+
+// Na Cloudflare o arquivo passa pelo próprio site, com o tipo de áudio certo
+function _padUrlRemota(url) {
+  const m = /^https:\/\/raw\.githubusercontent\.com\/brjubz\/cifrei-pads\/main\/pads\/([\w-]+\.mp3)$/.exec(url);
+  return m && location.hostname.endsWith('.workers.dev') ? '/pads/' + m[1] : url;
+}
+
+function _padVol(p, v) {
+  p.vol = Math.max(0, Math.min(1, v));
+  if (p.ganho) p.ganho.gain.value = p.vol; else p.el.volume = p.vol;
+}
+
+// Sobe/desce o volume pelo relógio: termina certo mesmo com o app em segundo plano
+function _padRampa(p, alvo, ms, fim) {
+  clearInterval(p.rampa);
+  const de = p.vol, inicio = Date.now();
+  p.rampa = setInterval(() => {
+    const k = Math.min(1, (Date.now() - inicio) / ms);
+    _padVol(p, de + (alvo - de) * k);
+    if (k === 1) { clearInterval(p.rampa); if (fim) fim(); }
+  }, 50);
+}
+
+function _padDescartar(p) {
+  if (!p) return;
+  clearInterval(p.rampa);
+  try { p.el.pause(); p.el.removeAttribute('src'); p.el.load(); } catch (e) {}
+  try { p.fonte?.disconnect(); p.ganho?.disconnect(); } catch (e) {}
+}
+
+function _padCriar(nota, url) {
+  const salvo = _padSalvos.has(nota) && !!navigator.serviceWorker?.controller;
+  const el = new Audio();
+  el.preload = 'auto';
+  el.loop = true;
+  const p = { el, nota, url, salvo, vol: 0, rampa: null, paradas: 0, ultimo: -1 };
+  if (!_padVolumeAjustavel && _padCtxIOS) {
+    el.crossOrigin = 'anonymous';
+    p.fonte = _padCtxIOS.createMediaElementSource(el);
+    p.ganho = _padCtxIOS.createGain();
+    p.fonte.connect(p.ganho);
+    p.ganho.connect(_padCtxIOS.destination);
+  }
+  _padVol(p, 0);
+  el.src = salvo ? _padChave(nota) : _padUrlRemota(url);
+  return p;
+}
+
+// Começa o tom novo por baixo e só então abaixa o anterior: nunca fica mudo
+async function _tocarPadMp3(nota, url, pedido, tempoTroca) {
+  if (_padOscs.length) { _padOscs.forEach(({ osc }) => { try { osc.stop(); } catch (e) {} }); _padOscs = []; }
+  _padDescartar(_padCarregando);
+  const novo = _padCriar(nota, url);
+  _padCarregando = novo;
+  try {
+    try { await novo.el.play(); }
+    catch (e) {
+      // cópia guardada ou atalho falhou: tenta o endereço original
+      if (pedido !== _padPedido || novo.el.getAttribute('src') === url) throw e;
+      if (novo.salvo) { _padSalvos.delete(nota); novo.salvo = false; }
+      novo.el.src = url;
+      await novo.el.play();
+    }
+  } catch (e) {
+    _padDescartar(novo);
+    if (pedido !== _padPedido) return; // já escolheram outro tom
+    _padCarregando = null;
+    console.warn('[pad] não tocou:', e.message);
+    if (_padAtual) { // mantém o que está soando
+      _padMostrar(_padAtual.nota);
+      showToast('Não carregou ' + nota + '. Mantive ' + _padAtual.nota + '.');
+    } else {
+      _padModo(true);
+      _tocarPadSintetizador(nota);
+    }
+    return;
+  }
+  if (pedido !== _padPedido) { _padDescartar(novo); return; }
+  _padCarregando = null;
+  const anterior = _padAtual;
+  _padAtual = novo;
+  _padAudioEl = novo.el;
+  _padModo(false);
+  _padRampa(novo, _padVolume * 0.85, tempoTroca || (anterior ? 2500 : 3000));
+  if (anterior) _padRampa(anterior, 0, tempoTroca || 2500, () => _padDescartar(anterior));
+  _padVigiar();
+  try { navigator.mediaSession?.setActionHandler('pause', () => pararPad()); } catch (e) {}
+  _padGuardar(nota, url);
+}
+
+// Passa a tocar a cópia do aparelho no mesmo ponto
+function _padUsarGuardado(p) {
+  const t = p.el.currentTime;
+  p.salvo = true;
+  p.el.src = _padChave(p.nota);
+  p.el.addEventListener('loadedmetadata', () => { try { p.el.currentTime = t; } catch (e) {} }, { once: true });
+  p.el.play().catch(() => {});
+}
+
+let _padRelogio = null;
+function _padVigiar() {
+  if (_padRelogio) return;
+  _padRelogio = setInterval(() => {
+    const p = _padAtual;
+    if (!p) { clearInterval(_padRelogio); _padRelogio = null; return; }
+    const el = p.el;
+    if (_padCtxIOS && _padCtxIOS.state !== 'running') _padCtxIOS.resume().catch(() => {});
+    if (el.paused && !el.error) el.play().catch(() => {});
+
+    // Antes de acabar o que já baixou, troca para a cópia do aparelho
+    if (!p.salvo && _padSalvos.has(p.nota) && navigator.serviceWorker?.controller) {
+      let fim = 0;
+      for (let i = 0; i < el.buffered.length; i++) if (el.buffered.start(i) <= el.currentTime + 1) fim = Math.max(fim, el.buffered.end(i));
+      if (fim - el.currentTime < 20) return _padUsarGuardado(p);
+    }
+
+    p.paradas = el.currentTime === p.ultimo ? p.paradas + 1 : 0;
+    p.ultimo = el.currentTime;
+    if ((el.error || p.paradas >= 6) && navigator.onLine) { // travado há 6s: recarrega do mesmo ponto
+      p.paradas = 0;
+      const t = el.currentTime;
+      el.addEventListener('loadedmetadata', () => { try { el.currentTime = t; } catch (e) {} }, { once: true });
+      el.load();
+      el.play().catch(() => {});
+    }
+
+    // Emenda o fim com o começo sem estalo
+    if (_padVolumeAjustavel && !_padCarregando && el.duration > 60 && el.duration - el.currentTime < 8) {
+      _tocarPadMp3(p.nota, p.url, _padPedido, 6000);
+    }
+  }, 1000);
+}
+
+// Guarda o arquivo inteiro no aparelho (em segundo plano)
+async function _padGuardar(nota, url) {
+  if (!window.caches || _padSalvos.has(nota) || _padGuardando.has(nota) || navigator.connection?.saveData) return;
+  _padGuardando.add(nota);
+  try {
+    const r = await fetch(_padUrlRemota(url));
+    if (r.status !== 200) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const tamanho = +r.headers.get('Content-Length') || blob.size;
+    if (blob.size < tamanho) throw new Error('baixou pela metade');
+    await (await caches.open(PAD_GUARDA)).put(_padChave(nota), new Response(blob, {
+      headers: { 'Content-Type': 'audio/mpeg', 'X-Origem': url, 'X-Tamanho': String(blob.size) },
+    }));
+    _padSalvos.add(nota);
+    navigator.storage?.persist?.().catch(() => {});
+    _padMarcarSalvos();
+  } catch (e) {
+    console.warn('[pad] não guardou', nota, e.message);
+  } finally {
+    _padGuardando.delete(nota);
+  }
+}
+
+// Confere o que já está no aparelho (e apaga o que o admin trocou)
+async function _padVerSalvos() {
+  if (!window.caches || !_padUrls) return;
+  try {
+    const guarda = await caches.open(PAD_GUARDA);
+    const salvos = new Set();
+    for (const nota of PAD_NOTAS) {
+      const url = _padUrls[nota];
+      const r = url && await guarda.match(_padChave(nota));
+      if (!r) continue;
+      if (r.headers.get('X-Origem') === url) salvos.add(nota);
+      else await guarda.delete(_padChave(nota));
+    }
+    _padSalvos = salvos;
+    _padMarcarSalvos();
+  } catch (e) {}
+}
+
+function _padMarcarSalvos() {
+  document.querySelectorAll('.pad-key').forEach(b => b.classList.toggle('salvo', _padSalvos.has(b.dataset.nota)));
+  const bt = document.getElementById('pad-salvar');
+  if (!bt || !_padUrls) return;
+  const tons = PAD_NOTAS.filter(n => _padUrls[n]);
+  const faltam = tons.filter(n => !_padSalvos.has(n)).length;
+  bt.style.display = tons.length && window.caches ? 'block' : 'none';
+  if (bt.dataset.ocupado) return;
+  bt.disabled = !faltam;
+  bt.textContent = faltam ? `Salvar ${faltam} tom${faltam > 1 ? 's' : ''} no aparelho (≈${faltam * 38} MB, use Wi-Fi)` : 'Tons salvos: funciona sem internet ✓';
+}
+
+async function salvarPadsNoAparelho() {
+  const bt = document.getElementById('pad-salvar');
+  if (bt.dataset.ocupado) return;
+  bt.dataset.ocupado = '1';
+  bt.disabled = true;
+  const faltam = PAD_NOTAS.filter(n => _padUrls?.[n] && !_padSalvos.has(n));
+  for (let i = 0; i < faltam.length; i++) {
+    bt.textContent = `Salvando ${faltam[i]} (${i + 1} de ${faltam.length})…`;
+    await _padGuardar(faltam[i], _padUrls[faltam[i]]);
+  }
+  delete bt.dataset.ocupado;
+  _padMarcarSalvos();
+  if (faltam.some(n => !_padSalvos.has(n))) showToast('Alguns tons não foram salvos. Toque de novo no Wi-Fi.');
+}
+
+// ── Tela do pad ──
+function _padModo(sintetizador) {
+  const el = document.getElementById('pad-modo-display');
+  el.innerHTML = '<span class="pad-eq" aria-hidden="true"><i></i><i></i><i></i></span>Tocando · ' +
+    (sintetizador ? PAD_NOMES_MODO[_padModoAtual] + ' · Sintetizador' : 'Pad gravado');
+  el.style.color = sintetizador ? 'rgba(139,92,246,.8)' : 'rgba(52,211,153,.8)';
+  document.getElementById('modal-pad').classList.toggle('sint', sintetizador);
+}
+
+function _padMostrar(nota) {
   _padNotaAtual = nota;
   _setPadDot(true); // acende indicador na navbar
-  document.querySelectorAll('.pad-key').forEach(b => b.classList.remove('tocando'));
-  if (btn) btn.classList.add('tocando');
-
-  // Atualiza display
+  document.querySelectorAll('.pad-key').forEach(b => b.classList.toggle('tocando', b.dataset.nota === nota));
   const notaEl = document.getElementById('pad-nota-display');
-  const modoEl = document.getElementById('pad-modo-display');
   notaEl.textContent = nota;
   notaEl.style.color = '#c4b5fd';
   notaEl.style.textShadow = '0 0 40px rgba(139,92,246,.6)';
@@ -11366,93 +12242,24 @@ async function tocarPad(nota, btn) {
   btnParar.style.background = 'rgba(139,92,246,.15)';
   btnParar.style.borderColor = 'rgba(139,92,246,.4)';
   btnParar.style.color = '#c4b5fd';
+}
 
-  // Verifica se tem MP3 gravado no Firebase
-  const urls = await _carregarUrlsPads();
-  if (pedido !== _padPedido) return;
-  const urlMp3 = urls && urls[nota];
-
-  if (urlMp3) {
-    // ── MODO MP3 ──────────────────────────────────────────────────────────────
-    modoEl.textContent = '🎵 Pad gravado';
-    modoEl.style.color = 'rgba(52,211,153,.8)';
-    _tocarPadMp3(nota, urlMp3, pedido);
+function tocarPad(nota, btn) {
+  const pedido = ++_padPedido;
+  _padPrepararIOS();
+  _padMostrar(nota);
+  const url = _padUrls && _padUrls[nota];
+  if (url) {
+    if (_padCanvasRAF) { cancelAnimationFrame(_padCanvasRAF); _padCanvasRAF = null; }
+    if (_padOscs.length) _fadeOutPad(1.5);
+    _tocarPadMp3(nota, url, pedido);
   } else {
-    // ── MODO SINTETIZADOR (fallback) ──────────────────────────────────────────
-    modoEl.textContent = PAD_NOMES_MODO[_padModoAtual] + ' · Sintetizador';
-    modoEl.style.color = 'rgba(139,92,246,.8)';
+    if (_padOscs.length || _padAtual) _fadeOutPad(1.5);
+    _padModo(true);
     _tocarPadSintetizador(nota);
   }
 }
 
-async function _tocarPadMp3(nota, url, pedido) {
-  // Para sintetizador se estava rodando
-  if (_padOscs.length) {
-    _padOscs.forEach(({ osc }) => { try { osc.stop(); } catch(e){} });
-    _padOscs = [];
-  }
-
-  // Para áudio anterior
-  if (_padAudioEl) {
-    _padAudioEl.pause();
-    _padAudioEl = null;
-  }
-
-  const audio = new Audio();
-  audio.crossOrigin = 'anonymous';
-  audio.src = url;
-  audio.loop = true;
-  audio.volume = 0;
-  _padAudioEl = audio;
-
-  try {
-    await audio.play();
-    if (pedido !== _padPedido) { audio.pause(); return; }
-    // Fade in suave — 5 segundos
-    const alvo = _padVolume * 0.85;
-    const passos = 50, intervalo = 100;
-    const increment = alvo / passos;
-    let step = 0;
-    const fadeIn = setInterval(() => {
-      step++;
-      audio.volume = Math.min(alvo, increment * step);
-      if (step >= passos) clearInterval(fadeIn);
-    }, intervalo);
-    audio._fadeIn = fadeIn;
-
-    // Visualizador usando Web Audio conectado ao elemento
-    if (!_padCtx || _padCtx.state === 'closed') {
-      _padCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (_padCtx.state === 'suspended') await _padCtx.resume();
-    const src = _padCtx.createMediaElementSource(audio);
-    const va = _padCtx.createAnalyser();
-    va.fftSize = 512;
-
-    // Reverb para o MP3
-    const reverb = _criarReverb(_padCtx);
-    const reverbGain = _padCtx.createGain();
-    reverbGain.gain.value = _padReverb * 0.7;
-    _padReverbGainMp3 = reverbGain;
-
-    // Grafo: src → analyser → dry out + reverb out
-    src.connect(va);
-    src.connect(_padCtx.destination);       // sinal seco
-    src.connect(reverb);
-    reverb.connect(reverbGain);
-    reverbGain.connect(_padCtx.destination); // sinal com reverb
-
-    _padCtx._visAnalyser = va;
-    _padDesenharCanvas();
-
-  } catch(e) {
-    if (pedido !== _padPedido) return; // foi interrompido por outro toque
-    console.warn('[pad] Erro ao tocar MP3, usando sintetizador:', e.message);
-    clearInterval(audio._fadeIn); audio.pause();
-    _padAudioEl = null;
-    _tocarPadSintetizador(nota);
-  }
-}
 
 async function _tocarPadSintetizador(nota) {
   if (!_padCtx || _padCtx.state === 'closed') {
@@ -11519,20 +12326,8 @@ async function _tocarPadSintetizador(nota) {
 
 async function _fadeOutPad(duracao = 3) {
   // Fade out do MP3
-  if (_padAudioEl) {
-    const audio = _padAudioEl;
-    _padAudioEl = null;
-    clearInterval(audio._fadeIn);
-    const vol = audio.volume;
-    const passos = 30, intervalo = (duracao * 1000) / passos;
-    const decrement = vol / passos;
-    let step = 0;
-    const fadeOut = setInterval(() => {
-      step++;
-      audio.volume = Math.max(0, vol - decrement * step);
-      if (step >= passos) { clearInterval(fadeOut); audio.pause(); }
-    }, intervalo);
-  }
+  const p = _padAtual;
+  if (p) { _padAtual = null; _padAudioEl = null; _padRampa(p, 0, duracao * 1000, () => _padDescartar(p)); }
   // Fade out do sintetizador
   if (!_padGainNode || !_padCtx) return;
   _padGainNode.gain.setTargetAtTime(0, _padCtx.currentTime, duracao / 6);
@@ -11548,20 +12343,9 @@ async function pararPad() {
   if (_padCanvasRAF) { cancelAnimationFrame(_padCanvasRAF); _padCanvasRAF = null; }
 
   // Para MP3
-  if (_padAudioEl) {
-    const audio = _padAudioEl;
-    _padAudioEl = null;
-    clearInterval(audio._fadeIn);
-    const vol = audio.volume;
-    const passos = 40, intervalo = 100;
-    const decrement = vol / passos;
-    let step = 0;
-    const fadeOut = setInterval(() => {
-      step++;
-      audio.volume = Math.max(0, vol - decrement * step);
-      if (step >= passos) { clearInterval(fadeOut); audio.pause(); }
-    }, intervalo);
-  }
+  _padDescartar(_padCarregando); _padCarregando = null;
+  const p = _padAtual;
+  if (p) { _padAtual = null; _padAudioEl = null; _padRampa(p, 0, 4000, () => _padDescartar(p)); }
 
   // Para sintetizador
   if (_padGainNode && _padCtx) {
@@ -11643,6 +12427,7 @@ function _padDesenharCanvas() {
 window.abrirPad = abrirPad;
 window.fecharPad = fecharPad;
 window.togglePadNavBtn = togglePadNavBtn;
+window.salvarPadsNoAparelho = salvarPadsNoAparelho;
 window.tocarPad = tocarPad;
 window.pararPad = pararPad;
 window.selecionarModoPad = selecionarModoPad;
@@ -11652,20 +12437,6 @@ window.setPadReverb = setPadReverb;
 
 <!-- ═══ INSTALL PWA ══════════════════════════════════════════════════════════ -->
 
-<!-- Banner Android -->
-<div id="pwa-banner-android" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:99998;padding:12px 16px 28px;background:linear-gradient(180deg,rgba(9,9,11,0) 0%,rgba(9,9,11,.98) 100%);animation:slideUp .3s cubic-bezier(.22,1,.36,1);">
-  <div style="background:var(--bg2);border:1px solid rgba(52,211,153,.2);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;">
-    <img src="/icon-app.png" style="width:48px;height:48px;border-radius:12px;flex-shrink:0;" onerror="this.style.display='none'">
-    <div style="flex:1;min-width:0;">
-      <div style="font-size:14px;font-weight:800;color:#fff;">Instalar cifrei</div>
-      <div style="font-size:12px;color:var(--faint);margin-top:2px;">Adicione à tela inicial para acesso rápido</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-shrink:0;">
-      <button onclick="fecharBannerPWA()" style="padding:8px 12px;background:none;border:1px solid var(--bg3);border-radius:10px;color:var(--faint);font-size:12px;cursor:pointer;">Agora não</button>
-      <button onclick="instalarPWA()" style="padding:8px 14px;background:var(--green);border:none;border-radius:10px;color:#000;font-size:12px;font-weight:800;cursor:pointer;">Instalar</button>
-    </div>
-  </div>
-</div>
 
 <!-- Tutorial iOS -->
 <div id="pwa-modal-ios" style="display:none;position:fixed;inset:0;z-index:99998;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);align-items:flex-end;justify-content:center;" onclick="if(event.target===this)fecharTutorialIOS()">
@@ -11725,7 +12496,7 @@ let _pwaPrompt = null;
 
 // Detecta se já está instalado como PWA
 function _jaInstalado() {
-  return window.matchMedia('(display-mode: standalone)').matches ||
+  return ['standalone', 'fullscreen', 'minimal-ui'].some(m => window.matchMedia(`(display-mode: ${m})`).matches) ||
          window.navigator.standalone === true;
 }
 
@@ -11746,7 +12517,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
   // Mostra banner após 3 segundos se não instalado
   if (!_jaInstalado() && !sessionStorage.getItem('pwa_banner_fechado')) {
     setTimeout(() => {
-      document.getElementById('pwa-banner-android').style.display = 'block';
+      if (document.getElementById('push-banner').style.display !== 'block') // um convite de cada vez
+        document.getElementById('pwa-banner-android').style.display = 'block';
     }, 3000);
   }
 });
@@ -11764,20 +12536,17 @@ function mostrarBannerIOS() {
   // Cria banner iOS simplificado
   const banner = document.createElement('div');
   banner.id = 'pwa-banner-ios';
-  banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:99998;padding:12px 16px 40px;background:linear-gradient(180deg,rgba(9,9,11,0) 0%,rgba(9,9,11,.98) 100%);animation:slideUp .3s cubic-bezier(.22,1,.36,1);';
+  banner.style.cssText = 'width:100%;animation:slideUp .3s cubic-bezier(.22,1,.36,1);';
   banner.innerHTML = `
-    <div style="background:var(--bg2);border:1px solid rgba(52,211,153,.2);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;">
-      <img src="/icon-app.png" style="width:48px;height:48px;border-radius:12px;flex-shrink:0;" onerror="this.style.display='none'">
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:14px;font-weight:800;color:#fff;">Instalar cifrei</div>
-        <div style="font-size:12px;color:var(--faint);margin-top:2px;">Adicione à tela inicial do iPhone</div>
-      </div>
-      <div style="display:flex;gap:8px;flex-shrink:0;">
-        <button onclick="fecharBannerPWA()" style="padding:8px 12px;background:none;border:1px solid var(--bg3);border-radius:10px;color:var(--faint);font-size:12px;cursor:pointer;">Agora não</button>
-        <button onclick="abrirTutorialIOS()" style="padding:8px 14px;background:var(--green);border:none;border-radius:10px;color:#000;font-size:12px;font-weight:800;cursor:pointer;">Ver como</button>
-      </div>
-    </div>`;
-  document.body.appendChild(banner);
+      <div class="cv-cartao">
+        <img src="/icon-app.png" alt="" onerror="this.style.display='none'">
+        <div class="cv-texto"><b>Instalar o cifrei</b><span>Coloque o ícone na tela inicial do iPhone.</span></div>
+        <div class="cv-botoes">
+          <button type="button" class="cv-nao" onclick="fecharBannerPWA()">Agora não</button>
+          <button type="button" class="cv-sim" onclick="abrirTutorialIOS()">Como instalar</button>
+        </div>
+      </div>`;
+  (document.getElementById('home-area') || document.body).appendChild(banner);
 }
 
 function instalarPWA() {
@@ -11821,20 +12590,23 @@ window.fecharTutorialIOS = fecharTutorialIOS;
       <div>
         <div style="font-size:16px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;">
           <span id="diag-spinner" style="display:none;width:14px;height:14px;border:2px solid rgba(52,211,153,.2);border-top-color:#34d399;border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;"></span>
-          🔬 Diagnóstico do App
+          Diagnóstico do app
         </div>
-        <div id="diag-status" style="font-size:11px;color:#52525b;margin-top:2px;">Pressione Executar para iniciar</div>
+        <div id="diag-status" style="font-size:11px;color:#8b939f;margin-top:2px;">Verificando...</div>
       </div>
       <button onclick="fecharDiagnostico()" style="background:rgba(63,63,70,.4);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#a1a1aa;font-size:18px;flex-shrink:0;">✕</button>
     </div>
     <!-- Output -->
     <div style="flex:1;overflow-y:auto;padding:14px 16px;">
-      <pre id="diag-output" style="font-family:ui-monospace,monospace;font-size:11px;color:#a1a1aa;white-space:pre-wrap;word-break:break-all;line-height:1.6;margin:0;min-height:120px;">Resultado aparecerá aqui...</pre>
+      <div id="diag-amigavel"></div>
+      <details class="dg-tecnico"><summary>Ver detalhes técnicos</summary>
+        <pre id="diag-output"></pre>
+      </details>
     </div>
     <!-- Footer -->
     <div style="padding:12px 16px 24px;border-top:1px solid rgba(63,63,70,.4);display:flex;gap:8px;flex-shrink:0;">
-      <button onclick="executarDiagnostico()" id="diag-run-btn" style="flex:1;background:#34d399;color:#000;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;">▶ Executar</button>
-      <button onclick="copiarDiagnostico()" id="diag-copy-btn" style="flex:1;background:rgba(63,63,70,.5);color:#e4e4e7;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;" disabled>📋 Copiar</button>
+      <button onclick="executarDiagnostico()" id="diag-run-btn" style="flex:1;background:#34d399;color:#000;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;">Testar de novo</button>
+      <button onclick="copiarDiagnostico()" id="diag-copy-btn" style="flex:1;background:rgba(63,63,70,.5);color:#e4e4e7;border:none;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;" disabled>Copiar relatório</button>
     </div>
   </div>
 </div>
@@ -11844,28 +12616,70 @@ window.fecharTutorialIOS = fecharTutorialIOS;
 function abrirDiagnostico() {
   var m = document.getElementById('diag-modal');
   m.style.display = 'flex';
+  executarDiagnostico(); // já abre testando
+}
+
+// Resumo em linguagem simples; o relatório técnico completo fica para o "Copiar"
+function _diagResumo(d) {
+  const itens = [];
+  const item = (estado, titulo, texto) => itens.push({ estado, titulo, texto });
+  const banco = d.resultados['googleapis.com (Firestore)'];
+  const erros = (window._modErrors || []).length;
+  navigator.onLine
+    ? item('ok', 'Internet', 'Conectado')
+    : item('aviso', 'Internet', 'Sem conexão. A lista e as cifras salvas continuam abrindo.');
+  window._moduloCarregado && !erros
+    ? item('ok', 'Aplicativo', 'Funcionando normalmente')
+    : item('erro', 'Aplicativo', 'Algo falhou ao abrir. Feche o app e abra de novo.');
+  d.musicas ? item('ok', 'Banco de músicas', d.musicas + ' músicas disponíveis')
+    : item('erro', 'Banco de músicas', 'Não carregou. Toque em atualizar com internet.');
+  d.lista ? item('ok', 'Lista da semana', d.lista + (d.lista === 1 ? ' música' : ' músicas'))
+    : item('aviso', 'Lista da semana', 'Nenhuma música na lista neste aparelho.');
+  if (banco === 200) item('ok', 'Atualização entre os celulares', 'Ao vivo');
+  else if (banco === 429) item('aviso', 'Atualização entre os celulares', 'Limite do dia atingido, volta às 5h. A lista e as cifras continuam abrindo.');
+  else item(navigator.onLine ? 'erro' : 'aviso', 'Atualização entre os celulares', 'Sem resposta agora. Mudanças podem não aparecer nos outros aparelhos.');
+  d.escalas === null ? item('aviso', 'Escala', 'Não deu para consultar agora.')
+    : d.escalas ? item('ok', 'Escala', 'Disponível') : item('neutro', 'Escala', 'Nenhuma data cadastrada');
+  navigator.serviceWorker && navigator.serviceWorker.controller
+    ? item('ok', 'Uso sem internet', 'Pronto')
+    : item('aviso', 'Uso sem internet', 'Abra o app mais uma vez com internet para preparar.');
+  const perm = 'Notification' in window ? Notification.permission : 'indisponivel';
+  if (perm === 'granted') item('ok', 'Notificações', 'Ativadas neste aparelho');
+  else item('neutro', 'Notificações', perm === 'denied' ? 'Bloqueadas nas configurações do aparelho' : perm === 'default' ? 'Ainda não ativadas' : 'Não disponíveis neste aparelho');
+
+  const graves = itens.filter(i => i.estado === 'erro').length;
+  const avisos = itens.filter(i => i.estado === 'aviso').length;
+  const geral = graves ? ['erro', 'Precisa de atenção', graves === 1 ? '1 item com problema' : graves + ' itens com problema']
+    : avisos ? ['aviso', 'Funcionando', avisos === 1 ? 'com 1 aviso' : 'com ' + avisos + ' avisos']
+    : ['ok', 'Tudo certo', 'Pronto para usar'];
+  const sinal = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', aviso: '<path d="M12 7v6"/><path d="M12 17h.01"/>', erro: '<path d="M7 7l10 10M17 7L7 17"/>', neutro: '<path d="M7 12h10"/>' };
+  const icone = e => '<span class="dg-icone ' + e + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + sinal[e] + '</svg></span>';
+  document.getElementById('diag-amigavel').innerHTML =
+    '<div class="dg-geral ' + geral[0] + '">' + icone(geral[0]) + '<b>' + geral[1] + '</b><span>' + geral[2] + '</span></div>' +
+    itens.map(i => '<div class="dg-item">' + icone(i.estado) + '<div><b>' + i.titulo + '</b><span>' + i.texto + '</span></div></div>').join('');
 }
 function fecharDiagnostico() {
   document.getElementById('diag-modal').style.display = 'none';
 }
 function copiarDiagnostico() {
   var txt = document.getElementById('diag-output').textContent;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function() {
-      var btn = document.getElementById('diag-copy-btn');
-      btn.textContent = '✓ Copiado!';
-      btn.style.background = 'rgba(52,211,153,.2)';
-      btn.style.color = '#34d399';
-      setTimeout(function(){ btn.textContent = '📋 Copiar'; btn.style.background='rgba(63,63,70,.5)'; btn.style.color='#e4e4e7'; }, 2000);
-    });
-  } else {
-    // Fallback para browsers sem clipboard API
+  var feito = function() {
+    var btn = document.getElementById('diag-copy-btn');
+    btn.textContent = '✓ Copiado!';
+    btn.style.background = 'rgba(52,211,153,.2)';
+    btn.style.color = '#34d399';
+    setTimeout(function(){ btn.textContent = 'Copiar relatório'; btn.style.background='rgba(63,63,70,.5)'; btn.style.color='#e4e4e7'; }, 2000);
+  };
+  // plano B: navegador sem a área de transferência nova, ou que a recusa
+  var antigo = function() {
     var ta = document.createElement('textarea');
     ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); } catch(e) {}
+    try { if (document.execCommand('copy')) feito(); } catch(e) {}
     document.body.removeChild(ta);
-  }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(feito, antigo);
+  else antigo();
 }
 
 async function executarDiagnostico() {
@@ -11880,11 +12694,17 @@ async function executarDiagnostico() {
   spinner.style.display = 'inline-block';
   copyBtn.disabled = true;
   out.textContent = '';
+  document.getElementById('diag-amigavel').innerHTML = '<div class="dg-geral neutro"><div class="btn-spinner"></div><b>Verificando</b><span>leva alguns segundos</span></div>';
+  var resultados = {}, musicas = 0, lista = 0, escalas = null;
+  try {
+    musicas = (window.S && window.S.banco && window.S.banco.length) || (localStorage.getItem('cifrei_banco_raw') || '').split('--END--').filter(function(b){ return b.trim(); }).length;
+    lista = (window.S && window.S.songs && window.S.songs.length) || (localStorage.getItem('cifrei_setlist_raw') || '').split('--END--').filter(function(b){ return b.trim() && !b.includes('___SETLIST_VAZIO___'); }).length;
+  } catch(e) {}
 
   var lines = [];
   var ts = new Date().toISOString();
 
-  function log(txt) { lines.push(txt); out.textContent = lines.join('\n'); out.parentElement.scrollTop = out.parentElement.scrollHeight; }
+  function log(txt) { lines.push(txt); out.textContent = lines.join('\n'); }
   function ok(label, val) { log('✅ ' + label + (val ? ': ' + val : '')); }
   function fail(label, val) { log('❌ ' + label + (val ? ': ' + val : '')); }
   function warn(label, val) { log('⚠️  ' + label + (val ? ': ' + val : '')); }
@@ -11899,6 +12719,7 @@ async function executarDiagnostico() {
         new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout ' + timeoutMs + 'ms')); }, timeoutMs); })
       ]);
       var elapsed = Date.now() - t0;
+      resultados[label] = r.status;
       if (r.ok) { ok(label, 'HTTP ' + r.status + ' em ' + elapsed + 'ms'); return r; }
       else { fail(label, 'HTTP ' + r.status + ' em ' + elapsed + 'ms'); return null; }
     } catch(e) {
@@ -12047,6 +12868,7 @@ async function executarDiagnostico() {
     try {
       var data = await r6.json();
       var docs = data.documents || [];
+      escalas = docs.length;
       ok('Escalas encontradas', docs.length + ' registros');
     } catch(e) { warn('Escalas parse erro', e.message); }
   }
@@ -12065,9 +12887,10 @@ async function executarDiagnostico() {
 
   spinner.style.display = 'none';
   runBtn.disabled = false;
-  runBtn.textContent = '▶ Executar novamente';
+  runBtn.textContent = 'Testar de novo';
   copyBtn.disabled = false;
-  status.textContent = 'Concluído — ' + failures.length + ' falha(s)';
+  status.textContent = 'Verificado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  _diagResumo({ resultados: resultados, musicas: musicas, lista: lista, escalas: escalas });
 }
 
 window.abrirDiagnostico = abrirDiagnostico;
@@ -12134,11 +12957,11 @@ const _CHORD_SUFFIX_MAP = {
   'mmaj7':'mmaj7','m(maj7)':'mmaj7','mM7':'mmaj7','m/maj7':'mmaj7',
   'mmaj7b5':'mmaj7b5',
   // Extensões maiores
-  '9':'9','9b5':'9b5','aug9':'aug9','9#11':'9#11',
+  '9':'add9','7(9)':'9','7/9':'9','9b5':'9b5','aug9':'aug9','9#11':'9#11',
   'maj9':'maj9','maj11':'maj11','maj13':'maj13',
   '11':'11','13':'13',
   // Extensões menores
-  'm9':'m9','mmaj9':'mmaj9','mmaj11':'mmaj11','m11':'m11',
+  'm9':'madd9','mmaj9':'mmaj9','mmaj11':'mmaj11','m11':'m11',
   'm6':'m6','m69':'m69',
   // Sus / Add
   '2':'sus2','sus2':'sus2',
@@ -12165,6 +12988,9 @@ const _CHORD_SUFFIX_MAP = {
   'm7/5-':'m7b5','7/5-':'7b5','7/5+':'aug7',
   // Notações com + direto no número
   '7+':'aug7','m7+':'m7',
+  // Grafias usadas nas cifras da igreja
+  '7M(9)':'maj9','7(4)':'7sus4','m7(9)':'m9','m7(11)':'m11','m7M':'mmaj7','97':'9',
+  '4(6)':'6sus4','11+':'add#11','m4':'madd11',
 };
 
 function _parsearAcorde(nome) {
@@ -12209,7 +13035,14 @@ const _CHORD_INTS = {
   'add9':[0,4,7,2],'madd9':[0,3,7,2],'9':[0,4,7,10,2],'maj9':[0,4,7,11,2],
   'm9':[0,3,7,10,2],'5':[0,7],'m7b5':[0,3,6,10],'mmaj7':[0,3,7,11],
   '7sus4':[0,5,7,10],'aug7':[0,4,8,10],'7b9':[0,4,7,10,1],'7#9':[0,4,7,10,3],
+  'm11':[0,3,7,10,5],'6sus4':[0,5,7,9],'add#11':[0,4,7,6],'madd11':[0,3,7,5],
+  '69':[0,4,7,9,2],'m69':[0,3,7,9,2],'11':[0,4,7,10,2,5],'13':[0,4,7,10,2,5,9],'7b5':[0,4,6,10],'maj7b5':[0,4,6,11],
+  'maj7#5':[0,4,8,11],'maj7sus2':[0,2,7,11],'9b5':[0,4,6,10,2],'aug9':[0,4,8,10,2],'9#11':[0,4,7,10,2,6],
+  'maj11':[0,4,7,11,2,5],'maj13':[0,4,7,11,2,9],'mmaj9':[0,3,7,11,2],'mmaj11':[0,3,7,11,2,5],'mmaj7b5':[0,3,6,11],
+  'add11':[0,4,7,5],'sus2sus4':[0,2,5,7],
 };
+// Nestes a nota "de cor" é o que define o acorde: o desenho gerado precisa ter todas
+const _CHORD_COMPLETOS = ['6sus4','add#11','madd11'];
 const _ROOT_NOTE = {
   'C':0,'Csharp':1,'Db':1,'D':2,'Eb':3,'E':4,'F':5,
   'Fsharp':6,'Gb':6,'G':7,'Ab':8,'A':9,'Bb':10,'B':11
@@ -12257,6 +13090,7 @@ function _gerarVoicingsAlgo(parsed) {
       frets.map((f, i) => f >= 0 ? (_STR_OPEN_NOTE[i] + f) % 12 : -1).filter(n => n >= 0)
     );
     if (!playedNotes.has(rootVal)) continue;
+    if (_CHORD_COMPLETOS.includes(sfx) && [...target].some(n => !playedNotes.has(n))) continue;
 
     // Muta cordas baixas isoladas antes da primeira corda ativa
     const firstActive = playingIdx[0];
@@ -12279,30 +13113,115 @@ function _gerarVoicingsAlgo(parsed) {
   return result;
 }
 
+// ── Formatos mais conhecidos (casas da 6ª à 1ª corda, x = não toca; depois os dedos) ──
+const _FORMATOS_ABERTOS = {
+  'C:major':'x32010 032010', 'C:7':'x32310 032410', 'C:maj7':'x32000 032000', 'C:add9':'x32030 021030',
+  'D:major':'xx0232 000132', 'D:minor':'xx0231 000231', 'D:7':'xx0212 000213', 'D:maj7':'xx0222 000111',
+  'D:m7':'xx0211 000211', 'D:sus4':'xx0233 000134', 'D:sus2':'xx0230 000130',
+  'E:major':'022100 023100', 'E:minor':'022000 023000', 'E:7':'020100 020100', 'E:m7':'020000 020000',
+  'E:maj7':'021100 031200', 'E:sus4':'022200 023400', 'E:7sus4':'020200 020300', 'E:add9':'022102 023104',
+  'F:major':'133211 134211', 'F:maj7':'xx3210 003210',
+  'G:major':'320003 210003', 'G:7':'320001 320001', 'G:maj7':'320002 310002', 'G:sus4':'330013 340014', 'G:add9':'320203 310204',
+  'A:major':'x02220 001230', 'A:minor':'x02210 002310', 'A:7':'x02020 002030', 'A:m7':'x02010 002010',
+  'A:maj7':'x02120 002130', 'A:sus4':'x02230 001240', 'A:sus2':'x02200 001200', 'A:add9':'x02420 001320',
+  'D:add9':'xx0252 000142', 'F:add9':'xx3213 003214', 'B:add9':'x2142x 021430', 'A:madd9':'x02410 002410', 'E:madd9':'024000 013000', 'G:6sus4':'330010 340010',
+  'B:7':'x21202 021304',
+  // com baixo trocado (o número é a nota do baixo: C=0 … B=11)
+  'C:major:4':'032010 032010', 'C:major:7':'332010 342010', 'D:major:6':'2x0232 100243', 'D:major:9':'x00232 000132',
+  'D:major:0':'x30232 030142', 'E:major:8':'4x2100 402100', 'E:major:11':'x22100 023100', 'F:major:9':'x03211 003211',
+  'F:major:7':'3x3211 203411', 'G:major:11':'x20003 010003', 'G:major:2':'xx0003 000003', 'G:major:6':'2x0003 100003',
+  'A:major:1':'x42220 041110', 'A:minor:7':'3x2210 402310', 'A:m7:7':'3x2210 402310', 'A:7:7':'3x2020 402030',
+  'D:add9:6':'2x0230 100230', 'B:sus4:3':'x6445x 031120', 'B:sus4:1':'x4445x 011120', 'C:major:3':'x6555x 021110',
+};
+// Pestanas: casas somadas à casa da tônica (null = corda que não toca)
+const _PESTANA_MI = { // tônica na 6ª corda
+  'major':[0,2,2,1,0,0], 'minor':[0,2,2,0,0,0], '7':[0,2,0,1,0,0], 'm7':[0,2,0,0,0,0], 'maj7':[0,null,1,1,0,null],
+  'sus4':[0,2,2,2,0,0], '7sus4':[0,2,0,2,0,0], '6':[0,null,-1,1,0,null], '9':[0,2,0,1,0,2],
+};
+const _PESTANA_LA = { // tônica na 5ª corda
+  'major':[null,0,2,2,2,0], 'minor':[null,0,2,2,1,0], '7':[null,0,2,0,2,0], 'm7':[null,0,2,0,1,0], 'maj7':[null,0,2,1,2,0],
+  'sus4':[null,0,2,2,3,0], 'sus2':[null,0,2,2,0,0], '7sus4':[null,0,2,0,3,0], '6':[null,0,2,2,2,2], 'm6':[null,0,-2,-1,-2,null],
+  '9':[null,0,-1,0,0,0], 'add9':[null,0,-1,2,0,null], 'madd9':[null,0,-2,2,0,null], 'm9':[null,0,-2,0,0,null], 'maj9':[null,0,-1,1,0,null], 'dim':[null,0,1,2,1,null],
+  'dim7':[null,0,1,-1,1,null], 'm7b5':[null,0,1,0,1,null], 'aug':[null,0,-1,-2,-2,null],
+};
+
+// monta a posição no formato que o desenho usa
+function _posicaoDe(casas, dedos) {
+  const presas = casas.filter(c => c > 0);
+  const base = !presas.length || Math.max(...presas) <= 4 ? 1 : Math.min(...presas);
+  if (!dedos) {
+    const menor = Math.min(...presas);
+    const pestana = !casas.includes(0) && casas.filter(c => c === menor).length > 1;
+    let proximo = pestana ? 2 : 1;
+    dedos = casas.map(() => 0);
+    casas.map((c, i) => [c, i]).filter(([c]) => c > 0).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      .forEach(([c, i]) => { dedos[i] = pestana && c === menor ? 1 : Math.min(proximo++, 4); });
+  }
+  return { frets: casas.map(c => c > 0 ? c - base + 1 : c), fingers: dedos, baseFret: base, barres: [] };
+}
+
+function _formatosConhecidos(raiz, tipo, baixo) {
+  const ler = t => { const [c, d] = t.split(' '); return _posicaoDe([...c].map(x => x === 'x' ? -1 : +x), [...d].map(Number)); };
+  if (baixo !== null && baixo !== _ROOT_NOTE[raiz]) {
+    const f = _FORMATOS_ABERTOS[`${raiz}:${tipo}:${baixo}`];
+    return f ? [ler(f)] : [];
+  }
+  const lista = [];
+  const aberto = _FORMATOS_ABERTOS[`${raiz}:${tipo}`];
+  if (aberto) lista.push(ler(aberto));
+  // pestana mais perto do começo do braço primeiro
+  [[_PESTANA_MI[tipo], 4], [_PESTANA_LA[tipo], 9]]
+    .filter(([forma]) => forma)
+    .map(([forma, corda]) => {
+      let casa = (_ROOT_NOTE[raiz] - corda + 12) % 12;
+      const menor = Math.min(...forma.filter(x => x !== null));
+      if (casa + menor < 0 || (casa === 0 && aberto)) casa += 12;
+      return { casa, casas: forma.map(x => x === null ? -1 : casa + x) };
+    })
+    .sort((a, b) => a.casa - b.casa)
+    .forEach(f => lista.push(_posicaoDe(f.casas)));
+  return lista;
+}
+
+// nota de cada corda na posição (null = não toca)
+function _notasDaPosicao(pos) {
+  return pos.frets.map((f, i) => f < 0 ? null : (_STR_OPEN_NOTE[i] + (f ? f + (pos.baseFret || 1) - 1 : 0)) % 12);
+}
+
+// só desenha posição com notas certas: nada de fora do acorde e sem faltar o que dá nome a ele
+function _notasCertas(pos, tonica, intervalos, baixo) {
+  const notas = _notasDaPosicao(pos).filter(n => n !== null);
+  const doAcorde = new Set(intervalos.map(i => (tonica + i) % 12));
+  if (baixo !== null) doAcorde.add(baixo);
+  if (notas.some(n => !doAcorde.has(n))) return false;
+  const dispensa = new Set(intervalos.length > 2 ? [7] : []); // a quinta pode faltar
+  if (intervalos.length > 4 && intervalos.includes(5)) { dispensa.add(2); dispensa.add(4); } // acordes com 11
+  if (intervalos.length > 4 && intervalos.includes(9)) { dispensa.add(2); dispensa.add(5); } // acordes com 13
+  if (baixo !== null) dispensa.add(0);
+  return intervalos.every(i => dispensa.has(i) || notas.includes((tonica + i) % 12));
+}
+
 function _buscarPosicoesAcorde(nome, db) {
   const parsed = _parsearAcorde(nome);
   if (!parsed) return [];
+  const tonica = _ROOT_NOTE[parsed.root];
+  const txtBaixo = _extrairBaixo(nome);
+  const baixo = /^[A-G][#b]?$/.test(txtBaixo || '') ? _ROOT_NOTE[_CHORD_ROOT_MAP[txtBaixo]] : null;
+  const tipo = parsed.suffix.startsWith('/') ? 'major' : /^m\//.test(parsed.suffix) ? 'minor' : parsed.suffix;
+  const intervalos = _CHORD_INTS[tipo];
 
-  // Posições do banco (sem filtro de baseFret — mostra tudo que o DB tem)
-  const dbPositions = (() => {
-    if (!db?.chords) return [];
-    const grupo = db.chords[parsed.root];
-    if (!grupo) return [];
-    const entry = grupo.find(e => e.suffix === parsed.suffix);
-    return entry?.positions || [];
-  })();
+  const doBanco = db?.chords?.[parsed.root]?.find(e => e.suffix === parsed.suffix)?.positions || [];
+  const calculadas = _gerarVoicingsAlgo(parsed).sort((a, b) => _dificuldadeAcorde(a) - _dificuldadeAcorde(b));
+  // as demais: primeiro as que começam na nota certa do baixo
+  const grave = baixo !== null ? baixo : tonica;
+  const comBaixoCerto = p => _notasDaPosicao(p).find(n => n !== null) === grave ? 0 : 1;
+  const outras = [...doBanco, ...calculadas].sort((a, b) => comBaixoCerto(a) - comBaixoCerto(b));
 
-  // Posições geradas algoritmicamente (complementam o banco)
-  const algoPositions = _gerarVoicingsAlgo(parsed);
-
-  // Assinaturas das posições do banco para deduplicação
-  const dbSigs = new Set(dbPositions.map(p => p.frets.join(',') + '@' + (p.baseFret || 1)));
-  const extras = algoPositions.filter(p => !dbSigs.has(p.frets.join(',') + '@' + p.baseFret));
-
-  // DB positions já vêm na ordem curada (mais tradicionais/usados primeiro)
-  // Extras algorítmicos ordenados do mais fácil ao mais difícil como complemento
-  const sortedExtras = extras.sort((a, b) => _dificuldadeAcorde(a) - _dificuldadeAcorde(b));
-  return [...dbPositions, ...sortedExtras].slice(0, 8);
+  const vistas = new Set();
+  return [..._formatosConhecidos(parsed.root, tipo, baixo), ...outras]
+    .filter(p => !intervalos || _notasCertas(p, tonica, intervalos, baixo))
+    .filter(p => { const s = p.frets.join(',') + '@' + (p.baseFret || 1); if (vistas.has(s)) return false; vistas.add(s); return true; })
+    .slice(0, 8);
 }
 
 function _extrairBaixo(nome) {
@@ -12472,7 +13391,7 @@ async function _abrirChordPopup(anchor, nomeAcorde) {
   _posicionarChordPopup(anchor, popup);
 
   const db = await _carregarChordsDb();
-  const posicoes = db ? _buscarPosicoesAcorde(nomeAcorde, db) : [];
+  const posicoes = _buscarPosicoesAcorde(nomeAcorde, db); // sem a tabela, desenha calculando
 
   if (!posicoes.length) {
     popup.querySelector('.cp-svg').innerHTML = '<div style="color:#52525b;font-size:11px;padding:14px 0 10px">sem diagrama</div>';
@@ -13649,6 +14568,227 @@ function _ltBibliaProjetarVerso(bookNum, chapNum, verseNum) {
   </div>
 </div>
 
+<!-- ═══ TUTORIAL GUIADO (primeiro acesso) ═══ -->
+<style>
+/* convites (notificação e instalar) como cartões da tela inicial */
+#home-area #push-banner { text-align: left; }
+.cv-cartao { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 14px; background: #121217; border: 1px solid rgba(52,211,153,.3); border-radius: 22px; text-align: left; }
+.cv-cartao img { width: 44px; height: 44px; border-radius: 12px; }
+.cv-texto b { display: block; font-size: 14px; font-weight: 800; color: #fff; }
+.cv-texto span { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: #a9a9ba; }
+.cv-botoes { grid-column: 1 / -1; display: flex; gap: 8px; }
+.cv-botoes button { flex: 1; font: inherit; font-size: 13px; font-weight: 800; border-radius: 99px; padding: 11px; cursor: pointer; }
+.cv-nao { background: transparent; border: 1px solid rgba(255,255,255,.14); color: #a9a9ba; }
+.cv-sim { background: #34d399; border: 0; color: #04150d; }
+/* pad tocando: alerta visual no ícone do topo e na tela do pad */
+.pad-eq { display: none; align-items: flex-end; gap: 2px; height: 14px; }
+.pad-eq i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: padEq .9s ease-in-out infinite; }
+.pad-eq i:nth-child(2) { animation-delay: -.6s; }
+.pad-eq i:nth-child(3) { animation-delay: -.3s; }
+#nav-pad-btn .pad-tom { display: none; }
+#nav-pad-btn.tocando, html.d2 #nav-pad-btn.tocando { background: #7c3aed !important; border-color: #c4b5fd !important; color: #fff !important; }
+#nav-pad-btn.tocando svg { display: none; }
+#nav-pad-btn.tocando .pad-eq { display: flex; }
+#nav-pad-btn.tocando::after { content: ''; position: absolute; inset: -1px; border: 2px solid #a78bfa; border-radius: inherit; pointer-events: none; animation: padAnel 1.6s ease-out infinite; }
+#nav-pad-btn.tocando .pad-tom { display: block; position: absolute; top: -5px; right: -4px; min-width: 16px; padding: 0 3px; border-radius: 99px; background: #fff; color: #5b21b6; font: 800 10px/16px inherit; font-size: 10px; font-weight: 800; line-height: 16px; text-align: center; }
+#pad-modo-display .pad-eq { display: inline-flex; vertical-align: -2px; margin-right: 8px; height: 12px; }
+@keyframes padEq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes padAnel { from { transform: scale(1); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pad-eq i, #nav-pad-btn.tocando::after { animation: none; } }
+/* arrastar para mudar a ordem da lista */
+#song-list .song-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.song-grip { display: flex; align-items: center; justify-content: center; align-self: stretch; min-width: 34px; padding: 0; border: 0; background: none; color: #6d7482; cursor: grab; touch-action: none; }
+#song-list .song-item.arrastando { position: relative; z-index: 20; cursor: grabbing; border-color: rgba(52,211,153,.6) !important; background: #1b1d23 !important; box-shadow: 0 18px 40px rgba(0,0,0,.6) !important; transition: none !important; }
+#song-list .song-item.abrindo-vaga { transition: transform .18s cubic-bezier(.22,1,.36,1) !important; }
+/* diagnóstico: resumo simples, relatório técnico recolhido */
+.dg-geral { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 18px; text-align: center; }
+.dg-geral b { font-size: 20px; font-weight: 800; color: #fff; margin-top: 6px; }
+.dg-geral span:last-child { font-size: 13px; color: #9aa1ad; }
+.dg-geral .dg-icone { width: 62px; height: 62px; }
+.dg-geral .dg-icone svg { width: 30px; height: 30px; }
+.dg-icone { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; }
+.dg-icone svg { width: 15px; height: 15px; }
+.dg-icone.ok { background: rgba(52,211,153,.16); color: #34d399; }
+.dg-icone.aviso { background: rgba(251,191,36,.16); color: #fbbf24; }
+.dg-icone.erro { background: rgba(248,113,113,.16); color: #f87171; }
+.dg-icone.neutro { background: rgba(148,163,184,.14); color: #94a3b8; }
+.dg-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(255,255,255,.035); }
+.dg-item b { display: block; font-size: 14px; font-weight: 700; color: #f4f4f5; }
+.dg-item span:not(.dg-icone) { display: block; margin-top: 1px; font-size: 12px; line-height: 1.4; color: #9aa1ad; }
+.dg-tecnico { margin-top: 10px; }
+.dg-tecnico summary { cursor: pointer; padding: 8px 2px; font-size: 12px; color: #8b939f; }
+#diag-output { margin: 0; white-space: pre-wrap; word-break: break-all; font: 10.5px/1.6 ui-monospace, monospace; color: #a1a1aa; }
+/* topo da tela inicial: a palavra cifrei, no centro, com um brilho que passa de tempos em tempos */
+html.d2 #splash .splash-title.marca { justify-content: center; align-self: center; height: auto; margin: 14px 0 26px; padding: 0; font-size: 46px !important; line-height: 1.15; letter-spacing: -2px;
+  background: none; -webkit-text-fill-color: #fff; color: #fff; filter: none !important; animation: marca-entra .7s cubic-bezier(.22,1,.36,1) both !important; }
+html.d2 #splash .marca-nome { display: inline-block; padding: 0 3px; font-weight: 800;
+  background: linear-gradient(105deg, #fff 0 38%, #7df5c4 50%, #fff 62% 100%); background-size: 280% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: marca-brilho 6s ease-in-out .4s infinite; }
+html.d2 #splash .marca-nome sup { font-size: .26em; font-weight: 700; margin-left: 3px; letter-spacing: 0; }
+@keyframes marca-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes marca-brilho { 0% { background-position: 100% 0; } 36%, 100% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { html.d2 #splash .splash-title.marca, html.d2 #splash .marca-nome { animation: none !important; } }
+/* sala aberta (verde) e fechada (vermelha) nos avatares da tela inicial */
+.vk-online .vk-av.sala-aberta { border-color: #34d399; animation: pulseSalaGreen 1.2s ease-out infinite; cursor: pointer; }
+.vk-online .vk-av.sala-fechada { border-color: #f87171; animation: pulseSalaBlocked 1.2s ease-out infinite; cursor: pointer; }
+/* pedido de entrada e avisos da sala, por cima de qualquer tela */
+#pedido-sala, #aviso-sala { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 100002; max-width: 420px; margin: 0 auto; border-radius: 22px; background: #15181b; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 22px 50px -18px #000; color: #f4f4f5; text-align: left; animation: aviso-desce .4s cubic-bezier(.22,1,.36,1) both; }
+#pedido-sala { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 16px; z-index: 100003; }
+#pedido-sala p { margin: 0; font-size: 15px; line-height: 1.4; }
+#pedido-sala .ps-botoes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#pedido-sala button { min-height: 46px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+#pedido-sala .ps-nao { background: rgba(248,113,113,.14); color: #fca5a5; }
+#pedido-sala .ps-sim { background: #34d399; color: #05140d; }
+#aviso-sala { display: flex; flex-direction: column; gap: 2px; padding: 13px 16px 13px 18px; border-left: 4px solid #94a3b8; cursor: pointer; }
+#aviso-sala.ok { border-left-color: #34d399; }
+#aviso-sala.erro { border-left-color: #f87171; }
+#aviso-sala.espera { border-left-color: #fbbf24; }
+#aviso-sala b { font-size: 14px; }
+#aviso-sala span { font-size: 13px; color: #a7aeb8; }
+@keyframes aviso-desce { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #pedido-sala, #aviso-sala, .vk-online .vk-av { animation: none !important; } }
+html.d2 .vk-turnos span.pendente { background: rgba(251,191,36,.2); box-shadow: inset 0 0 0 1px rgba(251,191,36,.42); color: #fde68a; }
+html.d2 .vk-turnos span { white-space: normal; line-height: 1.3; }
+html.d2 .vk-turnos svg { flex: none; }
+/* os três atalhos levam só o nome */
+html.d2 #splash .home-card-sm .hc-sub { display: none !important; }
+/* quem está online, no alto do cartão do repertório */
+html.d2 #splash .home-card.home-card-primary, html.d2 #splash .home-card.home-card-primary:hover { min-height: 184px; grid-template-columns: 1fr auto; grid-template-rows: auto auto; row-gap: 24px; align-content: space-between; align-items: start; padding: 20px 16px 20px 20px; border-radius: 30px; }
+html.d2 #splash .home-card-primary .hc-body { grid-area: 2 / 1 / auto / -1; }
+html.d2 #splash .home-card-primary .hc-arrow { grid-area: 1 / 2; align-self: start; }
+.vk-online { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; text-align: left; }
+.vk-fila { display: flex; }
+.vk-av { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #0e3526; background-size: cover; background-position: center; color: #07130d; font-size: 15px; font-weight: 800; box-shadow: 0 6px 14px -6px #000; animation: vk-chega .5s cubic-bezier(.22,1,.36,1) both; }
+.vk-av + .vk-av { margin-left: -11px; }
+.vk-av.mais { background: #16211d; color: #fff; font-size: 12px; }
+.vk-online small { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.86); }
+.vk-online small::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6af3b7; box-shadow: 0 0 0 0 rgba(106,243,183,.6); animation: vk-vivo 2s ease-out infinite; }
+.vk-av.off { position: relative; background: rgba(255,255,255,.13); box-shadow: none; }
+.vk-av.off::after { content: ''; width: 20px; height: 20px; background: rgba(255,255,255,.34); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.6 21c.5-4.6 4-7 8.4-7s7.900 2.4 8.4 7z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.2'/%3E%3Cpath d='M3.6 21c.5-4.6 4-7 8.4-7s7.900 2.4 8.4 7z'/%3E%3C/svg%3E") center/contain no-repeat; }
+.vk-online.vazio small { color: rgba(255,255,255,.55); }
+.vk-online.vazio small::before { background: rgba(255,255,255,.34); animation: none; box-shadow: none; }
+@keyframes vk-chega { from { opacity: 0; transform: translateY(6px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes vk-vivo { to { box-shadow: 0 0 0 8px rgba(106,243,183,0); } }
+@media (prefers-reduced-motion: reduce) { .vk-av, .vk-online small::before { animation: none !important; } }
+html.d2 #splash .home-area { margin-top: 0; }
+html.d2 #splash .hw-period { margin-bottom: 10px; }
+html.d2 #splash .hw-msg { margin-top: 16px; }
+html.d2 #splash .vk-tag { margin-top: 18px; margin-bottom: 8px; }
+html.d2 #splash .home-welcome-card .hw-ceu { top: -14px !important; right: 8px !important; width: 150px !important; }
+#tour { position: fixed; inset: 0; z-index: 100000; font-family: inherit; }
+#tour[hidden] { display: none; }
+#tour-foco { position: fixed; border-radius: 18px; border: 2px solid #34d399; box-shadow: 0 0 0 200vmax rgba(0,0,0,.76); transition: top .25s, left .25s, width .25s, height .25s; pointer-events: none; }
+#tour-balao { position: fixed; left: 16px; right: 16px; margin: 0 auto; max-width: 340px; background: #17171c; border: 1px solid rgba(255,255,255,.12); border-radius: 18px; padding: 16px; color: #e9edf0; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+#tour-titulo { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+#tour-texto { font-size: 13.5px; line-height: 1.5; color: #c4c4c8; }
+#tour-pe { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+#tour-passo { flex: 1; font-size: 11px; font-weight: 700; color: #8b8b9e; }
+#tour-pe button { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 99px; padding: 10px 16px; cursor: pointer; }
+#tour-pular { background: transparent; color: #8b8b9e; }
+#tour-prox { background: #34d399; color: #04150d; }
+</style>
+<div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tour-titulo">
+  <div id="tour-foco"></div>
+  <div id="tour-balao">
+    <div id="tour-titulo"></div>
+    <div id="tour-texto"></div>
+    <div id="tour-pe">
+      <span id="tour-passo"></span>
+      <button type="button" id="tour-pular">Pular</button>
+      <button type="button" id="tour-prox">Próximo</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var ROTEIROS = {
+    home: [
+      ['#start-card', 'Repertório da semana', 'As músicas de domingo, separadas em manhã e noite. Toque para abrir.'],
+      ['.home-cards-grid > .home-card-sm:nth-child(2)', 'Lista', 'Todas as músicas do ministério. Procure pelo nome ou pelo cantor.'],
+      ['.home-cards-grid > .home-card-sm:nth-child(3)', 'Escala', 'Quem serve em cada dia e a função de cada um.'],
+      ['.home-cards-grid > .home-card-sm:nth-child(4)', 'Som', 'A mesa de som: fale com quem cuida do som durante o culto.'],
+      ['#home-aviso-wrap', 'Avisos', 'Os recados da equipe aparecem aqui.']
+    ],
+    lista: [
+      ['#view-list .song-item', 'Cifra e letra', 'Toque para abrir. Para mudar a ordem, segure e arraste.'],
+      ['#nav-banco-btn', 'Banco de músicas', 'Procure qualquer música e adicione na lista.'],
+      ['#nav-refresh-btn', 'Atualizar', 'Busca a lista mais nova.'],
+      ['#nav-afinador-btn', 'Afinador', 'Afine o instrumento pelo microfone do aparelho.'],
+      ['#nav-pad-btn', 'Pad', 'Fundo musical em qualquer tom. Enquanto toca, o ícone pulsa e um toque nele para o som.'],
+      ['#nav-list-btn', 'Setlist', 'Volta para a lista da semana.']
+    ]
+  };
+  var passos = [], i = 0, nome = '', seguir = null;
+  var el = function (id) { return document.getElementById(id); };
+  var visivel = function (e) { return !!e && e.offsetParent !== null && e.getBoundingClientRect().height > 0; };
+  var marca = function (n) { return 'cifrei_tour_' + n; };
+  function visto(n) { try { return localStorage.getItem(marca(n)) === '1'; } catch (e) { return true; } }
+
+  function posicionar() {
+    var alvo = document.querySelector(passos[i][0]);
+    if (!visivel(alvo)) return;
+    var r = alvo.getBoundingClientRect(), foco = el('tour-foco'), balao = el('tour-balao'), folga = 6;
+    foco.style.top = (r.top - folga) + 'px';
+    foco.style.left = (r.left - folga) + 'px';
+    foco.style.width = (r.width + folga * 2) + 'px';
+    foco.style.height = (r.height + folga * 2) + 'px';
+    var alt = balao.offsetHeight, abaixo = r.bottom + 18;
+    var topo = abaixo + alt < innerHeight - 12 ? abaixo : Math.max(12, r.top - alt - 18);
+    balao.style.top = topo + 'px';
+  }
+  function mostrar() {
+    var p = passos[i], alvo = document.querySelector(p[0]);
+    if (!alvo.closest('nav')) alvo.scrollIntoView({ block: 'center' });
+    el('tour-titulo').textContent = p[1];
+    el('tour-texto').textContent = p[2];
+    el('tour-passo').textContent = (i + 1) + ' de ' + passos.length;
+    el('tour-prox').textContent = i === passos.length - 1 ? 'Entendi' : 'Próximo';
+    posicionar();
+  }
+  function fechar() {
+    el('tour').hidden = true;
+    clearInterval(seguir);
+    try { localStorage.setItem(marca(nome), '1'); } catch (e) {}
+  }
+  function comecar(n) {
+    passos = ROTEIROS[n].filter(function (p) { return visivel(document.querySelector(p[0])); });
+    if (!passos.length) return;
+    nome = n; i = 0;
+    el('tour').hidden = false;
+    mostrar();
+    seguir = setInterval(posicionar, 200); // a tela pode se mexer (animação, lista atualizando)
+  }
+  el('tour-pular').onclick = fechar;
+  el('tour-prox').onclick = function () { if (++i >= passos.length) return fechar(); mostrar(); };
+  addEventListener('resize', function () { if (!el('tour').hidden) posicionar(); });
+
+  // Há alguma tela por cima? (entrada, recado, pad, afinador, perfil)
+  function ocupado() {
+    return ['modal-boas-vindas', 'onboarding-cifrei', 'modal-pad', 'modal-afinador', 'modal-perfil', 'pwa-modal-ios'].some(function (id) {
+      var e = el(id);
+      return e && getComputedStyle(e).display !== 'none';
+    });
+  }
+  window.cifreiOcupado = function () { return !el('tour').hidden || ocupado(); };
+
+  // Começa sozinho na primeira vez que cada tela aparece
+  var paradaEm = '', desde = 0, avisoPedido = false;
+  setInterval(function () {
+    if (!el('tour').hidden) return;
+    var splash = el('splash'), app = el('app');
+    var tela = visivel(el('start-card')) && splash && getComputedStyle(splash).display !== 'none' ? 'home'
+      : app && app.style.display !== 'none' && visivel(document.querySelector('#view-list .song-item')) ? 'lista' : '';
+    if (!tela || ocupado()) { paradaEm = ''; return; }
+    if (tela !== paradaEm) { paradaEm = tela; desde = Date.now(); return; }
+    var espera = Date.now() - desde;
+    if (!visto(tela)) { if (espera > 1800) comecar(tela); return; }
+    // Tutorial já feito: aí sim, na tela inicial, os convites (um de cada vez)
+    if (tela === 'home' && !avisoPedido && espera > 2500 && window._push_talvezPedir) {
+      avisoPedido = true;
+      window._push_talvezPedir();
+    }
+  }, 600);
+})();
+</script>
 </body>
 
 </html>

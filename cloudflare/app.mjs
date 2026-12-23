@@ -21,6 +21,20 @@ async function atalho(destino, cache) {
   return new Response(r.body, { status: r.status, headers: cabecalhos });
 }
 
+// Áudio dos pads: repassa o pedido (inclusive por pedaços) e devolve como MP3
+async function pad(arquivo, request) {
+  const range = request.headers.get('Range');
+  const r = await fetch('https://raw.githubusercontent.com/brjubz/cifrei-pads/main/pads/' + arquivo,
+    { headers: range ? { Range: range } : {} });
+  const cabecalhos = new Headers({
+    'Content-Type': r.ok ? 'audio/mpeg' : 'text/plain',
+    'Cache-Control': r.ok ? 'public, max-age=3600' : 'no-store',
+    'Accept-Ranges': 'bytes',
+  });
+  for (const nome of ['Content-Length', 'Content-Range', 'ETag']) if (r.headers.has(nome)) cabecalhos.set(nome, r.headers.get(nome));
+  return new Response(r.body, { status: r.status, headers: cabecalhos });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -44,6 +58,8 @@ export default {
       if (Object.hasOwn(SDK, p)) return atalho('https://www.gstatic.com/firebasejs/9.23.0/' + SDK[p], 'public, max-age=86400');
       const gist = p.match(/^\/proxy\/gist\/([0-9a-f]+)\/raw$/i);
       if (gist) return atalho(`https://gist.githubusercontent.com/brjubz/${gist[1]}/raw${url.search}`, 'no-store');
+      const audio = p.match(/^\/pads\/(pad_[A-G](?:sharp)?\.mp3)$/);
+      if (audio) return pad(audio[1], request);
       if (p === '/proxy/firestore/setlist') return atalho(FIRESTORE_SETLIST + url.search, 'no-store');
     }
 
