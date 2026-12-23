@@ -969,9 +969,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
           <div>
             <div style="font-size:13px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.35"/></svg>
-              Reset automático semanal
+              Reset automático
             </div>
-            <div style="font-size:12px;color:var(--muted);">Domingo às 23h59 — setlist é zerado e histórico vinculado à escala</div>
+            <div style="font-size:12px;color:var(--muted);">Dia de escala às 23h59 (virada: 08h do dia seguinte). Roda na nuvem, mesmo com o computador desligado.</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <button class="btn btn-secondary btn-sm" onclick="resetManualSetlist()" title="Zerar agora e salvar no histórico">
@@ -2483,7 +2483,7 @@ let fbDb;
 async function initFirebaseAdm() {
   try {
     const { initializeApp, getApps, getApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-    const { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, onSnapshot, query, where } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+    const { getFirestore, doc, setDoc, getDoc, getDocs, collection, deleteDoc, onSnapshot, query, where, runTransaction } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
     const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
 
     const appName = 'cifrei-adm';
@@ -2501,6 +2501,7 @@ async function initFirebaseAdm() {
     window._fbCollection= collection;
     window._fbOnSnapshot= onSnapshot;
     window._fbDeleteDoc = deleteDoc;
+    window._fbTransacao = (fn) => runTransaction(fbDb, fn);
 
     // Carrega cache de avatares uma única vez (sem stream — avatares mudam raramente)
     try {
@@ -3310,8 +3311,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   atualizarCountdown();
   setInterval(atualizarCountdown, 1000);
   carregarCfgNaTela();
-  checarEnvioAutomaticoAoAbrir();
-  setInterval(checarEnvioAutomaticoLoop, 60000);
 });
 
 document.getElementById('login-pass').addEventListener('keyup', e => {
@@ -3398,21 +3397,17 @@ function entrarNoApp() {
     renderSugestoes(hist);
   });
 
-  // Listener em tempo real — atualiza setlist admin quando músico altera
+  // Lista ao vivo: mudanças do app e do reset automático entram sem apagar o que não foi salvo
   if (fbDb && window._fbOnSnapshot && window._fbDoc) {
-    let _tsUltimoAdm = Date.now();
     if (_unsubSetlistMusico) { _unsubSetlistMusico(); _unsubSetlistMusico = null; }
     _unsubSetlistMusico = window._fbOnSnapshot(window._fbDoc(fbDb, 'salas', 'setlist_musico'), (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data();
-      if (!d.ts || d.ts <= _tsUltimoAdm) return;
-      if (!d.setlistContent) return;
-      const songs = parseSongs(d.setlistContent);
-      if (!songs.length) return;
-      ADM.setlist = songs;
+      if (!snap.exists() || snap.metadata?.fromCache) return;
+      const raw = snap.data().setlistContent;
+      if (typeof raw !== 'string') return;
+      if (!_admAplicarRemota(raw)) return;
       renderSetlist();
       atualizarStats();
-      showToast('🔄 Repertório atualizado pelo app');
+      showToast('🔄 Repertório atualizado');
     });
   }
   // Carrega músicas mais curtidas
@@ -3560,6 +3555,183 @@ function formatarHora(d) {
 // ══════════════════════════════════════════
 //   PARSING
 // ══════════════════════════════════════════
+// ═══ SETLIST-SEGURA:INICIO ═══ (bloco IGUAL no app, no admin e no robô de zerar)
+// A lista da semana é compartilhada. Cada aparelho grava só o que ELE mudou, por cima
+// da versão mais nova do servidor. Música só sai se alguém mandar tirar.
+const SL_VAZIO = '___SETLIST_VAZIO___';
+const SL_CAMPOS = ['titulo', 'verified', 'artist', 'linkYT', 'linkSP', 'category', 'addedBy', 'tp', 'content', 'letra'];
+const SL_TAGS = { ARTIST: 'artist', LINK_YT: 'linkYT', LINK_SP: 'linkSP', CATEGORY: 'category', addedBy: 'addedBy', tp: 'tp' };
+
+// Apara só linhas vazias e o final: o recuo da 1ª linha é a posição dos acordes
+function slAparar(t) { return String(t || '').replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s+$/, ''); }
+function slNormalizar(t) { return String(t || '').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/\r\n?/g, '\n').replace(/♯/g, '#').replace(/♭/g, 'b'); }
+function slId(titulo) { return slNormalizar(titulo).replace(/\s*\(verificado\)/i, '').trim().toLowerCase(); }
+function slSemCifra(v) { const t = String(v || '').trim(); return !t || t === '(cifra pendente)' || t === 'undefined'; }
+function slVazio(campo, v) { return campo === 'content' ? slSemCifra(v) : (v === '' || v === undefined || v === null); }
+
+function slLer(raw) {
+  raw = slNormalizar(raw).replace(/\[PLAYLIST_(?:YT|SP|MO):[^\]]*\]\n?/g, '');
+  if (!raw.trim() || raw.trim() === SL_VAZIO) return [];
+  const vistos = {}, res = [];
+  for (const bloco of raw.split('--END--')) {
+    const linhas = bloco.split('\n');
+    while (linhas.length && !linhas[0].trim()) linhas.shift();
+    if (!linhas.length) continue;
+    const cabeca = linhas.shift().trim();
+    if (cabeca === SL_VAZIO) continue;
+    const m = { titulo: cabeca.replace(/\s*\(verificado\)/i, '').trim(), verified: /\(verificado\)/i.test(cabeca),
+      artist: '', linkYT: '', linkSP: '', category: '', addedBy: '', tp: 0, content: '', letra: '', bruto: bloco.trim() };
+    let corpo = linhas.join('\n');
+    const l = corpo.match(/\[LETRA\]([\s\S]*?)\[\/LETRA\]/);
+    if (l) { m.letra = slAparar(l[1]); corpo = corpo.replace(l[0], () => ''); }
+    corpo = corpo.replace(/^\[(ARTIST|LINK_YT|LINK_SP|CATEGORY|addedBy|tp):(.*)\][ \t]*(?:\n|$)/gm, (_, tag, val) => {
+      const c = SL_TAGS[tag];
+      if (c === 'tp') m.tp = parseInt(val, 10) || 0; else m[c] = val.trim();
+      return '';
+    });
+    m.content = slAparar(corpo);
+    const id = slId(m.titulo);
+    vistos[id] = (vistos[id] || 0) + 1;
+    m.id = vistos[id] > 1 ? id + '#' + vistos[id] : id;
+    res.push(m);
+  }
+  return res;
+}
+
+function slBloco(m) {
+  let s = (m.verified ? `${m.titulo} (verificado)` : m.titulo) + '\n';
+  if (m.artist) s += `[ARTIST:${m.artist}]\n`;
+  if (m.linkYT) s += `[LINK_YT:${m.linkYT}]\n`;
+  if (m.linkSP) s += `[LINK_SP:${m.linkSP}]\n`;
+  if (m.tp) s += `[tp:${m.tp}]\n`;
+  if (m.addedBy) s += `[addedBy:${m.addedBy}]\n`;
+  if (m.category) s += `[CATEGORY:${m.category}]\n`;
+  s += m.content || '(cifra pendente)';
+  if (m.letra) s += `\n[LETRA]\n${m.letra}\n[/LETRA]`;
+  return s;
+}
+function slEscrever(blocos) { return blocos.length ? blocos.map(b => b + '\n\n--END--').join('\n') : SL_VAZIO; }
+
+// base: o que este aparelho tinha · local: como está nele agora · remoto: o que está no servidor
+function slMesclar({ base, local, remoto, removidas }) {
+  const listaB = slLer(base), listaL = slLer(local), listaR = slLer(remoto);
+  const B = new Map(listaB.map(m => [m.id, m])), L = new Map(listaL.map(m => [m.id, m])), R = new Map(listaR.map(m => [m.id, m]));
+  const fora = new Set((removidas || []).filter(id => !L.has(id)));
+  let ids = listaR.map(m => m.id).filter(id => !fora.has(id));
+  listaL.forEach(m => { if (!B.has(m.id) && !R.has(m.id)) ids.push(m.id); }); // adicionadas neste aparelho
+
+  // Ordem: só muda se este aparelho reordenou
+  const ordem = lista => lista.map(m => m.id).filter(id => B.has(id) && L.has(id)).join('\n');
+  if (ordem(listaL) !== ordem(listaB)) {
+    const seq = listaL.map(m => m.id).filter(id => ids.includes(id));
+    ids.forEach((id, i) => {
+      if (seq.includes(id)) return;
+      let j = i - 1;
+      while (j >= 0 && !seq.includes(ids[j])) j--;
+      seq.splice(j < 0 ? 0 : seq.indexOf(ids[j]) + 1, 0, id);
+    });
+    ids = seq;
+  }
+
+  return slEscrever(ids.map(id => {
+    const r = R.get(id), l = L.get(id), b = B.get(id);
+    if (!r) return slBloco(l);
+    if (!l) return r.bruto;
+    const m = { ...r };
+    let mudou = false;
+    for (const c of SL_CAMPOS) {
+      if (l[c] === r[c]) continue;
+      // "mexi" = mudei de propósito. Só completar um campo vazio não conta.
+      const mexi = b && l[c] !== b[c] && !(slVazio(c, b[c]) && !slVazio(c, r[c]));
+      let v = mexi ? l[c] : r[c];
+      if (slVazio(c, v)) v = slVazio(c, r[c]) ? l[c] : r[c]; // nunca troca algo preenchido por vazio
+      if (v !== r[c]) { m[c] = v; mudou = true; }
+    }
+    return mudou ? slBloco(m) : r.bruto;
+  }));
+}
+
+// Quando cada música entrou na lista: o robô usa para não zerar o que é da próxima escala
+function slMarcar(marcas, raw, agora) {
+  const res = {};
+  slLer(raw).forEach(m => { res[m.id] = (marcas && marcas[m.id]) || agora; });
+  return res;
+}
+
+// Grava em transação: lê o servidor, aplica só as mudanças deste aparelho e escreve.
+// Se outro aparelho gravar no meio, o Firebase refaz a conta sozinho.
+async function slGravar(fb, pend, autor) {
+  const ref = window._fbDoc(fb, 'salas', 'setlist_musico'), sync = window._fbDoc(fb, 'salas', 'setlist_sync');
+  return window._fbTransacao(async tx => {
+    const snap = await tx.get(ref);
+    const existe = typeof snap.exists === 'function' ? snap.exists() : snap.exists;
+    const d = existe ? snap.data() : {};
+    // documento sumiu (não deveria): parte do que o aparelho já tinha, para não perder nada
+    const remoto = typeof d.setlistContent === 'string' ? d.setlistContent : pend.base;
+    const final = slMesclar({ base: pend.base, local: pend.local, remoto, removidas: pend.removidas });
+    if (final === d.setlistContent) return final;
+    const ts = Date.now();
+    tx.set(ref, { setlistContent: final, autor: autor || '', ts, marcas: slMarcar(d.marcas, final, ts) });
+    tx.set(sync, { setlistContent: final, autor: autor || '', ts });
+    return final;
+  });
+}
+
+// Horário (ms) em que a lista de um dia de escala zera: 23h59 de Brasília.
+// Culto da virada (31/12): 08h da manhã do dia seguinte.
+function slCorte(data, obs) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) return 0;
+  if (data.endsWith('-12-31') || /virada/i.test(obs || '')) return Date.parse(data + 'T08:00:00-03:00') + 86400000;
+  return Date.parse(data + 'T23:59:00-03:00');
+}
+// Cortes dos dias de escala + todo domingo, dentro do intervalo (de, ate]
+function slCortes(escalas, de, ate) {
+  const porData = new Map();
+  for (let t = de - 3 * 86400000; t <= ate + 86400000; t += 86400000) {
+    const d = new Date(t - 3 * 3600000);
+    if (d.getUTCDay() === 0) { const data = d.toISOString().slice(0, 10); porData.set(data, slCorte(data)); }
+  }
+  (escalas || []).forEach(e => { const c = slCorte(e.data, e.obs); if (c) porData.set(e.data, c); });
+  return [...porData].map(([data, corte]) => ({ data, corte })).filter(c => c.corte > de && c.corte <= ate).sort((a, b) => a.corte - b.corte);
+}
+// ═══ SETLIST-SEGURA:FIM ═══
+
+// ── LISTA COMPARTILHADA (admin) ──────────────────────────────────────────────
+let _admBase = '';
+const _admRemovidas = new Set();
+function _admSerializar(lista) { return slEscrever(slLer(songsToRaw(lista)).map(slBloco)); }
+
+// Recebe a lista do servidor sem perder o que ainda não foi salvo neste painel
+function _admAplicarRemota(raw, base = _admBase) {
+  const remotas = parseSongs(raw);
+  const novaBase = _admSerializar(remotas);
+  const local = _admSerializar(ADM.setlist);
+  const final = slMesclar({ base: base || SL_VAZIO, local, remoto: novaBase, removidas: [..._admRemovidas] });
+  _admBase = novaBase;
+  if (final === local) return false;
+  ADM.setlist = final === novaBase ? remotas : parseSongs(final);
+  return true;
+}
+
+// Único caminho de gravação: aplica só o que você mudou por cima da lista mais nova
+async function _admPublicar() {
+  if (!fbDb || !window._fbTransacao) throw new Error('Sem conexão com o banco de dados. Nada foi salvo.');
+  const base = _admBase || SL_VAZIO, local = _admSerializar(ADM.setlist), removidas = [..._admRemovidas];
+  const final = await slGravar(fbDb, { base, local, removidas }, 'admin');
+  removidas.forEach(id => _admRemovidas.delete(id));
+  _admAplicarRemota(final, local);
+  // aviso para aparelhos com versão antiga do app
+  try { await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'), { tipo: 'setlist', setlistContent: final, updatedAt: Date.now(), ts: Date.now() }, { merge: true }); } catch(e) {}
+  const cfg = getCfg();
+  if (cfg.token) await updateGist(cfg.gistSetlist, final, 'setlist.txt'); // cópia reserva
+  return final;
+}
+
+function _admTirarTudo() {
+  ADM.setlist.forEach(x => _admRemovidas.add(slId(x.title)));
+  ADM.setlist = [];
+}
+
 function parseSongs(raw) {
   if (!raw || raw.trim() === '___SETLIST_VAZIO___') return []; // marcador de lista vazia
   const blocks = raw.split('--END--');
@@ -3568,12 +3740,12 @@ function parseSongs(raw) {
     const c = b.trim(); if (!c) continue;
     const ls = c.split('\n'); let title = 'Sem título', body = c;
     for (let i = 0; i < ls.length; i++) {
-      if (ls[i].trim()) { title = ls[i].trim(); body = ls.slice(i + 1).join('\n').trim(); break; }
+      if (ls[i].trim()) { title = ls[i].trim(); body = slAparar(ls.slice(i + 1).join('\n')); break; }
     }
     // Extrai bloco [LETRA]...[/LETRA]
     let letra = '';
     const letraMatch = body.match(/\[LETRA\]([\s\S]*?)\[\/LETRA\]/);
-    if (letraMatch) { letra = letraMatch[1].trim(); body = body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '').trim(); }
+    if (letraMatch) { letra = letraMatch[1].trim(); body = slAparar(body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '')); }
     // Extrai tags de metadados
     const artistMatch = body.match(/^\[ARTIST:(.*?)\]\s*\n?/m);
     const linkYTMatch  = body.match(/^\[LINK_YT:(.*?)\]\s*\n?/m);
@@ -3582,11 +3754,10 @@ function parseSongs(raw) {
     const linkYT  = linkYTMatch  ? linkYTMatch[1].trim()  : '';
     const linkSP  = linkSPMatch  ? linkSPMatch[1].trim()  : '';
     // Remove as tags do content
-    body = body
-      .replace(/^\[ARTIST:.*?\]\s*\n?/m, '')
-      .replace(/^\[LINK_YT:.*?\]\s*\n?/m, '')
-      .replace(/^\[LINK_SP:.*?\]\s*\n?/m, '')
-      .trim();
+    body = slAparar(body
+      .replace(/^\[ARTIST:.*?\][ \t]*\n?/m, '')
+      .replace(/^\[LINK_YT:.*?\][ \t]*\n?/m, '')
+      .replace(/^\[LINK_SP:.*?\][ \t]*\n?/m, ''));
     const verified = /\(verificado\)/i.test(title);
     const cleanTitle = title.replace(/\s*\(verificado\)/i, '').trim();
     const key = firstChord(body);
@@ -3720,40 +3891,23 @@ async function carregarSetlist() {
     let txt = null;
     if (fbDb && window._fbDoc && window._fbGetDoc) {
       try {
-        const [snapMusico, snapAdm] = await Promise.all([
-          window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico')).catch(() => null),
-          window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'adm_update')).catch(() => null),
-        ]);
-        const tsMusico = snapMusico?.exists() ? (snapMusico.data().ts || 0) : 0;
-        const tsAdm    = snapAdm?.exists()    ? (snapAdm.data().ts || 0)    : 0;
-        // Usa o mais recente
-        if (tsMusico >= tsAdm && snapMusico?.exists() && snapMusico.data().setlistContent) {
-          txt = snapMusico.data().setlistContent;
-        } else if (snapAdm?.exists() && snapAdm.data().setlistContent) {
-          txt = snapAdm.data().setlistContent;
-        }
+        const snap = await window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'));
+        if (snap.exists() && typeof snap.data().setlistContent === 'string') txt = snap.data().setlistContent;
       } catch(e) {}
     }
 
     // Fallback para Gist
-    if (!txt) {
-      txt = await fetchGist(cfg.gistSetlist);
-    }
+    if (txt === null) txt = await fetchGist(cfg.gistSetlist);
+    if (!txt || txt.includes('PLACEHOLDER')) txt = SL_VAZIO;
 
-    if (!txt || txt.trim() === '' || txt.includes('___SETLIST_VAZIO___') || txt.includes('PLACEHOLDER')) {
-      ADM.setlist = [];
-      renderSetlist();
-      atualizarStats();
-      return;
-    }
-    ADM.setlist = parseSongs(txt);
+    _admAplicarRemota(txt);
     renderSetlist();
     atualizarStats();
+    if (!ADM.setlist.length) return;
     addAtividade(`Repertório carregado — <strong>${ADM.setlist.length} músicas</strong>`, 'green');
     if (ADM.bancoCarregado) await _sincronizarLetrasSetlistParaBanco();
   } catch (e) {
     if (e.message && e.message.includes('404')) {
-      ADM.setlist = [];
       renderSetlist();
       atualizarStats();
     } else {
@@ -3916,6 +4070,7 @@ function initDragDrop() {
 
 function removerDoSetlist(i) {
   const nome = ADM.setlist[i].title;
+  _admRemovidas.add(slId(nome));
   ADM.setlist.splice(i, 1);
   renderSetlist();
   showToast(`"${nome}" removida do setlist`, 'info');
@@ -3932,23 +4087,9 @@ async function salvarSetlist() {
     }
     if (btnSalvar) btnSalvar.innerHTML = '<span class="spinner"></span> Salvando...';
 
-    const raw = songsToRaw(ADM.setlist);
-
-    // 1. Firebase PRIMEIRO — fonte de verdade para o cifrei
-    if (fbDb && window._fbDoc && window._fbSetDoc) {
-      try {
-        await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'), {
-          setlistContent: raw, autor: 'admin', ts: Date.now()
-        });
-        // Apaga adm_update antigo para não criar conflito de "mais recente"
-        await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'), {
-          tipo: 'setlist', setlistContent: raw, updatedAt: Date.now(), ts: Date.now()
-        }, { merge: true });
-      } catch(e) { console.warn('Firebase setlist admin:', e.message); }
-    }
-
-    // 2. Gist em background — backup permanente
-    await updateGist(cfg.gistSetlist, raw, 'setlist.txt');
+    await _admPublicar();
+    renderSetlist();
+    atualizarStats();
 
     showToast('Repertório salvo e sincronizado! ✓');
     addAtividade(`Repertório salvo — <strong>${ADM.setlist.length} músicas</strong>`, 'green');
@@ -4394,7 +4535,7 @@ async function enviarSetlistParaBanco() {
     if (!cfg.token) throw new Error('Token não configurado. Configure em Configurações.');
 
     // ── Salva histórico no Firebase ANTES de zerar ──
-    await salvarHistoricoSetlist(ADM.setlist);
+    if (!await salvarHistoricoSetlist(ADM.setlist)) throw new Error('Histórico não salvo — setlist mantido');
 
     if (!ADM.bancoCarregado) await carregarBanco();
     if (!ADM.bancoCarregado) throw new Error('Não foi possível carregar o banco');
@@ -4408,12 +4549,10 @@ async function enviarSetlistParaBanco() {
 
     if (!await salvarBanco()) throw new Error('Banco não salvo — setlist mantido');
 
-    ADM.setlist = [];
-    await updateGist(cfg.gistSetlist, SETLIST_PLACEHOLDER, 'setlist.txt');
-    if (fbDb && window._fbDoc && window._fbSetDoc) {
-      await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'),
-        { setlistContent: SETLIST_PLACEHOLDER, autor: 'admin', ts: Date.now() });
-    }
+    const antes = ADM.setlist;
+    _admTirarTudo();
+    try { await _admPublicar(); }
+    catch(e) { ADM.setlist = antes; antes.forEach(x => _admRemovidas.delete(slId(x.title))); throw e; }
 
     renderSetlist();
     filtrarBancoAdm();
@@ -4457,20 +4596,23 @@ function _domingoAtualOuPassado() {
 }
 
 async function salvarHistoricoSetlist(setlist) {
-  if (!fbDb || !window._fbDoc || !window._fbSetDoc) return;
+  if (!fbDb || !window._fbDoc || !window._fbSetDoc) return false;
   try {
     // Usa a data do domingo desta semana (a escala atual, não hoje)
     const key = _domingoAtualOuPassado();
     const dataObj = new Date(key + 'T12:00:00');
     const dataFormatada = dataObj.toLocaleDateString('pt-BR', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
-    await window._fbSetDoc(window._fbDoc(fbDb, 'historico_setlists', key), {
-      data: key,
-      dataFormatada,
-      musicas: setlist.map(s => ({ title: String(s.title||''), key: String(s.key||''), artist: String(s.artist||''), verified: s.verified===true })),
-      total: setlist.length,
-      timestamp: Date.now()
+    const ref = window._fbDoc(fbDb, 'historico_setlists', key);
+    const snap = await window._fbGetDoc(ref);
+    const musicas = snap.exists() ? (snap.data().musicas || []) : [];
+    setlist.forEach(s => {
+      if (!musicas.some(m => slId(m.title || m.titulo) === slId(s.title))) {
+        musicas.push({ title: String(s.title||''), key: String(s.key||''), artist: String(s.artist||''), verified: s.verified===true });
+      }
     });
-  } catch(e) {}
+    await window._fbSetDoc(ref, { data: key, dataFormatada, musicas, total: musicas.length, timestamp: Date.now() });
+    return true;
+  } catch(e) { console.warn('histórico:', e.message); return false; }
 }
 
 async function resetManualSetlist() {
@@ -4635,66 +4777,36 @@ function adicionarSugestaoAoSetlist(title) {
   goToPage('setlist');
 }
 
-// Verifica se já passou do domingo 22h e precisa enviar
-// ── ZERAGEM AUTOMÁTICA DO SETLIST (domingo 23h59) ────────────────────────────
+// ── ZERAGEM DO SETLIST ───────────────────────────────────────────────────────
+// A automática roda na nuvem (netlify/functions/zerar-setlist.js). Aqui fica só o botão manual.
 const SETLIST_PLACEHOLDER = '___SETLIST_VAZIO___';
 
 async function zerarSetlistAutomatico() {
   try {
-    const cfg = getCfg();
-    // Garante que o cache de escalas está carregado para vincular ao histórico corretamente
-    if (!_escalasAdmCache?.length) {
-      try {
-        const snap = await window._fbGetDocs(window._fbCollection(fbDb, 'escalas'));
-        _escalasAdmCache = [];
-        snap.forEach(d => _escalasAdmCache.push({ id: d.id, ...d.data() }));
-        _escalasAdmCache.sort((a,b) => (a.data||'').localeCompare(b.data||''));
-      } catch(e) {}
-    }
-    // Salva histórico vinculado à escala ativa antes de zerar
-    if (ADM.setlist.length) {
-      await salvarHistoricoSetlist(ADM.setlist);
-    }
-    // Zera o Gist do setlist com placeholder
-    if (cfg.token) {
-      await updateGist(cfg.gistSetlist, SETLIST_PLACEHOLDER, 'setlist.txt');
-    }
-    ADM.setlist = [];
+    await carregarSetlist();
+    if (ADM.setlist.length && !await salvarHistoricoSetlist(ADM.setlist)) throw new Error('histórico não salvo, nada foi zerado');
+    const antes = ADM.setlist;
+    _admTirarTudo();
+    try { await _admPublicar(); }
+    catch(e) { ADM.setlist = antes; antes.forEach(x => _admRemovidas.delete(slId(x.title))); throw e; }
     renderSetlist();
     atualizarStats();
-    // Sinaliza via Firebase para todos os dispositivos (mesmo sem ADM aberto)
-    if (fbDb && window._fbDoc && window._fbSetDoc && window._fbDeleteDoc) {
-      // Apaga setlist_musico para que o cifrei volte ao Gist
-      try { await window._fbDeleteDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico')); } catch(e) {}
-      // Sinaliza update para os músicos recarregarem
-      await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'), {
-        updatedAt: Date.now(), tipo: 'setlist', setlistContent: SETLIST_PLACEHOLDER, savedBy: 'auto'
-      });
-    }
     const ts = new Date().toLocaleDateString('pt-BR');
     localStorage.setItem('adm_ultimo_envio', ts);
     const _el = document.getElementById('stat-last-send'); if (_el) _el.textContent = ts;
-    addAtividade('Setlist zerado automaticamente (domingo 23h59)', 'yellow');
-    showToast('Setlist zerado automaticamente ✓');
+    addAtividade('Setlist zerado e salvo no histórico', 'yellow');
+    showToast('Setlist zerado ✓');
   } catch(e) {
-    console.warn('Erro na zeragem automática:', e.message);
+    showToast('Erro ao zerar: ' + e.message, 'error');
   }
 }
 
+// Próximo reset: dia de escala (ou domingo) às 23h59; virada às 08h do dia seguinte
 function getProximoDomingo2359() {
-  const now = new Date();
-  const d = new Date(now);
-  const diasParaDomingo = (7 - d.getDay()) % 7 || 7;
-  d.setDate(d.getDate() + diasParaDomingo);
-  d.setHours(23, 59, 0, 0);
-  if (now.getDay() === 0 && (now.getHours() < 23 || (now.getHours() === 23 && now.getMinutes() < 59))) {
-    d.setDate(d.getDate() - 7);
-  }
-  return d;
+  const agora = Date.now();
+  const proximo = slCortes(_escalasAdmCache, agora, agora + 15 * 86400000)[0];
+  return new Date(proximo ? proximo.corte : agora);
 }
-
-// Alias para o countdown (aponta para 23h59)
-function getProximoDomingo22h() { return getProximoDomingo2359(); }
 
 function atualizarCountdown() {
   const dias = document.getElementById('cd-dias');
@@ -4717,68 +4829,6 @@ function atualizarCountdown() {
   horas.textContent = String(h).padStart(2,'0');
   min.textContent = String(m).padStart(2,'0');
   seg.textContent = String(s).padStart(2,'0');
-}
-
-function checarEnvioAutomaticoAoAbrir() {
-  const cfg = getCfg();
-  if (!cfg.autoSend) return;
-  const agora = Date.now();
-  const now = new Date();
-
-  // Snapshot de 12h: salva repertório sem zerar (caso admin abra depois das 12h)
-  if (now.getDay() === 0 && now.getHours() >= 12 && now.getHours() < 23) {
-    const hoje = hojeBR(now);
-    const ultimoSnap = localStorage.getItem('adm_snapshot_12h_data');
-    if (ultimoSnap !== hoje && ADM.setlist?.length) {
-      salvarHistoricoSetlist(ADM.setlist).then(() => {
-        localStorage.setItem('adm_snapshot_12h_data', hoje);
-        addAtividade('Repertório salvo automaticamente ao abrir (dom 12h+)', 'green');
-      });
-    }
-  }
-
-  // Zeragem de 23h59
-  const ultimoZero = localStorage.getItem('adm_ultimo_envio_ts');
-  const alvo = getProximoDomingo2359();
-  const alvoPast = new Date(alvo);
-  alvoPast.setDate(alvoPast.getDate() - 7);
-  if (ultimoZero && parseInt(ultimoZero) > alvoPast.getTime()) return;
-  if (agora > alvoPast.getTime() && agora < alvoPast.getTime() + 30 * 60 * 1000) {
-    zerarSetlistAutomatico().then(() => {
-      localStorage.setItem('adm_ultimo_envio_ts', String(agora));
-    });
-  }
-}
-
-function checarEnvioAutomaticoLoop() {
-  const cfg = getCfg();
-  if (!cfg.autoSend) return;
-  const agora = Date.now();
-  const now = new Date();
-
-  // Snapshot domingo às 12h00 — salva repertório sem zerar
-  if (now.getDay() === 0 && now.getHours() === 12 && now.getMinutes() === 0) {
-    const hoje = hojeBR(now);
-    const ultimoSnap = localStorage.getItem('adm_snapshot_12h_data');
-    if (ultimoSnap !== hoje && ADM.setlist?.length) {
-      salvarHistoricoSetlist(ADM.setlist).then(() => {
-        localStorage.setItem('adm_snapshot_12h_data', hoje);
-        addAtividade('Repertório salvo automaticamente (domingo 12h)', 'green');
-        showToast('Repertório do domingo salvo ✓');
-      });
-    }
-  }
-
-  // Zeragem domingo às 23h59
-  if (now.getDay() === 0 && now.getHours() === 23 && now.getMinutes() === 59) {
-    const ultimoZero = localStorage.getItem('adm_ultimo_envio_ts');
-    const cincominAtras = agora - 5 * 60 * 1000;
-    if (!ultimoZero || parseInt(ultimoZero) < cincominAtras) {
-      zerarSetlistAutomatico().then(() => {
-        localStorage.setItem('adm_ultimo_envio_ts', String(agora));
-      });
-    }
-  }
 }
 
 // ══════════════════════════════════════════
@@ -6101,10 +6151,10 @@ async function _iaExecutarComando(cmd) {
   // Helper: salva setlist no Gist + Firebase em segundo plano
   async function _persistirSetlist() {
     try {
-      await sinalizarUpdate('setlist');
-      if (cfg.token) await updateGist(cfg.gistSetlist, songsToRaw(ADM.setlist), 'setlist.txt');
+      await _admPublicar();
+      renderSetlist && renderSetlist();
       addAtividade(`IA atualizou o repertório — <strong>${ADM.setlist.length} músicas</strong>`, 'green');
-    } catch(e) { console.warn('IA persist setlist:', e.message); }
+    } catch(e) { console.warn('IA persist setlist:', e.message); throw e; }
   }
 
   // Helper: salva banco no Gist + Firebase em segundo plano
@@ -6142,6 +6192,7 @@ async function _iaExecutarComando(cmd) {
       if (idx === -1) return `❌ "${cmd.titulo}" não está no setlist`;
       const nome = ADM.setlist[idx].title;
       if (!cmd.titulo || !confirm(`A IA quer tirar "${nome}" do repertório. Confirma?`)) return `⚠️ "${nome}" mantida no setlist`;
+      _admRemovidas.add(slId(nome));
       ADM.setlist.splice(idx, 1);
       renderSetlist && renderSetlist(); atualizarStats && atualizarStats();
       await _persistirSetlist();
@@ -6232,7 +6283,7 @@ async function _iaExecutarComando(cmd) {
     case 'zerar_setlist': {
       const n = ADM.setlist.length;
       if (!confirm(`A IA quer limpar o repertório (${n} músicas). Confirma?`)) return '⚠️ Repertório mantido';
-      ADM.setlist = [];
+      _admTirarTudo();
       renderSetlist && renderSetlist(); atualizarStats && atualizarStats();
       await _persistirSetlist();
       return `✅ Setlist zerado (${n} músicas removidas) e salvo`;
@@ -7175,7 +7226,7 @@ async function renderProximaEscalaAdm() {
     } catch(e) {}
     let setlistAtual = [];
     try {
-      const snapAdm = await window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'));
+      const snapAdm = await window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'));
       if (snapAdm?.exists() && snapAdm.data().setlistContent) {
         setlistAtual = _parseSongsSimples(snapAdm.data().setlistContent);
       }
@@ -8054,9 +8105,8 @@ async function salvarLinksPlaylist() {
   const mo = document.getElementById('playlist-moises')?.value.trim() || '';
   try {
     await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'playlist_links'), { yt, sp, mo, ts: Date.now() });
-    await sinalizarUpdate('setlist');
-    const cfg = getCfg();
-    if (cfg.token) await updateGist(cfg.gistSetlist, songsToRaw(ADM.setlist), 'setlist.txt');
+    await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'),
+      { tipo: 'setlist', setlistContent: _admBase || SL_VAZIO, updatedAt: Date.now() }, { merge: true });
     showToast('Links salvos ✓');
   } catch(e) { showToast('Erro: '+e.message,'error'); }
 }

@@ -1,0 +1,11 @@
+// Cifrei (app) na Cloudflare, plano grátis: https://app.cifrei.workers.dev
+{
+  "name": "app",
+  "main": "cloudflare/app.mjs",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "node cloudflare/montar.mjs" },
+  "assets": { "directory": "cloudflare/dist/app", "binding": "ASSETS" },
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "observability": { "enabled": true }
+}

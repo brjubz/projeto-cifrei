@@ -1,0 +1,9 @@
+// Painel admin na Cloudflare, plano grátis: https://adm.cifrei.workers.dev
+{
+  "name": "adm",
+  "main": "cloudflare/admin.mjs",
+  "compatibility_date": "2026-12-23",
+  "build": { "command": "node cloudflare/montar.mjs" },
+  "assets": { "directory": "cloudflare/dist/admin", "binding": "ASSETS" },
+  "observability": { "enabled": true }
+}

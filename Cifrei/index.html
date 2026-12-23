@@ -743,6 +743,9 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 }
 
 .cifra-content{padding-bottom:32px;}
+/* Refrão: destaque leve, sem mexer na posição dos acordes */
+#cifra .refrao{position:relative;display:flow-root;background:rgba(34,197,94,.08);}
+#cifra .refrao::before{content:'';position:absolute;left:-9px;top:0;bottom:0;width:3px;background:var(--green);opacity:.7;}
 @keyframes slideInRight{from{transform:translateX(48px);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes slideInLeft{from{transform:translateX(-48px);opacity:0}to{transform:translateX(0);opacity:1}}
 .slide-in-right{animation:slideInRight .28s cubic-bezier(.22,1,.36,1) both}
@@ -1012,6 +1015,1213 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);}
 <script defer src="/sdk/firebase-app.js"></script>
 <script defer src="/sdk/firebase-auth.js"></script>
 <script defer src="/sdk/firebase-firestore.js"></script>
+<!-- DESIGN-2026:inicio (apagar este bloco volta o visual antigo) -->
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style id="design-2026">
+/* Repaginacao do Cifrei: so aparencia. Mesma estrutura, mesmos botoes. */
+:root{
+  --bg:#08090a;--muted:#9aa1ac;--faint:#6a717d;--radius-card:22px;
+  --sup:linear-gradient(180deg,#181b1d 0%,#111315 100%);
+  --sup-alta:linear-gradient(180deg,#1d2221 0%,#131716 100%);
+  --borda:rgba(255,255,255,.08);
+  --sombra:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.45),0 18px 32px -20px rgba(0,0,0,.95);
+  --verde-botao:#2fd08a;
+  --relevo-verde:none;
+}
+body::before{background:radial-gradient(130% 44% at 50% -8%,rgba(45,214,137,.13),transparent 70%);}
+
+/* barra de cima */
+nav{background:rgba(9,10,11,.8);border-bottom:1px solid var(--borda);box-shadow:0 12px 26px -20px #000;}
+.nav-title{letter-spacing:-.7px;}
+.nav-icon-btn{color:#a9b0bb;border-radius:13px;}
+.nav-icon-btn.active{color:var(--green);background:rgba(45,214,137,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(45,214,137,.2);}
+.conn-indicator.online{background:transparent;border-color:rgba(45,214,137,.24);}
+
+/* inicio */
+.home-welcome-card{padding:20px;border:1px solid var(--borda);border-radius:26px;background:radial-gradient(110% 90% at 100% 0%,rgba(45,214,137,.17),transparent 64%),var(--sup);box-shadow:var(--sombra);}
+.hw-top{margin-bottom:14px;}
+.hw-avatar{background:#122019;border:1.5px solid rgba(45,214,137,.7);box-shadow:0 0 0 4px rgba(45,214,137,.09),0 10px 18px -10px #000;}
+.hw-instr-badge{color:#e9edf0;background:rgba(255,255,255,.055);border-color:var(--borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+.hw-period{font-weight:500;}
+.hw-name{font-size:32px;font-weight:800;letter-spacing:-1.3px;margin-bottom:10px;}
+.hw-msg{color:#d5d9df;font-weight:400;line-height:1.6;}
+.hw-chips{margin-top:16px;}
+.hw-chip{color:#d0d5dc;background:rgba(255,255,255,.055);}
+.home-card{background:var(--sup);border:1px solid var(--borda);box-shadow:var(--sombra);}
+.home-card::before{display:none;}
+.home-card:hover{transform:none;border-color:rgba(255,255,255,.15);box-shadow:var(--sombra);}
+.home-card:active{transform:scale(.97);}
+.home-card-primary,.home-card-primary:hover{background:radial-gradient(75% 170% at 0% 50%,rgba(45,214,137,.22),transparent 72%),var(--sup-alta);border-color:rgba(45,214,137,.32);box-shadow:var(--sombra);}
+.home-card-sono,.home-card-sono:hover{background:var(--sup);border-color:var(--borda);box-shadow:var(--sombra);}
+.home-card-full .hc-icon{width:52px;height:52px;border-radius:50%;}
+.home-card-primary .hc-icon{background:var(--verde-botao)!important;color:#04150d!important;box-shadow:var(--relevo-verde);}
+.home-card-sm{padding:16px 14px;gap:10px;}
+.home-card-sm .hc-icon{background:rgba(45,214,137,.11)!important;color:var(--green)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);}
+.hc-icon-sm{width:40px;height:40px;border-radius:13px;}
+.hc-icon-sm svg{width:19px;height:19px;}
+.hc-icon::after{border-color:transparent;}
+.hc-label{font-weight:700;}
+.hc-label-sm{font-size:14px;}
+.hc-arrow{opacity:.8;}
+
+/* setlist */
+.list-header h2{font-size:30px;font-weight:800;letter-spacing:-1px;}
+.week-badge{border-radius:99px;padding:5px 11px;letter-spacing:1.2px;}
+.turno-tag{font-weight:800;font-size:11px;border-radius:99px;padding:6px 13px;letter-spacing:1.2px;}
+.turno-line{background:linear-gradient(90deg,rgba(255,255,255,.12),transparent);}
+.song-item,.song-item.ebd,.song-item.culto{background:var(--sup);border:1px solid var(--borda);border-radius:18px;box-shadow:var(--sombra);}
+.song-item:hover{transform:none;background:var(--sup-alta);box-shadow:var(--sombra);}
+.song-arrows{background:transparent;border-right:0;padding-left:4px;}
+.arr-btn{color:#5c636e;}
+.song-body{min-width:0;padding:13px 6px 13px 8px;}
+.song-num,.song-item:hover .song-num{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+.song-item.ebd:hover .song-num{background:rgba(251,191,36,.12);color:#fbbf24;}
+.song-item.culto:hover .song-num{background:rgba(192,132,252,.12);color:#c084fc;}
+.song-info{min-width:0;}
+.song-title{white-space:normal;overflow:visible;max-width:none;line-height:1.3;font-size:15.5px;letter-spacing:-.2px;}
+.song-key{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:7px;background:rgba(45,214,137,.11);letter-spacing:1px;font-size:10px;opacity:1;}
+.del-btn{color:#4b515b;padding:14px 14px 14px 8px;}
+
+/* cifra: a fonte e o alinhamento dos acordes nao mudam */
+.reader-back{background:var(--sup);border:1px solid var(--borda);box-shadow:var(--sombra);border-radius:99px;color:#d5d9df;}
+.counter-badge{border-radius:99px;padding:3px 10px;}
+.reader-title{letter-spacing:-.8px;}
+.reader-progress-bg{height:4px;border-radius:99px;}
+.cifra-box{background:linear-gradient(180deg,#141719 0%,#0e1011 100%);border-color:var(--borda);box-shadow:var(--sombra);border-radius:24px;}
+.nav-float-btn{background:rgba(29,33,35,.92);border:1px solid var(--borda);box-shadow:var(--sombra);}
+.fab-main{background:var(--verde-botao);box-shadow:var(--relevo-verde),0 10px 24px -8px #000;}
+.fab-main:hover{box-shadow:var(--relevo-verde);transform:none;}
+
+/* banco */
+#view-banco h2{font-size:30px;font-weight:800;letter-spacing:-1px;}
+.banco-tab-btn{background:var(--sup);border-color:var(--borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:8px 18px;}
+.banco-tab-btn.active{background:var(--verde-botao);border-color:transparent;color:#04150d;box-shadow:var(--relevo-verde);}
+.search-input{background:#0b0d0e;border:1px solid var(--borda);border-radius:99px;box-shadow:inset 0 2px 8px rgba(0,0,0,.7);}
+.banco-item{background:var(--sup);border-color:var(--borda);border-radius:18px;box-shadow:var(--sombra);}
+.banco-item:hover{transform:none;}
+.banco-title{font-size:14.5px;letter-spacing:-.2px;}
+.banco-key{color:#7d8591;}
+.banco-actions button{border-radius:99px;}
+
+/* escala e som */
+#view-escala .reader-back,#view-sono .reader-back{box-shadow:inset 0 1px 0 rgba(255,255,255,.07);}
+#view-sono>div:first-child{border-bottom-color:var(--borda)!important;}
+#view-sono [style*="letter-spacing:2.5px"]{color:var(--green)!important;}
+.sono-hero{background:radial-gradient(100% 90% at 100% 0%,rgba(45,214,137,.17),transparent 66%),var(--sup);border-color:var(--borda);box-shadow:var(--sombra);}
+.sono-hero::before,.sono-hero::after{display:none;}
+#sono-saudacao-label{color:#a9b0bb!important;letter-spacing:1px!important;}
+.sono-hero [style*="rgba(255,255,255,.35)"]{color:#9aa1ac!important;}
+.sono-ch-label{color:#c3cad2;background:rgba(255,255,255,.055);border-color:var(--borda);border-radius:7px;padding:3px 8px;}
+.sono-hero [class*="eq"] *,.sono-eq-bar{background:linear-gradient(180deg,#52e8a5,#1a8a57)!important;}
+.sono-card{background:var(--sup);border-color:var(--borda);box-shadow:var(--sombra);}
+.sono-section-label{color:#9aa1ac;letter-spacing:1.5px;}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;}}
+#sono-eq-display rect{fill:#35d892;}
+.song-title{display:block;}
+.song-title .verified-icon{display:inline-block;vertical-align:-2px;margin-left:5px;}
+
+/* ── icones ── */
+.ci-f{fill:currentColor;stroke:none;opacity:.24;}
+.ci-s{fill:currentColor;stroke:none;}
+.ci{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.24em;}
+.ci>svg{width:100%;height:100%;display:block;}
+.ci-cheio .ci-f{opacity:1;}
+.ci-cheio{color:#ff6b8b;}
+
+/* inicio: cada funcao com sua cor, em selo cheio */
+.home-card .hc-icon,.home-card-sm .hc-icon,.home-card-primary .hc-icon{
+  color:#fff!important;border-radius:16px;
+  background:linear-gradient(160deg,var(--c1),var(--c2))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18),0 10px 18px -8px var(--c2),0 0 0 1px rgba(255,255,255,.06);
+}
+.home-card .hc-icon .ci-f{opacity:.45;}
+#start-card{--c1:#5af0ae;--c2:#0fa862;}
+[onclick*="abrirBanco"]{--c1:#6cc4ff;--c2:#2563eb;}
+[onclick*="abrirEscala"]{--c1:#ffd36b;--c2:#ea7a0c;}
+[onclick*="abrirSonoplastia"]{--c1:#c9a2ff;--c2:#6d3be6;}
+.home-card-sm{background:radial-gradient(90% 70% at 0% 0%,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%),var(--sup);}
+.home-card.home-card-sono:hover,.home-card.home-card-sono{background:radial-gradient(90% 70% at 0% 0%,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%),var(--sup);}
+.home-card-full .hc-icon{width:54px;height:54px;border-radius:18px;}
+.hc-icon-sm{width:46px;height:46px;border-radius:15px;}
+.hc-icon-sm svg{width:25px;height:25px;}
+.home-card-full .hc-icon svg{width:26px;height:26px;}
+.hc-icon::after{border:0;}
+.hw-instr-badge .ci,.hw-chip .ci{color:var(--green);margin-right:2px;}
+
+/* barra de cima */
+.nav-icon-btn svg{width:22px;height:22px;}
+.nav-icon-btn.active .ci-f{opacity:.45;}
+
+/* setlist e cifra */
+.turno-tag svg{width:16px;height:16px;}
+.del-btn svg{width:18px;height:18px;}
+.del-btn{color:#6a717d;}
+.arr-btn{color:#7b838e;}
+.week-badge svg{width:13px;height:13px;}
+.download-setlist-btn{border-radius:99px;}
+#fab-btn svg{width:24px;height:24px;}
+#fab-sirene-btn{background:linear-gradient(180deg,#ff4d6d,#d5103d)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 18px -8px #e11d48!important;}
+#fab-sirene-btn .ci-f{opacity:.6;}
+#fab-menu .ctrl-panel button[style],#fab-menu .ctrl-panel:not([style*="padding:0"]){border-radius:16px!important;}
+.ctrl-btn svg{width:18px;height:18px;}
+#modo-toggle-ico .ci{width:17px;height:17px;color:var(--green);}
+[onclick="abrirPainelNotas()"] svg{color:#fbbf24;}
+
+/* banco: favorito e adicionar em selos redondos */
+.vote-btn .ci{width:22px;height:22px;color:#8b939f;}
+.vote-btn .ci-heart:not(.ci-cheio) .ci-f{opacity:0;}
+.vote-btn .ci-cheio{color:#ff6b8b;}
+.add-setlist-btn{border-radius:99px;}
+
+/* som */
+.sono-section-label svg{width:15px!important;height:15px!important;color:var(--green);}
+#sono-chamados-lista .ci{width:46px;height:46px;color:var(--green);}
+#sono-notif-btn svg{width:20px;height:20px;}
+#fab-sirene-btn{color:#fff;}
+#fab-lock-btn{color:#f87171;}
+#fab-sirene-btn svg,#fab-lock-btn svg{width:24px;height:24px;}
+.ci-f{opacity:.3;}
+.nav-icon-btn{color:#c3cad4;}
+.nav-icon-btn svg{width:23px;height:23px;stroke-width:2.2;}
+
+/* chamar sonoplasta: icone em disco da cor do cartao */
+#popup-chamados-lista button{--t:#34d399;}
+#popup-chamados-lista button:nth-child(1){--t:#fb7185;}
+#popup-chamados-lista button:nth-child(2),#popup-chamados-lista button:nth-child(3){--t:#fbbf24;}
+#popup-chamados-lista button:nth-child(4){--t:#fb923c;}
+#popup-chamados-lista button{border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 24px -18px #000;}
+#popup-chamados-lista .ci{width:52px;height:52px;padding:12px;box-sizing:border-box;border-radius:50%;color:var(--t);
+  background:color-mix(in srgb,var(--t) 18%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);}
+
+/* ── identidade por area ── */
+.area-setlist{--c1:#5af0ae;--c2:#0fa862;}
+.area-banco{--c1:#6cc4ff;--c2:#2563eb;}
+.area-escala{--c1:#ffd36b;--c2:#ea7a0c;}
+.area-som{--c1:#c9a2ff;--c2:#6d3be6;}
+.area-pad{--c1:#e6a6ff;--c2:#9333ea;}
+.area-afinador{--c1:#5eead4;--c2:#0d9488;}
+.selo{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:38px;height:38px;border-radius:13px;color:#fff;-webkit-text-fill-color:currentColor;
+  background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.18),0 10px 18px -8px var(--c2);}
+.selo svg{width:21px;height:21px;}
+.selo .ci-f{opacity:.45;}
+h2.com-selo{display:flex;align-items:center;gap:11px;}
+div.com-selo{display:flex;align-items:center;gap:9px;}
+#view-escala div.com-selo .selo,#view-sono div.com-selo .selo{width:26px;height:26px;border-radius:9px;}
+#view-escala div.com-selo .selo svg,#view-sono div.com-selo .selo svg{width:15px;height:15px;}
+#view-escala div.com-selo{color:#fbbf24!important;}
+#view-sono [style*="letter-spacing:2.5px"]{color:#b794ff!important;}
+.sono-hero{background:radial-gradient(100% 90% at 100% 0%,rgba(139,92,246,.22),transparent 66%),var(--sup);}
+#sono-eq-display rect{fill:#a879ff;}
+#view-sono .sono-section-label svg{color:#b794ff;}
+.selo-grande{width:76px;height:76px;border-radius:26px;margin-bottom:18px;}
+.selo-grande svg{width:40px;height:40px;}
+
+/* numero da musica em selo, cor do turno */
+.song-num,.song-item:hover .song-num,.song-item.ebd:hover .song-num,.song-item.culto:hover .song-num{width:34px;height:34px;border-radius:12px;font-weight:900;font-size:14px;}
+.song-item.ebd .song-num,.song-item.ebd:hover .song-num{background:linear-gradient(160deg,#ffd36b,#e8820c);color:#2a1600;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 14px -8px #f59e0b;}
+.song-item.culto .song-num,.song-item.culto:hover .song-num{background:linear-gradient(160deg,#c9a2ff,#6d3be6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 14px -8px #8b5cf6;}
+.turno-tag.ebd{background:linear-gradient(160deg,#ffd36b,#e8820c);border-color:transparent;color:#2a1600;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 18px -10px #f59e0b;}
+.turno-tag.culto{background:linear-gradient(160deg,#b996ff,#6d3be6);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 18px -10px #8b5cf6;}
+.turno-tag .ci-f{opacity:.45;}
+.counter-badge{background:var(--verde-botao);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}
+.reader-progress-bg{overflow:visible;}
+.reader-progress-fill{position:relative;border-radius:99px;}
+.reader-progress-fill::after{content:'';position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(251,191,36,.35),0 0 12px #fbbf24;}
+#fab-menu .ctrl-panel:not([style*="padding:0"]),#fab-menu .ctrl-panel[style*="padding:0"] button{background:#1a1e20!important;box-shadow:var(--sombra);}
+
+/* saudacao */
+.home-welcome-card{overflow:hidden;--ceu:#ffcc5c;}
+.home-welcome-card[data-periodo="tarde"]{--ceu:#ff9a5c;}
+.home-welcome-card[data-periodo="noite"]{--ceu:#8ea2ff;}
+.home-welcome-card{background:radial-gradient(90% 75% at 100% 0%,color-mix(in srgb,var(--ceu) 22%,transparent),transparent 68%),radial-gradient(90% 90% at 0% 100%,rgba(45,214,137,.13),transparent 65%),var(--sup);}
+.hw-period{display:flex;align-items:center;gap:7px;position:relative;z-index:1;}
+.hw-period .ceu{display:inline-flex;color:var(--ceu);filter:drop-shadow(0 0 7px var(--ceu));}
+.hw-period .ceu svg{width:18px;height:18px;}
+.hw-top,.hw-name,.hw-msg,.hw-chips{position:relative;z-index:1;}
+.hw-avatar{border:2px solid transparent;background:linear-gradient(#122019,#122019) padding-box,conic-gradient(from 210deg,#5af0ae,#0fa862,transparent 60%,#5af0ae) border-box;}
+
+/* ── tela de entrada ── */
+#modal-boas-vindas{background:radial-gradient(110% 55% at 50% 0%,rgba(45,214,137,.22),rgba(3,6,5,.92) 70%)!important;}
+#modal-boas-vindas>div{background:linear-gradient(180deg,#1b2120,#111314)!important;border-color:var(--borda)!important;border-radius:30px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 40px 70px -30px #000!important;}
+#login-avatar-preview{width:76px!important;height:76px!important;border-radius:26px!important;border:0!important;color:#fff!important;background:linear-gradient(160deg,#5af0ae,#0fa862)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 26px -10px #0fa862;}
+#login-avatar-preview .ci{width:38px;height:38px;}
+#modal-boas-vindas label{color:#98a0ab!important;letter-spacing:1px!important;}
+#bv-nome,#bv-codigo{border-radius:16px!important;padding-left:48px!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.6);}
+#bv-nome{background:#0b0d0e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335d892' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E") no-repeat 16px 50%/20px!important;}
+#bv-codigo{background:#0b0d0e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335d892' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='4.5' y='10.5' width='15' height='10.5' rx='3'/%3E%3Cpath d='M8 10.5V7.5a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") no-repeat 16px 50%/20px!important;}
+#bv-btn{background:var(--verde-botao)!important;border-radius:16px!important;box-shadow:var(--relevo-verde);}
+
+/* ── movimento ── */
+@keyframes subir{from{opacity:0;transform:translateY(16px) scale(.98);}}
+@keyframes pulo{35%{transform:scale(1.35);}70%{transform:scale(.92);}}
+@keyframes girar{to{transform:rotate(360deg);}}
+@keyframes anel{0%{box-shadow:0 0 0 0 rgba(90,240,174,.55);}100%{box-shadow:0 0 0 14px rgba(90,240,174,0);}}
+.entrando .home-welcome-card,.entrando .home-card,.entrando .song-item,.entrando .turno-divider,.entrando .banco-item,.entrando .sono-hero,.entrando .sono-card,.entrando .cifra-box,.entrando .selo-grande{animation:subir .5s cubic-bezier(.22,1,.36,1) both;}
+.entrando .home-card:nth-child(1){animation-delay:.08s;}
+.entrando .home-card:nth-child(2){animation-delay:.14s;}
+.entrando .home-card:nth-child(3){animation-delay:.19s;}
+.entrando .home-card:nth-child(4){animation-delay:.24s;}
+.entrando .song-item:nth-of-type(2n){animation-delay:.07s;}
+.entrando .song-item:nth-of-type(n+4){animation-delay:.14s;}
+.entrando .song-item:nth-of-type(n+6){animation-delay:.2s;}
+.entrando .banco-item:nth-child(2){animation-delay:.05s;}
+.entrando .banco-item:nth-child(3){animation-delay:.1s;}
+.entrando .banco-item:nth-child(4){animation-delay:.15s;}
+.entrando .banco-item:nth-child(n+5){animation-delay:.2s;}
+.entrando .sono-card{animation-delay:.1s;}
+#start-card .hc-icon::after{border-radius:inherit;animation:anel 2.4s ease-out infinite;}
+.nav-icon-btn.active svg{animation:pulo .45s ease;}
+#nav-refresh-btn.girar svg{animation:girar .7s cubic-bezier(.5,0,.2,1);}
+.vote-btn.pulo .ci{animation:pulo .45s ease;}
+button,.home-card{transition:transform .15s cubic-bezier(.22,1,.36,1),background-color .2s,border-color .2s,color .2s,opacity .2s;}
+.nav-float-btn:active,.arr-btn:active,.add-setlist-btn:active,.ctrl-btn:active,.banco-tab-btn:active,#bv-btn:active,#popup-chamados-lista button:active{transform:scale(.9);}
+#popup-chamados>div{animation:subir .35s cubic-bezier(.22,1,.36,1);}
+#fab-menu:not(.hidden)>*{animation:subir .3s cubic-bezier(.22,1,.36,1) both;}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;}}
+.selo.selo-grande{display:flex;width:76px;height:76px;border-radius:26px;margin:8px auto 20px;}
+#modal-boas-vindas{flex-direction:column;backdrop-filter:blur(40px)!important;background:radial-gradient(110% 55% at 50% 0%,rgba(45,214,137,.22),transparent 70%),#050807!important;}
+#modal-boas-vindas::before{content:'cifrei';font-family:var(--font-logo);font-weight:900;font-size:46px;letter-spacing:-2px;margin-bottom:22px;
+  background:linear-gradient(135deg,#fff 0%,#fff 45%,#35d892 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.bloco-selo{display:grid;grid-template-columns:38px auto;column-gap:12px;align-items:center;}
+.bloco-selo>.selo{grid-row:1 / span 2;}
+
+/* ══ visual plano: cor cheia, sem degrade nem brilho nos icones ══ */
+.ci-coracao{fill:none;}
+.ci-cheio .ci-coracao{fill:currentColor;}
+#start-card,.area-setlist{--c2:#1fb574;}
+[onclick*="abrirBanco"],.area-banco{--c2:#3b82f6;}
+[onclick*="abrirEscala"],.area-escala{--c2:#ef9d17;}
+[onclick*="abrirSonoplastia"],.area-som{--c2:#8b5cf6;}
+.area-pad{--c2:#a855f7;}
+.area-afinador{--c2:#14b8a6;}
+.home-card .hc-icon,.home-card-sm .hc-icon,.home-card-primary .hc-icon,.selo{background:var(--c2)!important;box-shadow:none!important;color:#fff!important;}
+#start-card .hc-icon::after{animation:none;}
+.song-item.ebd .song-num,.song-item.ebd:hover .song-num{background:#ef9d17;color:#1f1200;box-shadow:none;}
+.song-item.culto .song-num,.song-item.culto:hover .song-num{background:#8b5cf6;color:#fff;box-shadow:none;}
+.turno-tag.ebd{background:rgba(245,165,36,.16);color:#ffc45c;box-shadow:none;}
+.turno-tag.culto{background:rgba(139,92,246,.2);color:#c4a5ff;box-shadow:none;}
+.counter-badge{box-shadow:none;}
+.fab-main{box-shadow:0 8px 20px -8px #000;}
+.reader-progress-fill::after{box-shadow:none;}
+#fab-sirene-btn{background:#ec3a5e!important;box-shadow:none!important;}
+.hw-period .ceu{filter:none;}
+.hw-avatar{border:2px solid #2fd08a;background:#122019;box-shadow:none;}
+#login-avatar-preview{background:#1fb574!important;box-shadow:none!important;}
+#popup-chamados-lista .ci{box-shadow:none;}
+.sono-hero .sono-eq-bar{background:#a879ff!important;}
+
+/* ══ controles da cifra: painel embaixo, nao mais coluna em cima da letra ══ */
+#fab-menu{position:fixed;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 20px));box-sizing:border-box;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border-radius:26px;background:#101315;border:1px solid var(--borda);
+  box-shadow:0 -6px 40px rgba(0,0,0,.75);max-height:calc(100dvh - 170px);overflow-y:auto;}
+#fab-menu.hidden{visibility:hidden;}
+#fab-ctrl-cifra:not([style*="display:none"]):not([style*="display: none"]),
+#fab-ctrl-vocal:not([style*="display:none"]):not([style*="display: none"]),
+#fab-ctrl-cifra>div:nth-child(1),#fab-ctrl-cifra>div:nth-child(2),#fab-ctrl-cifra>div:nth-child(3),#fab-ctrl-cifra>div:nth-child(5),
+#fab-ctrl-vocal>div{display:contents!important;}
+#fab-menu .ctrl-panel{border:0;border-radius:16px!important;padding:6px;background:#1a1e20!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;justify-content:center;min-width:0;}
+#fab-menu .ctrl-btn{width:44px;height:40px;border-radius:12px;}
+#fab-menu .ctrl-btn svg{width:20px;height:20px;}
+#fab-menu .ctrl-label{font-size:10px;letter-spacing:.8px;}
+/* linha 1: tom (o lugar do Salvar Tom fica reservado, nada se mexe) */
+#fab-ctrl-cifra>div:nth-child(4){order:1;grid-column:1/-1;display:flex!important;align-items:center;padding-left:128px;background:#1a1e20;border-radius:16px;}
+#fab-ctrl-cifra>div:nth-child(4)::before{content:'Tom';position:absolute;left:18px;font-size:15px;font-weight:800;color:#fff;}
+#btn-salvar-tom{left:6px!important;right:auto!important;width:116px;box-shadow:none!important;background:#2fd08a!important;}
+/* linha 2: tamanho do texto e espacamento */
+#fab-ctrl-cifra>div:nth-child(3)>.ctrl-panel,#fab-ctrl-vocal>div:nth-child(2)>.ctrl-panel{order:2;grid-column:span 2;}
+#fab-ctrl-cifra>div:nth-child(3)>.ctrl-panel,#fab-ctrl-cifra>div:nth-child(4)>.ctrl-panel,#fab-ctrl-vocal>div:nth-child(2)>.ctrl-panel{flex-direction:row-reverse;justify-content:space-between;}
+#fab-ctrl-cifra>div:nth-child(4)>.ctrl-panel .ctrl-label{display:none;}
+#fab-ctrl-cifra>div:nth-child(4)>.ctrl-panel .ctrl-val{font-size:20px;}
+#fab-menu .ctrl-ctr{padding:0;}
+#fab-ctrl-cifra>div:nth-child(3) .ctrl-ctr .ctrl-label,#fab-ctrl-vocal>div:nth-child(2) .ctrl-ctr .ctrl-label{display:none;}
+#fab-ctrl-cifra>div:nth-child(3) .ctrl-ctr svg,#fab-ctrl-vocal>div:nth-child(2) .ctrl-ctr svg{width:20px;height:20px;}
+/* linha 3: cor, editar, tela */
+#fab-ctrl-cifra>div:nth-child(1)>.ctrl-panel{order:3;}
+#btn-edit-wrap,#btn-salvar-cancelar-cifra{order:3;grid-column:span 2;}
+#fab-ctrl-cifra>div:nth-child(5)>.ctrl-panel{order:3;}
+#btn-edit-vocal-wrap,#btn-salvar-cancelar-vocal{order:3;grid-column:span 2;}
+#fab-ctrl-vocal>div:nth-child(3)>.ctrl-panel{order:3;grid-column:span 2;}
+/* linha 4: cifra/vocal e notas; linha 5: chamar e bloquear */
+#fab-menu>.ctrl-panel{order:4;grid-column:span 2;padding:0!important;}
+#fab-menu>.ctrl-panel>button{width:100%;height:46px;border:0!important;border-radius:16px!important;}
+#fab-sala-controls{order:5;grid-column:1/-1;flex-direction:row!important;gap:8px!important;}
+#fab-sala-controls>button{flex:1;border-radius:16px!important;}
+#color-popover{right:auto!important;left:0;top:auto!important;bottom:calc(100% + 10px);margin:0!important;transform:translateY(8px) scale(.96)!important;z-index:5;}
+#color-popover.show{transform:none!important;}
+
+/* ══ pad e afinador ══ */
+#modal-pad,#modal-afinador{background:rgba(4,6,7,.97)!important;}
+#modal-pad>div,#afinador-panel{display:flex;flex-direction:column;max-height:100dvh;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;}
+#modal-pad>div>*,#afinador-panel>*{flex-shrink:0;}
+button.ci-fechar,#modal-pad .fechar,#modal-afinador .fechar{width:18px;height:18px;}
+#modal-pad button[onclick="fecharPad()"],#modal-afinador button[onclick="fecharAfinador()"]{width:40px!important;height:40px!important;border:0!important;background:#1a1e20!important;color:#d5d9df!important;}
+#modal-pad>div>div:nth-child(3){background:#121517!important;border:1px solid var(--borda)!important;border-radius:28px!important;}
+#pad-glow{display:none;}
+#pad-nota-display{width:128px;height:128px;margin:0 auto;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:3px solid #2a2f33;text-shadow:none!important;font-size:54px!important;letter-spacing:-2px!important;transition:border-color .3s,background .3s;}
+#pad-nota-display.parado{font-size:0!important;}
+#pad-nota-display.parado::after{content:'Escolha\A um tom';white-space:pre;font-family:var(--font-chord);font-size:14px;font-weight:700;letter-spacing:0;line-height:1.4;color:#8b939f;}
+#modal-pad:has(#btn-pad-parar:not([disabled])) #pad-nota-display{border-color:#a855f7;background:rgba(168,85,247,.16);color:#fff!important;animation:respira 3s ease-in-out infinite;}
+@keyframes respira{50%{transform:scale(1.05);}}
+#pad-modo-display{color:#a9b0bb;}
+#modal-pad>div>div:nth-child(3)>div:last-child{grid-template-columns:1fr!important;gap:14px!important;padding:0 18px 20px!important;}
+#modal-pad>div>div:nth-child(3)>div:last-child>div>div{justify-content:flex-start!important;gap:8px;margin-bottom:10px!important;}
+#modal-pad>div>div:nth-child(3)>div:last-child span:not(.ci){flex:1;font-size:11px!important;color:#a9b0bb!important;}
+#modal-pad>div>div:nth-child(3)>div:last-child .ci{width:18px;height:18px;color:#c084fc;}
+#modal-pad>div>div:nth-child(3)>div:last-child b{font-size:13px;color:#fff;font-variant-numeric:tabular-nums;}
+#pad-volume,#pad-reverb{-webkit-appearance:none;appearance:none;height:10px!important;border-radius:99px;background:linear-gradient(90deg,#a855f7 var(--p,70%),#262b2f var(--p,70%));}
+#pad-volume::-webkit-slider-thumb,#pad-reverb::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+#modal-pad:not(.sint) .pad-modos{display:none!important;}
+#modal-pad .pad-modo{padding:8px 14px;border:0;background:#1a1e20;color:#c3cad2;}
+#modal-pad .pad-modo.active{background:#a855f7;color:#fff;}
+#pad-notas-label{color:#8b939f!important;font-size:11px!important;}
+#modal-pad .pad-key{aspect-ratio:auto;height:58px;border:0;border-radius:16px;background:#1a1e20;color:#e9edf0;font-size:17px;}
+#modal-pad .pad-key.tocando{background:#a855f7;color:#fff;box-shadow:none;}
+#btn-pad-parar{border:0!important;background:#1a1e20!important;color:#6a717d!important;}
+#btn-pad-parar:not([disabled]){background:#ec3a5e!important;color:#fff!important;}
+#btn-pad-parar svg{width:18px;height:18px;}
+/* afinador */
+#afinador-panel>div:nth-child(3){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;margin:14px 20px 0;padding:4px!important;background:#121517;border-radius:16px;overflow:visible!important;}
+#modal-afinador .af-inst{border:0;background:transparent;border-radius:12px;padding:10px 0;color:#a9b0bb;}
+#modal-afinador .af-inst.active{background:#2fd08a;color:#05140d;}
+#modal-afinador .af-inst .ci{display:none;}
+#afinador-panel>div:nth-child(4){background:#121517!important;border:1px solid var(--borda)!important;border-radius:28px!important;padding:22px 16px 16px!important;}
+#af-arco-svg>line{display:none;}
+#af-arco-svg>text{fill:#8b939f;font-size:11px;}
+.riscos line{stroke:rgba(255,255,255,.18);stroke-width:1.5;stroke-linecap:round;}
+.riscos line.maior{stroke:rgba(255,255,255,.55);stroke-width:2.2;}
+#af-arco-svg + div{position:static!important;margin-top:6px;}
+#afinador-nota{font-size:64px!important;min-height:72px!important;}
+#afinador-nota.parado{font-size:0!important;}
+#afinador-nota.parado::after{content:'Pronto para afinar';font-family:var(--font-chord);font-size:17px;font-weight:700;letter-spacing:0;color:#8b939f;}
+#afinador-freq,#afinador-cents{font-size:11px!important;color:#8b939f!important;}
+#afinador-status{font-size:13px;}
+#afinador-cordas{gap:8px!important;padding:14px 20px 0!important;}
+#modal-afinador .af-corda{flex:1 1 0;min-width:0;max-width:56px;width:auto;height:auto;aspect-ratio:1;border:2px solid transparent;background:#1a1e20;}
+#modal-afinador .af-corda sub{font-size:10px!important;opacity:.65!important;bottom:0;}
+#modal-afinador .af-corda.sel{border-color:#2fd08a;background:rgba(47,208,138,.16);}
+#modal-afinador .af-corda.ok{background:#2fd08a;color:#05140d;box-shadow:none;}
+#modal-afinador .af-corda.off{box-shadow:none;}
+#btn-afinador-toggle{background:#2fd08a!important;box-shadow:none!important;}
+#btn-afinador-toggle.ligado{background:#ec3a5e!important;color:#fff!important;}
+#btn-afinador-toggle svg{width:20px;height:20px;}
+
+/* tablet e computador: janela central em duas colunas */
+@media (min-width:760px){
+  #modal-pad,#modal-afinador{align-items:center!important;}
+  #modal-pad>div,#afinador-panel{display:grid;grid-template-columns:1fr 1fr;max-width:820px!important;max-height:calc(100dvh - 40px);align-content:start;background:#0b0d0f;border:1px solid var(--borda);border-radius:32px;padding:6px 6px 22px!important;box-sizing:border-box;}
+  #modal-pad>div>div:nth-child(1),#afinador-panel>div:nth-child(1){display:none!important;}
+  #modal-pad>div>div:nth-child(2),#afinador-panel>div:nth-child(2){grid-column:1/-1;}
+  #modal-pad>div>div:nth-child(3){grid-column:1;grid-row:3/span 3;}
+  #modal-pad>div>div:nth-child(5){grid-column:2;grid-row:3;padding-top:14px!important;}
+  #modal-pad>div>div:nth-child(4){grid-column:2;grid-row:4;}
+  #modal-pad>div>div:nth-child(6){grid-column:2;grid-row:5;padding-bottom:0!important;}
+  #afinador-panel>div:nth-child(4){grid-column:1;grid-row:3/span 3;}
+  #afinador-panel>div:nth-child(3){grid-column:2;grid-row:3;align-self:start;}
+  #afinador-panel>div:nth-child(5){grid-column:2;grid-row:4;align-self:center;}
+  #afinador-panel>div:nth-child(6){grid-column:2;grid-row:5;align-self:end;padding-bottom:0!important;}
+}
+
+/* aviso de instalar nao cobre a cifra */
+body:has(#view-reader.active) #pwa-banner-android{display:none!important;}
+@media (min-width:760px){
+  #modal-pad>div,#afinador-panel{width:calc(100% - 32px)!important;}
+}
+
+/* lista: selo na mesma linha do nome; lupa da busca visivel */
+.banco-title{white-space:normal;line-height:1.3;}
+.banco-title .verified-icon{display:inline-block;vertical-align:-2px;margin-left:5px;}
+.search-icon{z-index:2;}
+
+/* ══ cifra: cabecalho compacto, mais linhas de cifra na tela ══ */
+#view-reader.active{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:12px;}
+#view-reader.active>*{grid-column:1/-1;min-width:0;}
+#view-reader .reader-nav{grid-column:1;grid-row:1;margin:0;}
+#view-reader .reader-title{grid-column:2;grid-row:1;align-self:center;margin:0;font-size:clamp(21px,5.6vw,34px);}
+#view-reader .perf-badge{display:none;}
+#view-reader .reader-back{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%;}
+#view-reader .reader-back span{display:none;}
+#view-reader .reader-back svg{width:20px;height:20px;}
+#view-reader .song-counter{margin:10px 0 6px;}
+
+/* ══ setlist: linhas mais baixas, mais musicas na tela ══ */
+.song-list{gap:7px;}
+.song-item{border-radius:16px;}
+.song-body{padding:10px 4px 10px 6px;}
+.arr-btn{padding:5px 8px;}
+.song-info{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:3px;}
+.song-info>.song-title{flex:0 0 100%;}
+.song-info>div:not(.song-title){margin-top:0!important;min-width:0;}
+.song-info .song-key{margin-top:0;}
+.turno-divider{margin-top:6px;margin-bottom:2px;}
+
+/* ══ inicio ══ */
+#splash{justify-content:safe center;}
+.home-card-full{text-align:left;}
+
+/* setlist: cabecalho sem repeticao; diagnostico vira so o icone */
+#view-list .week-badge{display:none;}
+#view-list button[onclick="abrirDiagnostico()"]{font-size:0!important;width:38px;height:38px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;gap:0!important;border-radius:50%!important;}
+#view-list button[onclick="abrirDiagnostico()"] svg{width:17px;height:17px;}
+.nav-float-btn{opacity:.9;}
+.nav-float-btn:disabled{opacity:.25;}
+
+/* artista e tom sempre na mesma linha (artista longo encurta com ...) */
+.song-info{min-width:0;}
+.song-info>.song-title{min-width:0;}
+.song-info>div:not(.song-title):not(:last-child){flex:1 1 0;max-width:max-content!important;min-width:0;}
+.song-info>div:last-child:not(.song-title){flex:0 0 auto;}
+/* celular: "Online" vira so a bolinha; offline continua escrito */
+@media (max-width:420px){.conn-indicator.online{font-size:0!important;gap:0!important;padding:6px!important;}}
+
+/* ══════ v7: icones em linha, botoes de vidro, cartao que segue o horario ══════ */
+:root{--vidro:rgba(255,255,255,.055);--vidro-borda:rgba(255,255,255,.11);
+  --vidro-luz:inset 0 1px 0 rgba(255,255,255,.10),0 12px 30px -20px rgba(0,0,0,.95);
+  --desfoque:blur(22px) saturate(160%);--amb:#ffd67a;}
+html[data-periodo="tarde"]{--amb:#ff9f5c;}
+html[data-periodo="noite"]{--amb:#8e9bff;}
+html[data-periodo="madrugada"]{--amb:#5f86e8;}
+body::before,#splash::before{background:
+  radial-gradient(75% 34% at 92% 4%,color-mix(in srgb,var(--amb) 17%,transparent),transparent 70%),
+  radial-gradient(100% 40% at 20% -6%,rgba(45,214,137,.13),transparent 70%),
+  radial-gradient(70% 36% at -4% 80%,rgba(45,214,137,.13),transparent 70%),
+  radial-gradient(70% 36% at 104% 70%,rgba(99,102,241,.14),transparent 70%)!important;animation:none!important;}
+#splash::after{display:none;}
+
+/* barra de cima */
+nav{background:rgba(9,10,11,.55)!important;backdrop-filter:var(--desfoque);-webkit-backdrop-filter:var(--desfoque);}
+.nav-icon-btn{background:var(--vidro);border:1px solid var(--vidro-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:#dce1e8;}
+.nav-icon-btn svg{width:20px;height:20px;stroke-width:1.7;}
+.nav-icon-btn.active{background:rgba(45,214,137,.16);border-color:rgba(45,214,137,.38);color:var(--green);}
+
+/* inicio */
+.home-card,.home-card:hover,.home-card.home-card-sono,.home-card.home-card-sono:hover,.home-card-sm{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:var(--vidro-luz)!important;backdrop-filter:var(--desfoque);-webkit-backdrop-filter:var(--desfoque);}
+.home-card.home-card-primary,.home-card.home-card-primary:hover{background:linear-gradient(115deg,rgba(45,214,137,.24),rgba(45,214,137,.06))!important;border-color:rgba(45,214,137,.4)!important;}
+.home-card .hc-icon,.home-card-sm .hc-icon,.selo{background:color-mix(in srgb,var(--c2) 14%,transparent)!important;border:1px solid color-mix(in srgb,var(--c1) 30%,transparent);color:var(--c1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;box-sizing:border-box;}
+.home-card-primary .hc-icon{background:#2fd08a!important;border-color:transparent;color:#04150d!important;border-radius:50%!important;}
+.home-card .hc-icon svg,.hc-icon-sm svg{width:24px;height:24px;stroke-width:1.6;}
+.hc-label{letter-spacing:-.2px;}
+
+/* boas-vindas: o ceu do horario */
+.home-welcome-card{padding:0 20px 18px!important;background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:var(--vidro-luz)!important;backdrop-filter:var(--desfoque);-webkit-backdrop-filter:var(--desfoque);overflow:hidden;
+  --ceu:#ffe0a3;--ceu-fundo:linear-gradient(180deg,#2b5a7e 0%,#7d8d92 52%,#dfa06a 100%);}
+.home-welcome-card[data-periodo="tarde"]{--ceu:#ffc07a;--ceu-fundo:linear-gradient(180deg,#245077 0%,#7b7485 52%,#e2804a 100%);}
+.home-welcome-card[data-periodo="noite"]{--ceu:#e6eaff;--ceu-fundo:linear-gradient(180deg,#121842 0%,#2e2a66 55%,#6d4a90 100%);}
+.home-welcome-card[data-periodo="madrugada"]{--ceu:#d3ddff;--ceu-fundo:linear-gradient(180deg,#04071a 0%,#0e1a3f 55%,#27406e 100%);}
+.hw-ceu{position:relative;height:86px;margin:0 -20px;flex-shrink:0;z-index:0;}
+.hw-ceu::before{content:'';position:absolute;inset:0;background:var(--ceu-fundo);opacity:.92;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent);}
+.hw-ceu svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;}
+.hw-ceu path{vector-effect:non-scaling-stroke;}
+.hw-ceu .arco{stroke:rgba(255,255,255,.42);stroke-width:1.3;stroke-dasharray:1 6;}
+.hw-ceu .monte{stroke:rgba(255,255,255,.32);stroke-width:1;fill:rgba(10,13,15,.34);}
+.astro{position:absolute;width:18px;height:18px;margin-left:-9px;border-radius:50%;}
+.astro.sol{background:var(--ceu);box-shadow:0 0 0 5px color-mix(in srgb,var(--ceu) 26%,transparent),0 0 26px 9px color-mix(in srgb,var(--ceu) 48%,transparent);}
+.astro.lua{box-shadow:inset -6px 3px 0 0 var(--ceu);filter:drop-shadow(0 0 7px rgba(195,205,255,.75));}
+.estrela{display:none;position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.8;animation:cintilar 3.2s ease-in-out infinite;}
+[data-periodo="noite"] .estrela,[data-periodo="madrugada"] .estrela{display:block;}
+@keyframes cintilar{50%{opacity:.2;}}
+.home-welcome-card .hw-top{margin-top:-26px;align-items:flex-end;margin-bottom:12px;position:relative;z-index:1;}
+.home-welcome-card .hw-avatar{background:rgba(13,20,17,.85);border:2px solid rgba(255,255,255,.72);box-shadow:0 8px 18px -10px #000;}
+.hw-instr-badge{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;}
+.hw-period .ceu{display:none;}
+.hw-name{font-size:30px;margin-bottom:8px;}
+.hw-chips{margin-top:14px;}
+
+/* listas: translucidas (sem desfoque, para nao pesar no celular) */
+.song-item,.song-item.ebd,.song-item.culto,.song-item:hover,.banco-item{background:rgba(255,255,255,.042);border-color:var(--vidro-borda);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.song-item.ebd .song-num,.song-item.ebd:hover .song-num{background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.42);color:#ffc45c;box-sizing:border-box;}
+.song-item.culto .song-num,.song-item.culto:hover .song-num{background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.48);color:#c9adff;box-sizing:border-box;}
+.song-num,.song-item:hover .song-num{font-weight:700;border-radius:50%;}
+.turno-tag.ebd{background:rgba(245,165,36,.11);border:1px solid rgba(245,165,36,.32);}
+.turno-tag.culto{background:rgba(139,92,246,.13);border:1px solid rgba(139,92,246,.38);}
+.turno-tag{font-weight:700;}
+.turno-tag svg{width:15px;height:15px;stroke-width:1.7;}
+
+/* botoes de vidro */
+.reader-back,.add-setlist-btn,.download-setlist-btn,.banco-tab-btn,.search-input,#view-list button[onclick="abrirDiagnostico()"],
+#modal-pad button[onclick="fecharPad()"],#modal-afinador button[onclick="fecharAfinador()"]{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;backdrop-filter:var(--desfoque);-webkit-backdrop-filter:var(--desfoque);}
+.banco-tab-btn.active{background:rgba(47,208,138,.86)!important;border-color:rgba(190,255,225,.5)!important;}
+.nav-float-btn{background:rgba(120,135,145,.16)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 24px -14px #000!important;backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);}
+.fab-main{background:rgba(47,208,138,.74)!important;border:1px solid rgba(200,255,230,.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 28px -12px rgba(0,0,0,.9)!important;backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);}
+#fab-sirene-btn{background:rgba(236,58,94,.72)!important;border:1px solid rgba(255,195,210,.45)!important;}
+
+/* painel da cifra */
+#fab-menu{background:rgba(16,20,23,.6);border-color:var(--vidro-borda);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -12px 46px rgba(0,0,0,.6);}
+#fab-menu .ctrl-panel:not([style*="padding:0"]),#fab-menu .ctrl-panel[style*="padding:0"] button,#fab-menu>.ctrl-panel>button,#fab-ctrl-cifra>div:nth-child(4){background:rgba(255,255,255,.06)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;}
+#fab-ctrl-cifra>div:nth-child(4)>.ctrl-panel{background:transparent!important;box-shadow:none!important;}
+#fab-menu .ctrl-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);}
+#fab-menu .ctrl-btn svg{stroke-width:1.7;}
+
+/* chamados */
+#popup-chamados>div{background:rgba(16,20,23,.66)!important;border-color:var(--vidro-borda)!important;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);}
+#popup-chamados-lista button{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;}
+#popup-chamados-lista .ci{background:transparent;border:1px solid color-mix(in srgb,var(--t) 42%,transparent);}
+
+/* pad, afinador, som, entrada */
+#modal-pad,#modal-afinador{background:radial-gradient(90% 40% at 100% 0%,rgba(139,92,246,.2),transparent 70%),radial-gradient(90% 40% at 0% 100%,rgba(45,214,137,.14),transparent 70%),rgba(4,6,7,.94)!important;}
+#modal-pad>div>div:nth-child(3),#afinador-panel>div:nth-child(4),#afinador-panel>div:nth-child(3){background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;}
+#modal-pad .pad-key,#modal-afinador .af-corda,#modal-pad .pad-modo,#btn-pad-parar{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);}
+#modal-pad .pad-key{font-weight:600;}
+#modal-pad .pad-key.tocando,#modal-pad .pad-modo.active{background:rgba(168,85,247,.78)!important;border-color:rgba(225,190,255,.55)!important;}
+#modal-afinador .af-corda.sel{border-color:#2fd08a!important;background:rgba(47,208,138,.18)!important;}
+#modal-afinador .af-corda.ok{background:#2fd08a!important;}
+#btn-pad-parar:not([disabled]){background:rgba(236,58,94,.78)!important;border-color:rgba(255,195,210,.45)!important;}
+.sono-card,.sono-hero,#modal-boas-vindas>div{background:var(--vidro)!important;border-color:var(--vidro-borda)!important;backdrop-filter:var(--desfoque);-webkit-backdrop-filter:var(--desfoque);}
+@media (prefers-reduced-motion:reduce){.estrela{animation:none;}}
+
+/* botoes flutuantes em coluna, na borda direita: setas em cima, controles embaixo */
+.nav-songs-float{flex-direction:column;right:6px;bottom:76px;gap:8px;}
+.nav-float-btn{width:44px;height:44px;}
+.fab-wrap{right:4px;}
+.preview-add-fab{right:6px;bottom:76px;width:44px;height:44px;}
+/* a ultima linha da cifra sobe acima da coluna */
+#view-reader.active{padding-bottom:200px;}
+
+/* ══ animacao do cartao de boas-vindas ══ */
+.nuvem{position:absolute;left:-70px;height:9px;border-radius:99px;background:rgba(255,255,255,.22);animation:passar 26s linear infinite;}
+.nuvem::before{content:'';position:absolute;left:22%;bottom:3px;width:44%;height:13px;border-radius:99px;background:inherit;}
+.nuvem.n1{top:22px;width:46px;animation-delay:-8s;}
+.nuvem.n2{top:48px;width:30px;opacity:.65;animation-duration:38s;animation-delay:-27s;}
+@keyframes passar{to{left:calc(100% + 24px);}}
+[data-periodo="noite"] .nuvem,[data-periodo="madrugada"] .nuvem{display:none;}
+.astro.sol::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--ceu);opacity:0;animation:halo 3s ease-out infinite;}
+@keyframes halo{0%{transform:scale(.8);opacity:.8;}100%{transform:scale(2.3);opacity:0;}}
+.astro.lua{animation:balanco 5s ease-in-out infinite;}
+@keyframes balanco{50%{transform:translateY(-3px) rotate(-12deg);}}
+.cadente{display:none;position:absolute;top:8px;left:58%;width:36px;height:1px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(24deg);opacity:0;animation:riscar 6s ease-in infinite;}
+[data-periodo="noite"] .cadente,[data-periodo="madrugada"] .cadente{display:block;}
+@keyframes riscar{0%,80%{opacity:0;translate:0 0;}85%{opacity:.95;}96%,100%{opacity:0;translate:62px 28px;}}
+.home-welcome-card.chegou .hw-avatar{animation:surgir .6s cubic-bezier(.22,1.4,.36,1) .15s both;}
+.home-welcome-card.chegou .hw-instr-badge{animation:subir .5s .3s both;}
+.home-welcome-card.chegou .hw-period{animation:subir .5s .25s both;}
+.home-welcome-card.chegou .hw-name{animation:subir .55s .35s both;}
+.home-welcome-card.chegou .hw-msg{animation:subir .55s .47s both;}
+.home-welcome-card.chegou .hw-chips{animation:subir .55s .6s both;}
+@keyframes surgir{from{opacity:0;transform:scale(.6);}}
+@media (prefers-reduced-motion:reduce){.nuvem,.cadente{display:none!important;}}
+
+/* ══ aviso da tela inicial: vidro neutro, texto em primeiro lugar, acao em linha ══ */
+#home-aviso-wrap>div>div:nth-child(2){display:none;}
+#home-aviso-wrap>div>div:first-child{background:var(--vidro)!important;border:1px solid var(--vidro-borda)!important;border-radius:22px!important;clip-path:none!important;padding:14px 18px!important;text-align:left;box-shadow:var(--vidro-luz);backdrop-filter:var(--desfoque)!important;-webkit-backdrop-filter:var(--desfoque)!important;}
+#home-aviso-wrap>div>div:first-child>div:first-child{display:flex;align-items:center;gap:7px;font-size:10.5px!important;font-weight:700!important;letter-spacing:1.4px!important;color:#9aa1ac!important;margin-bottom:7px!important;}
+#home-aviso-wrap>div>div:first-child>div:first-child::before{content:'';width:15px;height:15px;background:#ffc45c;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%209h3l11-5v15L6%2014H3a1%201%200%200%201-1-1v-3a1%201%200%200%201%201-1zM7%2014.500l1.600%205.500h2.400l-1.200-4.500M20%209.500a3%203%200%200%201%200%204%27/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M3%209h3l11-5v15L6%2014H3a1%201%200%200%201-1-1v-3a1%201%200%200%201%201-1zM7%2014.500l1.600%205.500h2.400l-1.200-4.500M20%209.500a3%203%200%200%201%200%204%27/%3E%3C/svg%3E") center/contain no-repeat;}
+#home-aviso-texto{font-size:14px!important;font-weight:500!important;color:#f3f5f7!important;line-height:1.5!important;}
+#home-aviso-link[style*="inline-flex"]{display:flex!important;justify-content:space-between;margin:12px -18px -14px!important;padding:11px 18px;border-top:1px solid rgba(255,255,255,.08);color:var(--green)!important;font-size:13px!important;font-weight:600!important;}
+#home-aviso-link>svg{display:none;}
+#home-aviso-link::after{content:'\203A';font-size:20px;line-height:.8;color:#8b939f;}
+
+/* ══ v8: profundidade na tela inicial (sem desfoque nos cartoes: nada pisca) ══ */
+#splash{--face:linear-gradient(180deg,#1e2327 0%,#14181b 55%,#0f1215 100%);
+  --aresta:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.07) 38%,rgba(255,255,255,.03) 72%,rgba(255,255,255,.11));
+  --alto:inset 0 1px 0 rgba(255,255,255,.07),0 1px 2px rgba(0,0,0,.6),0 10px 18px -8px rgba(0,0,0,.75),0 34px 50px -24px rgba(0,0,0,1);}
+#splash::before{background:
+  radial-gradient(75% 34% at 92% 4%,color-mix(in srgb,var(--amb) 24%,transparent),transparent 70%),
+  radial-gradient(100% 40% at 20% -6%,rgba(45,214,137,.18),transparent 70%),
+  radial-gradient(85% 30% at -6% 62%,rgba(45,214,137,.2),transparent 70%),
+  radial-gradient(85% 32% at 106% 76%,rgba(99,102,241,.22),transparent 70%),
+  linear-gradient(180deg,transparent 52%,rgba(0,0,0,.6))!important;}
+#splash .splash-title{filter:drop-shadow(0 10px 14px rgba(0,0,0,.75)) drop-shadow(0 0 30px rgba(45,214,137,.3));}
+#splash .home-area{gap:14px;}
+#splash .home-welcome-card,#splash .home-card,#splash .home-card:hover,#splash #home-aviso-wrap>div>div:first-child{
+  border:1px solid transparent!important;background:var(--face) padding-box,var(--aresta) border-box!important;
+  box-shadow:var(--alto)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+#splash #home-aviso-wrap{animation:none!important;}
+
+/* cartoes pequenos: luz da propria cor por cima e por baixo */
+#splash .home-card-sm,#splash .home-card-sm:hover{
+  background:radial-gradient(130% 75% at 0% 0%,color-mix(in srgb,var(--c2) 24%,transparent),transparent 64%) padding-box,var(--face) padding-box,var(--aresta) border-box!important;
+  box-shadow:var(--alto),0 24px 30px -22px var(--c2)!important;}
+#splash .home-card-sm .hc-icon{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 46%,#1c2024),color-mix(in srgb,var(--c2) 15%,#12151a))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -2px 5px rgba(0,0,0,.3),0 10px 16px -8px rgba(0,0,0,.9),0 8px 18px -8px var(--c2)!important;color:#fff!important;}
+
+/* repertorio: o destaque da tela */
+#splash .home-card.home-card-primary,#splash .home-card.home-card-primary:hover{
+  background:radial-gradient(90% 170% at 0% 0%,rgba(90,240,174,.3),transparent 58%) padding-box,linear-gradient(135deg,#17573e 0%,#10382b 52%,#0d2126 100%) padding-box,linear-gradient(180deg,rgba(170,255,214,.6),rgba(90,240,174,.14) 45%,rgba(90,240,174,.34)) border-box!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 3px rgba(0,0,0,.6),0 24px 40px -18px rgba(47,208,138,.6),0 38px 52px -28px #000!important;}
+#splash .home-card-primary .hc-icon{background:linear-gradient(180deg,#6af3b7,#1dab70)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 7px rgba(0,60,35,.35),0 10px 18px -6px rgba(0,0,0,.7),0 0 0 6px rgba(90,240,174,.13)!important;}
+#splash .home-card:active{transform:translateY(2px) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 10px -6px #000!important;}
+
+/* boas-vindas: paisagem em duas camadas */
+#splash .home-welcome-card{box-shadow:var(--alto),0 28px 44px -28px color-mix(in srgb,var(--amb) 70%,transparent)!important;}
+.hw-ceu .monte2{stroke:rgba(255,255,255,.16);stroke-width:1;fill:rgba(14,18,22,.3);vector-effect:non-scaling-stroke;}
+.hw-ceu .monte{fill:rgba(13,16,19,.72);}
+#splash .hw-avatar{box-shadow:0 12px 20px -8px #000,0 0 0 4px rgba(0,0,0,.28);}
+#splash .hw-instr-badge,#splash .hw-chip{background:linear-gradient(180deg,#252b2f,#191d21)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 14px -8px #000!important;}
+
+/* ══ desenho novo com a paleta original do app (&tema=original) ══ */
+html.d2{
+  --bg:#07070a;--bg2:#0f0f13;--bg3:#1a1a20;--bg4:#28282f;--text:#f0f0f5;--muted:#8b8b9e;--faint:#3a3a4a;
+  --green:#2dd689;--green2:#00f07b;--gdim:rgba(45,214,137,.11);--verde-botao:#2dd689;
+  --vk-grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  --vk-seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17L17 7M8.5 7H17v8.5'/%3E%3C/svg%3E");
+}
+html.d2 body{font-family:'Urbanist','Inter',sans-serif;}
+html.d2 button{font-family:'Urbanist','Inter',sans-serif;}
+/* dentro da musica a fonte continua a de sempre: acordes nao podem sair do lugar */
+html.d2 #view-reader{font-family:var(--font-lyric);}
+
+/* ── início ── */
+html.d2 #splash{background:linear-gradient(180deg,#0f3a2a 0,#0c2a20 270px,#0a1512 450px,#07070a 640px)!important;padding:20px 16px 40px!important;font-family:'Urbanist','Inter',sans-serif;}
+html.d2 #splash::before{content:'';position:absolute!important;inset:0 0 auto 0!important;height:520px!important;width:auto!important;pointer-events:none;opacity:1!important;animation:none!important;
+  background:radial-gradient(44% 24% at 92% 20%,rgba(0,240,123,.55),transparent 72%),radial-gradient(40% 24% at -4% 46%,rgba(45,214,137,.34),transparent 74%),
+    radial-gradient(56% 26% at 46% -2%,rgba(150,255,208,.28),transparent 72%),radial-gradient(52% 30% at 70% 50%,rgba(20,140,92,.55),transparent 74%)!important;}
+html.d2 #splash::after{content:'';position:absolute;inset:0 0 auto 0;height:560px;background:var(--vk-grao);opacity:.16;mix-blend-mode:overlay;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent);}
+html.d2 #splash>*{position:relative;z-index:1;}
+html.d2 #splash .splash-title{align-self:flex-start;height:44px;display:flex;align-items:center;margin:0 0 0 4px;font-size:28px!important;letter-spacing:-1px;filter:none!important;animation:none;}
+html.d2 #splash .home-area{margin-top:14px;gap:12px;padding:0;}
+html.d2 #splash .splash-footer{position:relative;bottom:auto;margin-top:22px;}
+
+html.d2 #splash .home-welcome-card{background:none!important;border:0!important;box-shadow:none!important;padding:6px 4px 0!important;overflow:visible!important;border-radius:0;}
+html.d2 #splash .home-welcome-card::before,html.d2 #splash .home-welcome-card::after{display:none;}
+html.d2 #splash .hw-top{margin:0 0 12px;justify-content:flex-start;min-height:0;}
+html.d2 #splash .hw-avatar{position:absolute!important;top:-58px;right:4px;left:auto;margin:0!important;width:44px;height:44px;background:#122019!important;border:1.5px solid var(--green)!important;box-shadow:0 0 0 5px rgba(45,214,137,.16)!important;}
+html.d2 #splash .hw-instr-badge{margin:0!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:99px;box-shadow:none!important;color:#f0f0f5!important;}
+html.d2 #splash .hw-period{font-size:18px;font-weight:500;color:rgba(240,240,245,.78)!important;margin:0;}
+html.d2 #splash .hw-name{font-family:'Urbanist','Inter',sans-serif;font-size:48px!important;font-weight:600!important;letter-spacing:-1.8px;line-height:1.02;margin:0 0 8px!important;color:#fff;}
+html.d2 #splash .hw-msg{font-family:'Urbanist','Inter',sans-serif;font-size:15px;font-weight:500;line-height:1.45;color:#c4c4c8!important;max-width:300px;}
+html.d2 .vk-nota{height:84px;width:52%;display:flex;align-items:flex-end;gap:10px;text-align:left;}
+html.d2 .vk-nota b{font-size:76px;font-weight:500;letter-spacing:-4px;line-height:.82;color:#fff;font-variant-numeric:tabular-nums;}
+html.d2 .vk-nota span{font-size:13px;line-height:1.25;color:#a9a9ba;font-weight:600;padding-bottom:1px;}
+
+html.d2 #splash .home-welcome-card .hw-ceu{position:absolute!important;top:auto!important;left:auto!important;right:0!important;bottom:0!important;width:50%!important;height:86px!important;background:none!important;border:0;margin:0;overflow:visible;-webkit-mask:none;mask:none;}
+html.d2 .hw-ceu .monte,html.d2 .hw-ceu .monte2,html.d2 .hw-ceu .nuvem,html.d2 .hw-ceu .estrela,html.d2 .hw-ceu .cadente,html.d2 .hw-ceu::before,html.d2 .hw-ceu::after{display:none!important;}
+html.d2 .hw-ceu .arco{stroke:rgba(45,214,137,.75)!important;stroke-width:1.6!important;stroke-dasharray:2 6!important;fill:none;opacity:1;}
+html.d2 #splash .hw-ceu .astro{width:18px!important;height:18px!important;border-radius:50%;background:#2dd689!important;box-shadow:0 0 0 6px rgba(45,214,137,.2),0 0 26px rgba(0,240,123,.8)!important;}
+html.d2 #splash .hw-ceu .astro.lua{background:#f0f0f5!important;box-shadow:0 0 0 6px rgba(240,240,245,.16),0 0 26px rgba(240,240,245,.6)!important;}
+html.d2 #splash .hw-ceu .astro::before,html.d2 #splash .hw-ceu .astro::after{display:none;}
+
+/* repertório: degradê verde */
+html.d2 #splash .home-cards-grid{gap:9px;margin-top:6px;}
+html.d2 #splash .home-card.home-card-primary,html.d2 #splash .home-card.home-card-primary:hover{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;align-items:end;min-height:150px;padding:16px 16px 18px 18px;border:0!important;border-radius:32px;overflow:hidden;text-align:left;
+  background:radial-gradient(58% 92% at 6% 6%,#2dd689,transparent 72%),radial-gradient(48% 84% at 74% -6%,rgba(150,255,208,.75),transparent 70%),radial-gradient(70% 100% at 104% 104%,#04120c,transparent 74%),radial-gradient(60% 80% at 30% 110%,#00a862,transparent 70%),#10583b!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 24px 36px -20px rgba(0,0,0,.9)!important;}
+html.d2 #splash .home-card-primary .hc-icon{grid-area:1/1;justify-self:start;width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.65);box-shadow:none!important;}
+html.d2 #splash .home-card-primary .hc-icon svg{width:17px;height:17px;color:#fff;}
+html.d2 #splash .home-card-primary .hc-arrow{grid-area:1/2;justify-self:end;width:40px;height:40px;border-radius:50%;background:#f0f0f5;font-size:0;opacity:1;position:relative;transform:none;}
+html.d2 #splash .home-card-primary .hc-arrow::after{content:'';position:absolute;inset:11px;background:#07070a;-webkit-mask:var(--vk-seta) center/contain no-repeat;mask:var(--vk-seta) center/contain no-repeat;}
+html.d2 #splash .home-card-primary .hc-body{grid-area:3/1;text-align:left;padding:0;}
+html.d2 #splash .home-card-primary .hc-label{font-size:20px;font-weight:700;letter-spacing:-.4px;color:#fff;line-height:1.15;text-shadow:0 1px 8px rgba(0,0,0,.35);}
+html.d2 #splash .home-card-primary .hc-sub{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:3px;}
+html.d2 .vk-qtd{grid-area:3/2;text-align:right;line-height:1;}
+html.d2 .vk-qtd b{display:block;font-size:46px;font-weight:600;letter-spacing:-2px;color:#fff;font-variant-numeric:tabular-nums;}
+html.d2 .vk-qtd span{display:flex;gap:4px;justify-content:flex-end;margin-top:7px;}
+html.d2 .vk-qtd i{width:7px;height:7px;border-radius:50%;background:#fff;}
+
+/* lista, escala, som: cartões escuros, cada um com a cor original do ícone */
+html.d2 #splash .home-cards-grid>.home-card-sm:nth-child(2){--c3:#60a5fa;}
+html.d2 #splash .home-cards-grid>.home-card-sm:nth-child(3){--c3:#fbbf24;}
+html.d2 #splash .home-cards-grid>.home-card-sm:nth-child(4){--c3:#c084fc;}
+html.d2 #splash .home-card.home-card-sm,html.d2 #splash .home-card.home-card-sm:hover{display:flex!important;flex-direction:column;align-items:flex-start;text-align:left;gap:0;min-height:148px;padding:11px 12px 14px;border:1px solid rgba(255,255,255,.09)!important;border-radius:28px;
+  background:radial-gradient(120% 60% at 0% 0%,color-mix(in srgb,var(--c3) 16%,transparent),transparent 70%),linear-gradient(180deg,#1a1a20,#0f0f13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 28px -18px #000!important;position:relative;}
+html.d2 #splash .home-card-sm .hc-icon{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--c3) 14%,transparent)!important;color:var(--c3)!important;border:1px solid color-mix(in srgb,var(--c3) 36%,transparent);box-shadow:none!important;}
+html.d2 #splash .home-card-sm .hc-icon svg{width:17px;height:17px;}
+html.d2 #splash .home-card-sm .hc-icon .ci{color:var(--c3)!important;}
+html.d2 #splash .home-card-sm::before{content:''!important;display:block!important;position:absolute;top:13px;right:10px;left:auto;width:31px;height:31px;border-radius:50%;background:#f0f0f5!important;opacity:1;}
+html.d2 #splash .home-card-sm::after{content:'';position:absolute;top:22px;right:19px;left:auto;bottom:auto;width:13px;height:13px;border:0;border-radius:0;background:#07070a;opacity:1;transform:none;animation:none;-webkit-mask:var(--vk-seta) center/contain no-repeat;mask:var(--vk-seta) center/contain no-repeat;}
+html.d2 #splash .home-card-sm .hc-label{color:#f0f0f5!important;font-size:14px;font-weight:700;line-height:1.2;}
+html.d2 #splash .home-card-sm .hc-sub{color:#8b8b9e;font-size:11.5px;margin:0;}
+html.d2 .vk-val{margin-top:auto;padding:10px 0 6px;height:52px;display:flex;align-items:flex-end;gap:3px;color:#f0f0f5;font-size:30px;font-weight:600;letter-spacing:-1.4px;line-height:1;font-variant-numeric:tabular-nums;}
+html.d2 .vk-val.data{font-size:25px;letter-spacing:-1px;}
+html.d2 .vk-val i{width:7px;border-radius:99px;background:#c084fc;}
+html.d2 .vk-val i:nth-child(even){background:#6d4a8f;}
+
+html.d2 #splash #home-aviso-wrap>div>div:first-child{background:#0f0f13!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:28px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;padding:16px 16px 16px 18px!important;}
+html.d2 #splash #home-aviso-link[style*="inline-flex"]{display:inline-flex!important;justify-content:center;align-items:center;gap:8px;margin:14px 0 0!important;padding:10px 18px;border:0;border-radius:99px;background:var(--green);color:#04150d!important;font-weight:700!important;}
+html.d2 #splash #home-aviso-link::after{color:#04150d;}
+
+/* ── outras telas: mesmas cores de sempre, formas novas ── */
+html.d2 .nav-icon-btn{border-radius:50%;}
+html.d2 .nav-icon-btn.active{color:#04150d!important;background:var(--green)!important;}
+html.d2 .list-header h2,html.d2 #view-banco h2{font-weight:600;font-size:34px;letter-spacing:-1.4px;}
+html.d2 .song-item,html.d2 .song-item.ebd,html.d2 .song-item.culto,html.d2 .banco-item{border-radius:26px;}
+html.d2 .song-item .song-title,html.d2 .banco-title{font-weight:700;}
+html.d2 .song-item .song-num,html.d2 .song-item:hover .song-num{background:#f0f0f5!important;color:#07070a!important;border:0;box-shadow:none;}
+html.d2 .banco-item .add-setlist-btn{border-radius:99px;padding:9px 14px;}
+
+/* equilíbrio: verde é a cor principal; azul, âmbar e roxo só nos ícones pequenos */
+html.d2 #splash{background:linear-gradient(180deg,#0e2c24 0,#0c201d 270px,#0a1113 450px,#07070a 640px)!important;}
+html.d2 #splash::before{background:radial-gradient(46% 24% at 94% 18%,rgba(45,214,137,.42),transparent 72%),radial-gradient(44% 26% at -4% 44%,rgba(45,214,137,.2),transparent 74%),
+  radial-gradient(56% 24% at 40% -3%,rgba(150,255,208,.2),transparent 72%),radial-gradient(48% 28% at 76% 50%,rgba(96,165,250,.16),transparent 74%)!important;}
+html.d2 .hw-ceu .arco{stroke:rgba(255,255,255,.4)!important;}
+html.d2 #splash .hw-ceu .astro.sol{background:#fbbf24!important;box-shadow:0 0 0 6px rgba(251,191,36,.18),0 0 22px rgba(251,191,36,.6)!important;}
+html.d2 #splash .home-card.home-card-sm,html.d2 #splash .home-card.home-card-sm:hover{background:linear-gradient(180deg,#17171c,#0f0f13)!important;}
+html.d2 .vk-val i{background:#f0f0f5;opacity:.85;}
+html.d2 .vk-val i:nth-child(even){opacity:.35;}
+html.d2 .song-item.ebd .song-num,html.d2 .song-item.ebd:hover .song-num{background:rgba(251,191,36,.16)!important;color:#fbbf24!important;}
+html.d2 .song-item.culto .song-num,html.d2 .song-item.culto:hover .song-num{background:rgba(167,139,250,.18)!important;color:#c4b5fd!important;}
+
+/* ══ refino: menos enfeite, mais informação ══ */
+html.d2 #splash .home-area{gap:14px;}
+html.d2 #splash .hw-msg{max-width:330px;}
+html.d2 .vk-nota{width:66%;margin-top:6px;}
+html.d2 .vk-nota span{font-size:13.5px;color:#f0f0f5;font-weight:600;}
+html.d2 .vk-nota em{display:block;font-style:normal;font-size:12.5px;font-weight:500;color:#8b8b9e;margin-top:2px;}
+html.d2 #splash .home-welcome-card .hw-ceu{width:36%!important;}
+
+html.d2 #splash .home-card-primary.tem-turnos .hc-sub{display:none;}
+html.d2 .vk-turnos{display:flex;gap:6px;margin-top:10px;}
+html.d2 .vk-turnos span{display:flex;align-items:center;gap:5px;padding:5px 11px 5px 9px;border-radius:99px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);color:#fff;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;}
+html.d2 .vk-turnos svg{width:13px;height:13px;}
+html.d2 .vk-qtd small{display:block;margin-top:4px;font-size:12px;font-weight:600;color:rgba(255,255,255,.78);}
+
+html.d2 #splash .home-card-sm::before,html.d2 #splash .home-card-sm::after{display:none!important;}
+html.d2 #splash .home-card.home-card-sm,html.d2 #splash .home-card.home-card-sm:hover{min-height:0;padding:14px 12px 15px;border-radius:24px;}
+html.d2 #splash .home-card-sm .hc-label{margin-top:16px;font-size:15px;}
+html.d2 #splash .home-card-sm .hc-sub{margin-top:1px;font-size:12px;white-space:nowrap;}
+
+/* setlist e lista: sem o quadrado decorativo ao lado do título, cartões mais baixos */
+html.d2 .list-header h2>.selo,html.d2 #view-banco h2>.selo{display:none!important;}
+html.d2 .song-item .song-body{padding-top:10px;padding-bottom:10px;}
+html.d2 .song-item .song-num,html.d2 .song-item:hover .song-num{width:28px;height:28px;font-size:12px;}
+html.d2 .song-item .arr-btn{opacity:.55;}
+html.d2 .song-item .del-btn{opacity:.65;}
+
+/* escala: avatares neutros; só o seu cartão em destaque */
+html.d2 #view-escala>div:first-child{background:linear-gradient(180deg,#07070a 72%,rgba(7,7,10,0))!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+html.d2 .escala-card-inner .escala-avatar-letra{background:#25252e!important;color:#f0f0f5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);}
+html.d2 .escala-card-inner span[style*="--faint"]{color:#a1a1aa!important;}
+html.d2 .escala-card-inner .vk-eu{position:relative;background:rgba(45,214,137,.12)!important;border:1.5px solid var(--green)!important;}
+html.d2 .escala-card-inner .vk-eu .escala-avatar-letra{background:var(--green)!important;color:#04150d!important;box-shadow:none;}
+html.d2 .escala-card-inner .vk-eu>div:nth-child(2)>div:first-child::after{content:' · você';font-weight:600;color:var(--green);}
+html.d2 #view-escala>div:first-child{margin:0 -20px;background:rgba(7,7,10,.86)!important;border-bottom:1px solid rgba(255,255,255,.07)!important;backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;}
+html.d2 .song-item .arr-btn:disabled{opacity:0!important;}
+html.d2 #splash .hw-msg{text-wrap:pretty;}
+
+html.d2 .vk-nota i{display:block;font-style:normal;}
+html.d2 .vk-nota.texto b{font-size:52px;letter-spacing:-2px;}
+html.d2 #splash .home-welcome-card.tem-nota .hw-instr-badge{display:none!important;}
+html.d2 #splash .home-welcome-card.tem-nota .hw-top{margin:0;height:0;min-height:0;}
+html.d2 #splash .home-welcome-card.tem-nota .hw-chips{margin-top:0;}
+html.d2 #splash .home-welcome-card.tem-nota .hw-chip:first-child{display:none;}
+html.d2 #splash .home-welcome-card:not(.tem-nota){padding-bottom:86px!important;}
+/* tablet e computador: o nome do app fica alinhado com a coluna do meio */
+html.d2 #splash .splash-title{align-self:center;width:100%;max-width:400px;margin:0 auto;padding-left:4px;}
+
+</style>
+<script id="design-2026-js">
+document.documentElement.classList.add('d2');
+/* Jogo de icones do Cifrei: grade 24, traco 1.7, dois tons. So troca o desenho; botoes e acoes continuam. */
+(function () {
+  /* jogo em linha: grade 24, traco fino, sem formas cheias */
+  var L = function (d) { return '<path d="' + d + '"/>'; };
+  var C = function (x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; };
+  var R = function (x, y, w, h, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '"/>'; };
+  var CAIXA = 'M4 9h3l5-4v14l-5-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z';
+  var I = {
+    library: L('M5 18.5V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1-2-2.500A2 2 0 0 1 7 16h12M13.500 11.500v-5l2.500 1') + C(11.8, 11.5, 1.7),
+    refresh: L('M20 11.500A8 8 0 0 0 6.200 6.500L4 8.800M4 3.800v5h5M4 12.500a8 8 0 0 0 13.800 5l2.200-2.300M20 20.200v-5h-5'),
+    tuning: L('M8 3v6.500a4 4 0 0 0 8 0V3M12 13.500V21M9.500 21h5'),
+    keys: R(3, 5, 18, 14, 3) + L('M9 5v14M15 5v14M7.800 5v7h2.400V5M13.800 5v7h2.400V5'),
+    setlist: L('M4 6h11M4 12h8M4 18h6M18.700 17.500V9l2.800 1.600') + C(16.5, 17.5, 2.2),
+    play: L('M8.500 5.800v12.400a.800.800 0 0 0 1.2.700l9.6-6.2a.800.800 0 0 0 0-1.400L9.700 5.100a.800.800 0 0 0-1.2.700z'),
+    users: C(9, 8, 3.5) + L('M3 20a6 6 0 0 1 12 0M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.300A6 6 0 0 1 21 20'),
+    mixer: L('M6 3v10M6 17v4M12 3v4M12 11v10M18 3v12M18 19v2') + C(6, 15, 2) + C(12, 9, 2) + C(18, 17, 2),
+    sun: C(12, 12, 4) + L('M12 2.500V5M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300L7 7M17 17l1.700 1.700M5.300 18.700L7 17M17 7l1.700-1.700'),
+    moon: L('M20.500 14.500A8.500 8.500 0 0 1 9.500 3.500a8.500 8.500 0 1 0 11 11z'),
+    calendar: R(3.5, 5, 17, 16, 3) + L('M3.500 10h17M8 3v4M16 3v4M8 14.500h.010M12 14.500h.010M16 14.500h.010M8 17.500h.010M12 17.500h.010'),
+    pulse: L('M3 12h4l2.500-6.500 5 13L17 12h4'),
+    trash: L('M4.500 7h15M9 7V4.500h6V7M6.500 7l1 12a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2l1-12M10 11v6M14 11v6'),
+    download: L('M12 3.500v11M7.500 10.500L12 15l4.500-4.500M4.500 20h15'),
+    up: L('M5.500 15L12 8.500l6.500 6.500'), down: L('M5.500 9l6.500 6.500L18.500 9'), left: L('M15 5.500L8.500 12l6.500 6.500'),
+    bell: L('M6 9.500a6 6 0 0 1 12 0c0 5 2.300 6.800 2.300 6.800H3.700S6 14.500 6 9.500zM10 20a2.300 2.300 0 0 0 4 0'),
+    bellOff: L('M6 9.500a6 6 0 0 1 12 0c0 5 2.300 6.800 2.300 6.800H3.700S6 14.500 6 9.500zM10 20a2.300 2.300 0 0 0 4 0M3.500 3.500l17 17'),
+    lock: R(5, 11, 14, 10, 3) + L('M8 11V8a4 4 0 0 1 8 0v3M12 15v2'),
+    unlock: R(5, 11, 14, 10, 3) + L('M8 11V8a4 4 0 0 1 7.600-1.700M12 15v2'),
+    mic: R(9, 3, 6, 11.5, 3) + L('M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M9 21h6'),
+    pick: L('M12 21c-2.500-2.800-8-9-8-13.500C4 4.800 7.600 3 12 3s8 1.800 8 4.500c0 4.500-5.500 10.700-8 13.500z'),
+    guitar: L('M11 10c-2-.800-4 0-4.800 1.700-.500 1-1.200 1.400-2.200 1.900-1.800 1.200-1.900 3.600-.200 5.300l1.300 1.300c1.700 1.700 4.100 1.600 5.300-.200.500-1 .900-1.700 1.900-2.200 1.700-.800 2.500-2.800 1.700-4.800zM12.500 11.500L19 5M17.500 3.500l3 3') + C(9, 15, 1.5),
+    drum: '<ellipse cx="12" cy="9.500" rx="8" ry="3"/>' + L('M4 9.500V17c0 1.700 3.600 3 8 3s8-1.300 8-3V9.500M8 12.200v7.400M16 12.200v7.400M5 3l4.500 4M19 3l-4.500 4'),
+    note: L('M6 3h8l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5M8 13h8M8 17h5'),
+    pencil: L('M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19zM14.500 6.500l3 3'),
+    tsize: L('M3 8V5.500h11V8M8.500 5.500v13M6.500 18.500h4M14.500 13.500V12h6.500v1.500M17.800 12v6.500M16.500 18.500H19'),
+    lspace: L('M10.500 6h10.500M10.500 12h10.500M10.500 18h10.500M5 5v14M3 7l2-2 2 2M3 17l2 2 2-2'),
+    plus: L('M12 5v14M5 12h14'), minus: L('M5 12h14'), x: L('M6.500 6.500l11 11M17.500 6.500l-11 11'), check: L('M5 12.500l4.500 4.500L19 7.500'),
+    expand: L('M9 3.500H6A2.500 2.500 0 0 0 3.500 6v3M15 3.500h3A2.500 2.500 0 0 1 20.500 6v3M20.500 15v3a2.500 2.500 0 0 1-2.500 2.500h-3M9 20.500H6A2.500 2.500 0 0 1 3.500 18v-3'),
+    tune: L('M3.500 7h9M17.500 7h3M3.500 17h3M11.500 17h9') + C(15, 7, 2.4) + C(9, 17, 2.4),
+    heart: '<path class="ci-coracao" d="M12 20.500S3.200 15.500 3.200 9.200A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 8.800 2.700c0 6.300-8.800 11.300-8.800 11.300z"/>',
+    horn: L('M3 9h3l11-5v15L6 14H3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1zM7 14.500l1.600 5.500h2.400l-1.200-4.500M20 9.500a3 3 0 0 1 0 4'),
+    okc: C(12, 12, 9) + L('M8 12.300l2.700 2.700L16 9.700'),
+    chat: L('M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7.500 9h9M7.500 12.500h6'),
+    hourglass: L('M6 3h12M6 21h12M7.500 3c0 5 4.500 6 4.500 9s-4.500 4-4.500 9M16.500 3c0 5-4.500 6-4.500 9s4.500 4 4.500 9'),
+    plug: L('M9 3v5M15 3v5M6.500 8h11v3a5.500 5.500 0 0 1-11 0zM12 16.500V21'),
+    battery: R(2.5, 7, 17, 10, 2.5) + L('M22 10.500v3M6 10v4M9.500 10v4M13 10v4'),
+    mute: L(CAIXA + 'M16.500 9.500l5 5M21.500 9.500l-5 5'),
+    volume: L(CAIXA + 'M16 9a4.200 4.200 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11'),
+    music: C(6.5, 17.5, 2.8) + C(17.5, 15.5, 2.8) + L('M9.300 17.500V6l11-2.500v12M9.300 9.500l11-2.500'),
+    alert: L('M10.300 4.200a2 2 0 0 1 3.400 0l8 13.800a2 2 0 0 1-1.700 3H4a2 2 0 0 1-1.700-3zM12 9.500v5M12 17.600h.010'),
+    sunset: L('M6.500 17a5.500 5.500 0 0 1 11 0M2.500 17h19M6 20.500h12M12 4v5M9.500 6.800L12 9.300l2.500-2.500M4.800 10.800l1.500 1.500M19.200 10.800l-1.500 1.500'),
+    wave: L('M3 12h2M7 8v8M11 4v16M15 8v8M19 10v4M21.500 12h.010'),
+    stop: R(6.5, 6.5, 11, 11, 2.5)
+  };
+
+  var ATR = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+
+  function por(svg, nome) {
+    var g = svg.firstElementChild;
+    if (g && g.getAttribute('data-ci') === nome) return;
+    for (var k in ATR) svg.setAttribute(k, ATR[k]);
+    svg.innerHTML = '<g data-ci="' + nome + '">' + I[nome] + '</g>';
+  }
+  function marcado(svg) { var g = svg.firstElementChild; return g && g.hasAttribute('data-ci'); }
+
+  var REGRAS = [
+    ['#nav-banco-btn svg', 'library'], ['#nav-refresh-btn svg', 'refresh'], ['#nav-afinador-btn svg', 'tuning'],
+    ['#nav-pad-btn svg', 'keys'], ['#nav-list-btn svg', 'setlist'],
+    ['#start-card .hc-icon svg', 'play'], ['[onclick*="abrirBanco"] .hc-icon svg', 'library'],
+    ['[onclick*="abrirEscala"] .hc-icon svg', 'users'], ['[onclick*="abrirSonoplastia"] .hc-icon svg', 'mixer'],
+    ['.week-badge svg', 'calendar'], ['.turno-tag.ebd svg', 'sun'], ['.turno-tag.culto svg', 'moon'],
+    ['.reader-progress-turno-label.ebd svg', 'sun'], ['.reader-progress-turno-label.culto svg', 'moon'],
+    ['[onclick^="abrirDiagnostico"] svg', 'pulse'], ['.del-song-btn svg', 'trash'], ['.download-setlist-btn svg', 'download'],
+    ['.arr-up svg', 'up'], ['.arr-dn svg', 'down'], ['#btn-prev svg', 'up'], ['#btn-next svg', 'down'], ['.reader-back svg', 'left'],
+    ['#finalizar-louvor-btn svg', 'okc'], ['#preview-add-fab svg', 'plus'], ['.add-setlist-btn:not(.added) svg', 'plus'],
+    ['#fab-sirene-btn svg', 'bell'], ['#btn-edit svg', 'pencil'], ['#btn-edit-vocal svg', 'pencil'], ['#fs-ico', 'expand'],
+    ['[onclick="abrirPainelNotas()"] svg', 'note'],
+    ['[onclick^="adjFont(.1)"] svg', 'plus'], ['[onclick^="adjFont(-"] svg', 'minus'],
+    ['[onclick^="adjSpacing(.1)"] svg', 'plus'], ['[onclick^="adjSpacing(-"] svg', 'minus'],
+    ['[onclick="adjTranspose(1)"] svg', 'plus'], ['[onclick="adjTranspose(-1)"] svg', 'minus']
+  ];
+
+  var EMOJI = { '🎸': 'guitar', '🎵': 'music', '🪗': 'guitar', '📋': 'setlist', '📖': 'library', '🥁': 'drum', '🎹': 'keys', '🎤': 'mic', '🎙': 'mic', '🎛': 'mixer', '📅': 'calendar', '⏳': 'hourglass',
+    '✅': 'okc', '✉': 'chat', '📣': 'horn', '🔔': 'bell', '🔒': 'lock', '🔓': 'unlock', '🔌': 'plug', '🔋': 'battery',
+    '🔇': 'mute', '⚠': 'alert', '🔊': 'volume', '🤍': 'heart', '❤': 'heart', '💜': 'heart', '📚': 'library' };
+  var RE = new RegExp('(' + Object.keys(EMOJI).join('|') + ')️?', 'gu');
+
+  function emojis(raiz) {
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), alvos = [], n;
+    while ((n = w.nextNode())) {
+      var p = n.parentElement;
+      if (!p || p.closest('script,style,textarea,.cifra-content,#sono-cifra-content,#diag-output,[contenteditable="true"],option')) continue;
+      RE.lastIndex = 0;
+      if (RE.test(n.nodeValue)) alvos.push(n);
+    }
+    alvos.forEach(function (no) {
+      var frag = document.createDocumentFragment(), fim = 0, t = no.nodeValue, m;
+      RE.lastIndex = 0;
+      while ((m = RE.exec(t))) {
+        if (m.index > fim) frag.appendChild(document.createTextNode(t.slice(fim, m.index)));
+        var s = document.createElement('span');
+        s.className = 'ci ci-' + EMOJI[m[1]] + (m[1] === '❤' || m[1] === '💜' ? ' ci-cheio' : '');
+        s.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+        por(s.firstChild, EMOJI[m[1]]);
+        frag.appendChild(s);
+        fim = m.index + m[0].length;
+      }
+      if (fim < t.length) frag.appendChild(document.createTextNode(t.slice(fim)));
+      no.parentNode.replaceChild(frag, no);
+    });
+  }
+
+  function aplicar(trechos) {
+    REGRAS.forEach(function (r) { document.querySelectorAll(r[0]).forEach(function (s) { por(s, r[1]); }); });
+    var fab = document.getElementById('fab-ico');
+    if (fab) por(fab, document.getElementById('fab-btn').classList.contains('open') ? 'x' : 'tune');
+    var tr = document.getElementById('fab-lock-ico');
+    if (tr && !marcado(tr)) por(tr, /9\.9/.test(tr.innerHTML) ? 'unlock' : 'lock');
+    var sino = document.getElementById('sono-notif-icon');
+    if (sino && !marcado(sino)) { var c = sino.getAttribute('stroke'); por(sino, sino.querySelector('line') || /faint|f87171/.test(c) ? 'bellOff' : 'bell'); sino.setAttribute('stroke', c); }
+    (trechos || [document.body]).forEach(function (t) { if (t.isConnected) emojis(t); });
+    detalhes();
+  }
+
+  function novo(classe, nome) {
+    var s = document.createElement('span');
+    s.className = classe;
+    s.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+    por(s.firstChild, nome);
+    return s;
+  }
+  /* selo colorido ao lado do titulo: cada area tem a sua cor, igual ao inicio */
+  function selo(alvo, area, nome) {
+    if (!alvo || alvo.querySelector(':scope > .selo')) return;
+    alvo.classList.add('com-selo');
+    alvo.insertBefore(novo('selo area-' + area, nome), alvo.firstChild);
+  }
+  function folha(texto) {
+    return [].filter.call(document.querySelectorAll('div'), function (d) { return !d.childElementCount && d.textContent === texto; })[0];
+  }
+  var titulos = {};
+  function detalhes() {
+    selo(document.querySelector('.list-header h2'), 'setlist', 'setlist');
+    selo(document.querySelector('#view-banco h2'), 'banco', 'library');
+    if (!titulos.escala) titulos.escala = document.querySelector('#view-escala .reader-back + div');
+    if (!titulos.som) titulos.som = document.querySelector('#view-sono .reader-back + div');
+    if (!titulos.pad) titulos.pad = folha('Pad');
+    if (!titulos.afinador) titulos.afinador = folha('Afinador');
+    selo(titulos.escala, 'escala', 'users');
+    selo(titulos.som, 'som', 'mixer');
+    ['pad', 'afinador'].forEach(function (a) {
+      var bloco = titulos[a] && titulos[a].parentElement;
+      if (!bloco || bloco.querySelector(':scope > .selo')) return;
+      bloco.classList.add('bloco-selo');
+      bloco.insertBefore(novo('selo area-' + a, a === 'pad' ? 'keys' : 'tuning'), bloco.firstChild);
+    });
+
+    /* escala vazia */
+    var trilho = document.getElementById('escala-track');
+    var vazio = trilho && /Nenhuma escala/.test(trilho.textContent) && trilho.firstElementChild;
+    if (vazio && !vazio.querySelector('.selo')) vazio.insertBefore(novo('selo selo-grande area-escala', 'users'), vazio.firstChild);
+
+    ceuDoHorario();
+    padEAfinador();
+    var av = document.getElementById('login-avatar-preview');
+    if (av && av.textContent === '?') { av.textContent = ''; av.appendChild(novo('ci', 'music')); }
+  }
+
+  /* o cartao muda com a hora em que o musico entra: cor do ceu e sol/lua no arco.
+  */
+  function ceuDoHorario() {
+    var cartao = document.getElementById('home-welcome-card');
+    if (!cartao) return;
+    var d = new Date();
+    var h = d.getHours() + d.getMinutes() / 60;
+    var qual = h < 5 ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite';
+    var dia = h >= 5 && h < 18, p = dia ? (h - 5) / 13 : ((h - 18 + 24) % 24) / 11;
+    p = Math.min(Math.max(p, .06), .94);
+    var cena = cartao.querySelector('.hw-ceu');
+    if (!cena) {
+      cena = document.createElement('div');
+      cena.className = 'hw-ceu';
+      var estrelas = [[12, 16], [22, 44], [34, 12], [47, 30], [58, 10], [69, 38], [80, 18], [91, 46], [40, 52], [74, 58]]
+        .map(function (e, i) { return '<i class="estrela" style="left:' + e[0] + '%;top:' + e[1] + 'px;animation-delay:' + (i % 5) * .6 + 's"></i>'; }).join('');
+      cena.innerHTML = '<svg viewBox="0 0 100 86" preserveAspectRatio="none"><path class="arco" d="M28 74Q61 2 94 74"/>' +
+        '<path class="monte2" d="M-2 66C14 52 34 74 56 64S86 48 102 58V90H-2Z"/>' +
+        '<path class="monte" d="M-2 76C16 64 30 68 46 75S74 84 102 66V90H-2Z"/></svg>' + estrelas + '<i class="nuvem n1"></i><i class="nuvem n2"></i><i class="cadente"></i><span class="astro"></span>';
+      cartao.insertBefore(cena, cartao.firstChild);
+    }
+    if (cartao.dataset.periodo !== qual) { cartao.dataset.periodo = qual; document.documentElement.dataset.periodo = qual; }
+    var astro = cena.querySelector('.astro'), tipo = 'astro ' + (dia ? 'sol' : 'lua');
+    if (astro.className !== tipo) astro.className = tipo;
+    astro.dataset.p = p;
+    if (!astro.dataset.indo) porAstro(astro, p);
+    if (!cartao.dataset.vivo) { /* anima ao aparecer na tela e ao tocar no cartao */
+      cartao.dataset.vivo = '1';
+      new IntersectionObserver(function (es) { if (es[0].isIntersecting) chegar(cartao); }, { threshold: .4 }).observe(cartao);
+      cartao.addEventListener('click', function () { chegar(cartao); });
+    }
+  }
+  setInterval(ceuDoHorario, 60000);
+
+  function porAstro(astro, p) {
+    astro.style.left = (28 + 66 * p) + '%';
+    astro.style.top = (74 - 144 * p * (1 - p) - 9) + 'px';
+  }
+  /* o sol (ou a lua) nasce e sobe pelo arco ate a hora de agora; o texto entra em seguida */
+  function chegar(cartao) {
+    cartao.classList.remove('chegou'); void cartao.offsetWidth; cartao.classList.add('chegou');
+    var astro = cartao.querySelector('.astro');
+    if (!astro || astro.dataset.indo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    astro.dataset.indo = '1';
+    var inicio = null;
+    requestAnimationFrame(function passo(t) {
+      if (inicio === null) inicio = t;
+      var k = Math.min((t - inicio) / 2000, 1), suave = 1 - Math.pow(1 - k, 3);
+      porAstro(astro, .01 + (Number(astro.dataset.p) - .01) * suave);
+      astro.style.opacity = Math.min(1, k * 3);
+      if (k < 1) requestAnimationFrame(passo); else delete astro.dataset.indo;
+    });
+  }
+
+  function padEAfinador() {
+    document.querySelectorAll('#modal-afinador button[onclick="fecharAfinador()"], #modal-pad button[onclick="fecharPad()"]').forEach(function (b) {
+      if (!b.querySelector('svg')) { b.textContent = ''; b.appendChild(novo('ci fechar', 'x')); }
+    });
+    var nota = document.getElementById('afinador-nota');
+    if (nota) nota.classList.toggle('parado', nota.textContent.trim() === '—');
+    var pn = document.getElementById('pad-nota-display');
+    if (pn) pn.classList.toggle('parado', pn.textContent.trim() === '—');
+    var arco = document.getElementById('af-arco-svg');
+    if (arco && !arco.querySelector('.riscos')) {
+      var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'riscos');
+      for (var c = -50; c <= 50; c += 5) {
+        var r = c * 1.8 * Math.PI / 180, maior = c % 25 === 0, l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        l.setAttribute('x1', 150 + Math.sin(r) * (maior ? 103 : 109)); l.setAttribute('y1', 140 - Math.cos(r) * (maior ? 103 : 109));
+        l.setAttribute('x2', 150 + Math.sin(r) * 117); l.setAttribute('y2', 140 - Math.cos(r) * 117);
+        if (maior) l.setAttribute('class', 'maior');
+        g.appendChild(l);
+      }
+      arco.insertBefore(g, arco.firstChild);
+    }
+    [['pad-volume', 'volume'], ['pad-reverb', 'wave']].forEach(function (p) {
+      var i = document.getElementById(p[0]); if (!i) return;
+      var topo = i.previousElementSibling;
+      if (!topo.querySelector('.ci')) {
+        topo.insertBefore(novo('ci', p[1]), topo.firstChild);
+        var v = document.createElement('b'); topo.appendChild(v);
+        var pintar = function () { v.textContent = i.value + '%'; i.style.setProperty('--p', i.value + '%'); };
+        i.addEventListener('input', pintar); pintar();
+      }
+    });
+    var mp = document.getElementById('modal-pad'), md = document.getElementById('pad-modo-display');
+    if (mp && md) mp.classList.toggle('sint', /Sintetizador/.test(md.textContent));
+    var linha = document.querySelector('.pad-modo');
+    if (linha) linha.parentNode.classList.add('pad-modos');
+    var subs = document.querySelectorAll('#afinador-cordas sub');
+    subs.forEach(function (s, i) { var n = String(subs.length - i); if (s.textContent !== n) s.textContent = n; }); /* 6a corda = a mais grossa */
+    var bt = document.getElementById('btn-afinador-toggle');
+    if (bt) bt.classList.toggle('ligado', /Desligar/.test(bt.textContent));
+    var bp = document.querySelector('#btn-pad-parar > svg');
+    if (bp) por(bp, 'stop');
+    var bm = document.querySelector('#btn-afinador-toggle > svg');
+    if (bm) por(bm, 'mic');
+  }
+
+  /* entrada em sequencia so quando a tela abre (nao a cada atualizacao da lista) */
+  function entrar(el) {
+    el.classList.add('entrando');
+    setTimeout(function () { el.classList.remove('entrando'); }, 900);
+  }
+  function movimento() {
+    document.querySelectorAll('.view, #home-area').forEach(function (v) {
+      var antes = v.matches('.view') ? v.classList.contains('active') : v.style.display !== 'none';
+      if (antes) entrar(v);
+      new MutationObserver(function () {
+        var agora = v.matches('.view') ? v.classList.contains('active') : v.style.display !== 'none';
+        if (agora && !antes) entrar(v);
+        antes = agora;
+      }).observe(v, { attributes: true, attributeFilter: ['class', 'style'] });
+    });
+    document.addEventListener('click', function (e) {
+      var giro = e.target.closest('#nav-refresh-btn');
+      if (giro) { giro.classList.remove('girar'); void giro.offsetWidth; giro.classList.add('girar'); }
+      var voto = e.target.closest('.vote-btn');
+      if (voto) {
+        var n = [].indexOf.call(document.querySelectorAll('.vote-btn'), voto);
+        setTimeout(function () { var v = document.querySelectorAll('.vote-btn')[n]; if (v) v.classList.add('pulo'); }, 90);
+      }
+    }, true);
+  }
+
+  var agendado = false, mudados = new Set();
+  function pedir(lista) {
+    lista.forEach(function (m) { var n = m.type === 'characterData' ? m.target.parentElement : m.target; if (n) mudados.add(n); });
+    if (agendado) return;
+    agendado = true;
+    setTimeout(function () {
+      agendado = false;
+      var t = Array.from(mudados); mudados.clear();
+      try { aplicar(t); } catch (e) { console.warn('[design]', e); }
+    }, 80);
+  }
+  window.addEventListener('DOMContentLoaded', function () {
+    try { aplicar(); movimento(); } catch (e) { console.warn('[design]', e); }
+    new MutationObserver(pedir).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+})();
+
+/* informações da tela inicial: só leitura, nunca grava nada */
+(function () {
+  var SOL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  var LUA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var nServidor = null, buscadoEm = 0, nBanco = null, tsBanco = null;
+
+  function dados() { return window._d2Dados ? window._d2Dados() : null; }
+  function dd(n) { return ('0' + n).slice(-2); }
+  function por(dono, classe, html) {
+    var e = dono.querySelector('.' + classe);
+    if (!e) { e = document.createElement('div'); e.className = classe; dono.appendChild(e); }
+    if (e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; }
+    return e;
+  }
+  function tirar(dono, classe) { var e = dono.querySelector('.' + classe); if (e) e.remove(); }
+  function escrever(e, texto) {
+    if (!e) return;
+    if (e.dataset.original === undefined) e.dataset.original = e.textContent;
+    var novo = texto === null ? e.dataset.original : texto;
+    if (e.textContent !== novo) e.textContent = novo;
+  }
+
+  /* lista da semana: a que o app tem aberta; antes disso, lê a do servidor (ou a guardada no aparelho) */
+  function contarLista(d) {
+    if (d && d.pronta) return d.musicas;
+    if (nServidor !== null) return nServidor;
+    var guardada = localStorage.getItem('cifrei_setlist_raw');
+    return guardada && d ? d.contar(guardada) : null;
+  }
+  function buscarLista(d) {
+    if (!d || !d.db || !window._fbGetDoc || Date.now() - buscadoEm < 60000) return;
+    buscadoEm = Date.now();
+    window._fbGetDoc(window._fbDoc(d.db, 'salas', 'setlist_musico')).then(function (s) {
+      var texto = s.exists() ? s.data().setlistContent : null;
+      if (typeof texto === 'string') nServidor = d.contar(texto);
+    }).catch(function () { buscadoEm = Date.now() - 45000; });
+  }
+  function contarBanco() {
+    if (window.S && window.S.banco && window.S.banco.length) return window.S.banco.length;
+    var ts = localStorage.getItem('cifrei_banco_ts');
+    if (nBanco === null || ts !== tsBanco) {
+      tsBanco = ts;
+      var bruto = localStorage.getItem('cifrei_banco_raw') || '';
+      nBanco = bruto ? bruto.split('--END--').filter(function (b) { return b.trim(); }).length : 0;
+    }
+    return nBanco;
+  }
+
+  function placar(cartao) {
+    var chip = cartao.querySelector('#hw-chips .hw-chip'), t = chip ? chip.textContent : '';
+    var m = t.match(/em (\d+) dias/), dias = /hoje|é domingo/i.test(t) ? 0 : /amanh/i.test(t) ? 1 : m ? +m[1] : null;
+    var minha = /escalado/i.test(t), data = null;
+    if (minha && dias !== null) { data = new Date(); data.setDate(data.getDate() + dias); }
+    var semana = data ? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][data.getDay()] : '';
+    var curta = data ? dd(data.getDate()) + '/' + dd(data.getMonth() + 1) : '';
+
+    cartao.classList.toggle('tem-nota', dias !== null);
+    if (dias === null) tirar(cartao, 'vk-nota');
+    else {
+      var selo = document.getElementById('hw-instr-badge');
+      var papel = selo && selo.style.display !== 'none' ? selo.textContent.replace(/^[^\p{L}]+/u, '').trim() : '';
+      var numero = dias === 0 ? 'Hoje' : String(dias);
+      var legenda = dias === 0 ? (minha ? 'você está na escala' : 'é dia de culto')
+        : (dias === 1 ? 'dia' : 'dias') + ' para ' + (minha ? 'a sua escala' : 'domingo');
+      var linha = [data ? semana + ', ' + curta : '', papel].filter(Boolean).join(' · ');
+      var caixa = por(cartao, 'vk-nota', '<b></b><span><i></i><em></em></span>');
+      caixa.classList.toggle('texto', dias === 0);
+      var partes = [caixa.querySelector('b'), caixa.querySelector('i'), caixa.querySelector('em')];
+      [numero, legenda, linha].forEach(function (v, i) { if (partes[i].textContent !== v) partes[i].textContent = v; });
+    }
+    return data ? semana + ' ' + curta : null;
+  }
+
+  function decorar() {
+    var area = document.getElementById('home-area'), cartao = document.getElementById('home-welcome-card');
+    if (!area || !cartao || area.offsetParent === null) return;
+    var d = dados();
+    buscarLista(d);
+    var proxima = placar(cartao);
+
+    var rep = document.getElementById('start-card'), n = contarLista(d);
+    if (rep) {
+      rep.classList.toggle('tem-turnos', n > 0);
+      if (n === null) tirar(rep, 'vk-qtd');
+      else por(rep, 'vk-qtd', '<b>' + n + '</b><small>' + (n === 1 ? 'música' : 'músicas') + '</small>');
+      var corpo = rep.querySelector('.hc-body');
+      if (n > 0) {
+        var limite = d && typeof d.limite === 'number' ? d.limite : 3, manha = Math.min(limite, n);
+        por(corpo, 'vk-turnos', '<span>' + SOL + 'Manhã ' + manha + '</span><span>' + LUA + 'Noite ' + (n - manha) + '</span>');
+      } else tirar(corpo, 'vk-turnos');
+    }
+
+    var subs = area.querySelectorAll('.home-card-sm .hc-sub'), banco = contarBanco();
+    escrever(subs[0], banco ? banco + ' músicas' : null);
+    escrever(subs[1], proxima);
+  }
+
+  /* escala: marca o cartão de quem está usando o aparelho */
+  function marcarEu() {
+    var eu = (localStorage.getItem('cifrei_username') || '').trim().toLowerCase();
+    if (!eu) return;
+    document.querySelectorAll('.escala-card-inner div[style*="grid-template-columns"]>div').forEach(function (c) {
+      var nome = c.children[1] && c.children[1].firstElementChild;
+      if (nome) c.classList.toggle('vk-eu', nome.textContent.trim().toLowerCase() === eu);
+    });
+  }
+
+  setInterval(function () { try { decorar(); marcarEu(); } catch (e) { console.warn('[design]', e); } }, 600);
+})();
+
+</script>
+<!-- DESIGN-2026:fim -->
 </head>
 <body>
 <script>
@@ -1778,14 +2988,14 @@ window.addEventListener('unhandledrejection', function(e) {
             </div>
           </div>
           <!-- Tom -->
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;position:relative;">
             <div class="ctrl-panel" style="flex:1;">
               <button class="ctrl-btn" onclick="adjTranspose(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
               <div class="ctrl-ctr"><div class="ctrl-label">Tom</div><div class="ctrl-val" id="tp-val">0</div></div>
               <button class="ctrl-btn" onclick="adjTranspose(-1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
             </div>
             <button id="btn-salvar-tom" onclick="salvarTomAtual()"
-              style="display:none;background:var(--green);border:none;border-radius:12px;padding:0 14px;color:#000;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">
+              style="display:none;position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);height:44px;background:var(--green);border:none;border-radius:12px;padding:0 14px;color:#000;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.6);">
               Salvar Tom
             </button>
           </div>
@@ -2466,6 +3676,7 @@ async function initFirebase() {
       window._fbCollection = collection;
       window._fbDeleteDoc  = deleteDoc;
       window._fbOnSnapshot = onSnapshot;
+      window._fbTransacao  = (fn) => _cDb.runTransaction(fn);
       window._fbDb         = fbDb;
       return true;
     } catch(eCompat) { console.warn('[Firebase] compat falhou, tentando modular…', eCompat.message); fbDb = null; }
@@ -2504,6 +3715,7 @@ async function initFirebase() {
     deleteDoc         = fsMod.deleteDoc;
     collection        = fsMod.collection;
     onSnapshot        = fsMod.onSnapshot;
+    window._fbTransacao = (fn) => fsMod.runTransaction(fbDb, fn);
     _fbQuery          = fsMod.query;
     _fbWhere          = fsMod.where;
   } catch(e) { console.warn('Firebase import falhou:', e.message); return false; }
@@ -2617,27 +3829,13 @@ async function startOnlinePresence() {
 
   escutarSalasAtivas();
 
-  // Escuta mudanças no setlist feitas por outros músicos
-  const setlistUserRef = doc(fbDb, 'salas', 'setlist_sync');
-  let _ultimoSetlistSync = 0;
+  // Lista da semana ao vivo (app, admin e reset automático gravam neste documento)
   if (_unsubSetlistSync) { _unsubSetlistSync(); _unsubSetlistSync = null; }
-  _unsubSetlistSync = onSnapshot(setlistUserRef, async (snap) => {
-    if (!snap.exists()) return;
-    const d = snap.data();
-    const ts = d.ts || 0;
-    if (_ultimoSetlistSync === 0) { _ultimoSetlistSync = ts; return; }
-    if (ts <= _ultimoSetlistSync) return;
-    if (d.autor === fbUser?.uid) { _ultimoSetlistSync = ts; return; }
-    _ultimoSetlistSync = ts;
-    if (d.setlistContent) {
-      _trocarSetlist(parseSongs(d.setlistContent));
-      // Persiste no cache local — garante que F5 reflita a mudança do peer
-      _salvarCacheSetlist(d.setlistContent);
-      try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
-    }
-    document.getElementById('nav-cnt').textContent = S.songs.length;
-    if (document.getElementById('view-list').classList.contains('active')) renderList();
-    if (document.getElementById('view-sono')?.classList.contains('active')) _renderSonoSetlist?.();
+  _unsubSetlistSync = onSnapshot(doc(fbDb, 'salas', 'setlist_musico'), (snap) => {
+    if (!snap.exists() || snap.metadata?.fromCache) return;
+    const raw = snap.data().setlistContent;
+    if (typeof raw !== 'string' || !_setlistPronta) return;
+    if (_aplicarSetlistRemota(raw)) _slRedesenhar();
   }, () => {});
 
   // ── LISTENER DE ATUALIZAÇÕES DO ADM ──────────────────────────────────────
@@ -2655,22 +3853,6 @@ async function startOnlinePresence() {
     const tipo = data.tipo || 'setlist';
     try {
       if (tipo === 'setlist' || tipo === 'ambos') {
-        let songs = null;
-        if (data.setlistContent) {
-          songs = parseSongs(data.setlistContent);
-          // Persiste no cache local — garante que F5 reflita a mudança do admin
-          _salvarCacheSetlist(data.setlistContent);
-          try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
-        } else {
-          const txt = await fetchTxt(GIST_ID_SETLIST);
-          songs = parseSongs(txt);
-          if (txt) { _salvarCacheSetlist(txt); try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {} }
-        }
-        _trocarSetlist(songs);
-        document.getElementById('nav-cnt').textContent = S.songs.length || '';
-        if (document.getElementById('view-list').classList.contains('active')) renderList();
-        // Re-renderiza sonoplastia se estiver ativa
-        if (document.getElementById('view-sono')?.classList.contains('active')) _renderSonoSetlist();
         // Atualiza links de playlist do Firestore (fonte de verdade)
         _carregarLinksPlaylistFirestore();
         // Atualiza escala se estiver visível
@@ -2948,6 +4130,7 @@ function _atualizarFabSala(visivel) {
 function _iniciarListenerSalaShared(salaId) {
   if (salaUnsub) { salaUnsub(); salaUnsub = null; }
   _salaAtualId = salaId;
+  _salaVisto = null;
   const sharedRef = doc(fbDb, 'salas_shared', salaId);
   salaUnsub = onSnapshot(sharedRef, (s) => {
     if (!s.exists()) return;
@@ -2973,8 +4156,8 @@ async function atualizarSala(songIdx, tp, conteudo) {
   if (!fbDb || !fbUser || !_salaAtualId) return;
   try {
     _ignorarProxUpdate = true;
-    const dados = { songIdx, tp, ts: Date.now(), autor: fbUser.uid };
-    if (conteudo !== undefined) dados.conteudo = conteudo;
+    const dados = { songIdx, tp, ts: Date.now(), autor: fbUser.uid, titulo: S.songs[songIdx]?.title || '' };
+    if (conteudo !== undefined) { dados.conteudo = conteudo; dados.conteudoTitulo = dados.titulo; dados.conteudoTs = dados.ts; }
     await setDoc(doc(fbDb, 'salas_shared', _salaAtualId), dados, { merge: true });
     // Também atualiza salas/{uid} para manter presença visível
     if (minhaSalaRef) await setDoc(minhaSalaRef, { songIdx, tp, ts: Date.now() }, { merge: true });
@@ -2997,40 +4180,52 @@ async function fecharMinhaSala() {
   window.removeEventListener('pagehide', fecharMinhaSala);
 }
 
+// Última edição de cifra/letra já vista na sala (a primeira leitura só registra)
+let _salaVisto = null;
 function _aplicarUpdateSala(d) {
-  if (!d || d.autor === fbUser?.uid) return;
+  if (!d) return;
+  const primeira = !_salaVisto;
+  const visto = _salaVisto || { cifra: 0, letra: 0 };
+  const novaCifra = !primeira && d.conteudoTs && d.conteudoTs !== visto.cifra;
+  const novaLetra = !primeira && d.letraTs && d.letraTs !== visto.letra;
+  _salaVisto = { cifra: d.conteudoTs || 0, letra: d.letraTs || 0 };
+  if (d.autor === fbUser?.uid) return;
   const readerAtivo = document.getElementById('view-reader')?.classList.contains('active');
   if (!readerAtivo) return;
 
-  // Mudança de música — sincroniza para TODOS (cifra e vocal)
-  if (d.songIdx !== undefined && d.songIdx !== S.idx && d.songIdx < S.songs.length) {
-    const dir = d.songIdx > S.idx ? 1 : -1;
-    S.idx = d.songIdx; S.tp = d.tp ?? S.tp;
-    if (S.idx >= 0) S.songs[S.idx].tp = S.tp;
+  // Mudança de música — sincroniza para TODOS (cifra e vocal). Vale o NOME: a posição pode diferir entre aparelhos
+  let alvo = d.songIdx;
+  if (d.titulo) alvo = S.songs.findIndex(x => slId(x.title) === slId(d.titulo));
+  if (alvo !== undefined && alvo >= 0 && alvo !== S.idx && alvo < S.songs.length) {
+    const dir = alvo > S.idx ? 1 : -1;
+    S.idx = alvo; S.tp = d.tp ?? S.tp;
+    S.songs[S.idx].tp = S.tp;
     document.getElementById('tp-val').textContent = S.tp >= 0 ? '+'+S.tp : S.tp;
     _animarTrocaMúsica(dir);
     renderReader();
     window.scrollTo({top:0, behavior:'smooth'});
     return;
   }
+  const atual = S.songs[S.idx];
+  if (!atual || (d.titulo && slId(d.titulo) !== slId(atual.title))) return;
 
   // Mudança de tom — só aplica para quem está em modo cifra
   if (d.tp !== undefined && d.tp !== S.tp && !_modoVocal) {
     S.tp = d.tp;
-    if (S.idx >= 0) S.songs[S.idx].tp = S.tp;
+    atual.tp = S.tp;
     document.getElementById('tp-val').textContent = S.tp >= 0 ? '+'+S.tp : S.tp;
     renderCifra(getActiveSongContent());
   }
 
-  // Edição de cifra — só aplica para quem está em modo CIFRA
-  if (d.conteudo !== undefined && S.idx >= 0 && !isEditing && !_modoVocal) {
-    S.songs[S.idx].content = d.conteudo;
+  // Edição de cifra — só a da música certa, uma vez, e nunca vazia
+  if (novaCifra && d.conteudoTitulo && slId(d.conteudoTitulo) === slId(atual.title) && !slSemCifra(d.conteudo) && !isEditing && !_modoVocal) {
+    atual.content = d.conteudo;
     renderCifra(d.conteudo);
   }
 
   // Edição de letra — só aplica para quem está em modo VOCAL
-  if (d.conteudoLetra !== undefined && S.idx >= 0 && !isEditing && _modoVocal) {
-    S.songs[S.idx].letra = d.conteudoLetra;
+  if (novaLetra && d.letraTitulo && slId(d.letraTitulo) === slId(atual.title) && d.conteudoLetra && !isEditing && _modoVocal) {
+    atual.letra = d.conteudoLetra;
     renderLetra(d.conteudoLetra);
   }
 }
@@ -4157,6 +5352,7 @@ async function fecharResumoModal(salvar) {
       // Sem histórico gravado não zera: nada se perde e dá para tentar de novo
       showToast('⚠️ Sem conexão — a setlist não foi zerada');
     } else if (pf.zerar) {
+      S.songs.forEach(x => _slRemovidas.add(slId(x.title)));
       S.songs = [];
       S.idx = -1;
       _publicarMudancaSetlist(); // fire-and-forget — UI não bloqueia
@@ -4232,6 +5428,13 @@ function escJs(s){return esc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\
 function _src(u){return String(u||'').replace(/["'()<>\\\r\n]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0'));}
 
 const VERIFIED_SVG = `<span class="verified-icon" title="Notas verificadas"><svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M11.608 2.055a.5.5 0 0 1 .784 0l1.834 2.158c.205.241.536.339.843.25l2.753-.8c.319-.093.635.143.684.474l.439 2.91c.05.325.285.589.6.671l2.805.748c.324.086.467.464.307.747l-1.42 2.507a.78.78 0 0 0 0 .76l1.42 2.507c.16.283.017.66-.307.747l-2.805.748a.78.78 0 0 0-.6.671l-.439 2.91c-.05.33-.365.567-.684.474l-2.753-.8a.78.78 0 0 0-.843.25l-1.834 2.158a.5.5 0 0 1-.784 0l-1.834-2.158a.78.78 0 0 0-.843-.25l-2.753.8c-.319.093-.635-.143-.684-.474l-.439-2.91a.78.78 0 0 0-.6-.671l-2.805-.748c-.324-.086-.467-.464-.307-.747l1.42-2.507a.78.78 0 0 0 0-.76l-1.42-2.507c-.16-.283-.017-.66.307-.747l2.805-.748a.78.78 0 0 0 .6-.671l.439-2.91c.05-.33.365-.567.684-.474l2.753.8a.78.78 0 0 0 .843-.25l1.834-2.158z" fill="#0095f6"/><path d="M10.5 15.5l-3-3 1.41-1.41L10.5 12.67l5.09-5.09L17 9l-6.5 6.5z" fill="#ffffff"/></svg></span>`;
+// Hino do hinário não leva o selo de verificado (a marcação continua salva no banco)
+function _seloVerificado(s, verificado) {
+  if (!verificado) return '';
+  const b = S.banco.find(x => x.title.toLowerCase() === s.title.toLowerCase());
+  const hino = /^HNC\s*\d/i.test(s.title) || [s, b].some(x => x && (x.category === 'Hinario' || /^\s*(HNC|hin[aá]rio)/i.test(x.artist || '')));
+  return hino ? '' : VERIFIED_SVG;
+}
 
 async function fetchTxt(gistId){
   const TIMEOUT = 6000; // 6s por tentativa
@@ -4288,6 +5491,147 @@ async function fetchTxt(gistId){
   }
 }
 
+// ═══ SETLIST-SEGURA:INICIO ═══ (bloco IGUAL no app, no admin e no robô de zerar)
+// A lista da semana é compartilhada. Cada aparelho grava só o que ELE mudou, por cima
+// da versão mais nova do servidor. Música só sai se alguém mandar tirar.
+const SL_VAZIO = '___SETLIST_VAZIO___';
+const SL_CAMPOS = ['titulo', 'verified', 'artist', 'linkYT', 'linkSP', 'category', 'addedBy', 'tp', 'content', 'letra'];
+const SL_TAGS = { ARTIST: 'artist', LINK_YT: 'linkYT', LINK_SP: 'linkSP', CATEGORY: 'category', addedBy: 'addedBy', tp: 'tp' };
+
+// Apara só linhas vazias e o final: o recuo da 1ª linha é a posição dos acordes
+function slAparar(t) { return String(t || '').replace(/^(?:[ \t]*\r?\n)+/, '').replace(/\s+$/, ''); }
+function slNormalizar(t) { return String(t || '').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').replace(/\r\n?/g, '\n').replace(/♯/g, '#').replace(/♭/g, 'b'); }
+function slId(titulo) { return slNormalizar(titulo).replace(/\s*\(verificado\)/i, '').trim().toLowerCase(); }
+function slSemCifra(v) { const t = String(v || '').trim(); return !t || t === '(cifra pendente)' || t === 'undefined'; }
+function slVazio(campo, v) { return campo === 'content' ? slSemCifra(v) : (v === '' || v === undefined || v === null); }
+
+function slLer(raw) {
+  raw = slNormalizar(raw).replace(/\[PLAYLIST_(?:YT|SP|MO):[^\]]*\]\n?/g, '');
+  if (!raw.trim() || raw.trim() === SL_VAZIO) return [];
+  const vistos = {}, res = [];
+  for (const bloco of raw.split('--END--')) {
+    const linhas = bloco.split('\n');
+    while (linhas.length && !linhas[0].trim()) linhas.shift();
+    if (!linhas.length) continue;
+    const cabeca = linhas.shift().trim();
+    if (cabeca === SL_VAZIO) continue;
+    const m = { titulo: cabeca.replace(/\s*\(verificado\)/i, '').trim(), verified: /\(verificado\)/i.test(cabeca),
+      artist: '', linkYT: '', linkSP: '', category: '', addedBy: '', tp: 0, content: '', letra: '', bruto: bloco.trim() };
+    let corpo = linhas.join('\n');
+    const l = corpo.match(/\[LETRA\]([\s\S]*?)\[\/LETRA\]/);
+    if (l) { m.letra = slAparar(l[1]); corpo = corpo.replace(l[0], () => ''); }
+    corpo = corpo.replace(/^\[(ARTIST|LINK_YT|LINK_SP|CATEGORY|addedBy|tp):(.*)\][ \t]*(?:\n|$)/gm, (_, tag, val) => {
+      const c = SL_TAGS[tag];
+      if (c === 'tp') m.tp = parseInt(val, 10) || 0; else m[c] = val.trim();
+      return '';
+    });
+    m.content = slAparar(corpo);
+    const id = slId(m.titulo);
+    vistos[id] = (vistos[id] || 0) + 1;
+    m.id = vistos[id] > 1 ? id + '#' + vistos[id] : id;
+    res.push(m);
+  }
+  return res;
+}
+
+function slBloco(m) {
+  let s = (m.verified ? `${m.titulo} (verificado)` : m.titulo) + '\n';
+  if (m.artist) s += `[ARTIST:${m.artist}]\n`;
+  if (m.linkYT) s += `[LINK_YT:${m.linkYT}]\n`;
+  if (m.linkSP) s += `[LINK_SP:${m.linkSP}]\n`;
+  if (m.tp) s += `[tp:${m.tp}]\n`;
+  if (m.addedBy) s += `[addedBy:${m.addedBy}]\n`;
+  if (m.category) s += `[CATEGORY:${m.category}]\n`;
+  s += m.content || '(cifra pendente)';
+  if (m.letra) s += `\n[LETRA]\n${m.letra}\n[/LETRA]`;
+  return s;
+}
+function slEscrever(blocos) { return blocos.length ? blocos.map(b => b + '\n\n--END--').join('\n') : SL_VAZIO; }
+
+// base: o que este aparelho tinha · local: como está nele agora · remoto: o que está no servidor
+function slMesclar({ base, local, remoto, removidas }) {
+  const listaB = slLer(base), listaL = slLer(local), listaR = slLer(remoto);
+  const B = new Map(listaB.map(m => [m.id, m])), L = new Map(listaL.map(m => [m.id, m])), R = new Map(listaR.map(m => [m.id, m]));
+  const fora = new Set((removidas || []).filter(id => !L.has(id)));
+  let ids = listaR.map(m => m.id).filter(id => !fora.has(id));
+  listaL.forEach(m => { if (!B.has(m.id) && !R.has(m.id)) ids.push(m.id); }); // adicionadas neste aparelho
+
+  // Ordem: só muda se este aparelho reordenou
+  const ordem = lista => lista.map(m => m.id).filter(id => B.has(id) && L.has(id)).join('\n');
+  if (ordem(listaL) !== ordem(listaB)) {
+    const seq = listaL.map(m => m.id).filter(id => ids.includes(id));
+    ids.forEach((id, i) => {
+      if (seq.includes(id)) return;
+      let j = i - 1;
+      while (j >= 0 && !seq.includes(ids[j])) j--;
+      seq.splice(j < 0 ? 0 : seq.indexOf(ids[j]) + 1, 0, id);
+    });
+    ids = seq;
+  }
+
+  return slEscrever(ids.map(id => {
+    const r = R.get(id), l = L.get(id), b = B.get(id);
+    if (!r) return slBloco(l);
+    if (!l) return r.bruto;
+    const m = { ...r };
+    let mudou = false;
+    for (const c of SL_CAMPOS) {
+      if (l[c] === r[c]) continue;
+      // "mexi" = mudei de propósito. Só completar um campo vazio não conta.
+      const mexi = b && l[c] !== b[c] && !(slVazio(c, b[c]) && !slVazio(c, r[c]));
+      let v = mexi ? l[c] : r[c];
+      if (slVazio(c, v)) v = slVazio(c, r[c]) ? l[c] : r[c]; // nunca troca algo preenchido por vazio
+      if (v !== r[c]) { m[c] = v; mudou = true; }
+    }
+    return mudou ? slBloco(m) : r.bruto;
+  }));
+}
+
+// Quando cada música entrou na lista: o robô usa para não zerar o que é da próxima escala
+function slMarcar(marcas, raw, agora) {
+  const res = {};
+  slLer(raw).forEach(m => { res[m.id] = (marcas && marcas[m.id]) || agora; });
+  return res;
+}
+
+// Grava em transação: lê o servidor, aplica só as mudanças deste aparelho e escreve.
+// Se outro aparelho gravar no meio, o Firebase refaz a conta sozinho.
+async function slGravar(fb, pend, autor) {
+  const ref = window._fbDoc(fb, 'salas', 'setlist_musico'), sync = window._fbDoc(fb, 'salas', 'setlist_sync');
+  return window._fbTransacao(async tx => {
+    const snap = await tx.get(ref);
+    const existe = typeof snap.exists === 'function' ? snap.exists() : snap.exists;
+    const d = existe ? snap.data() : {};
+    // documento sumiu (não deveria): parte do que o aparelho já tinha, para não perder nada
+    const remoto = typeof d.setlistContent === 'string' ? d.setlistContent : pend.base;
+    const final = slMesclar({ base: pend.base, local: pend.local, remoto, removidas: pend.removidas });
+    if (final === d.setlistContent) return final;
+    const ts = Date.now();
+    tx.set(ref, { setlistContent: final, autor: autor || '', ts, marcas: slMarcar(d.marcas, final, ts) });
+    tx.set(sync, { setlistContent: final, autor: autor || '', ts });
+    return final;
+  });
+}
+
+// Horário (ms) em que a lista de um dia de escala zera: 23h59 de Brasília.
+// Culto da virada (31/12): 08h da manhã do dia seguinte.
+function slCorte(data, obs) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) return 0;
+  if (data.endsWith('-12-31') || /virada/i.test(obs || '')) return Date.parse(data + 'T08:00:00-03:00') + 86400000;
+  return Date.parse(data + 'T23:59:00-03:00');
+}
+// Cortes dos dias de escala + todo domingo, dentro do intervalo (de, ate]
+function slCortes(escalas, de, ate) {
+  const porData = new Map();
+  for (let t = de - 3 * 86400000; t <= ate + 86400000; t += 86400000) {
+    const d = new Date(t - 3 * 3600000);
+    if (d.getUTCDay() === 0) { const data = d.toISOString().slice(0, 10); porData.set(data, slCorte(data)); }
+  }
+  (escalas || []).forEach(e => { const c = slCorte(e.data, e.obs); if (c) porData.set(e.data, c); });
+  return [...porData].map(([data, corte]) => ({ data, corte })).filter(c => c.corte > de && c.corte <= ate).sort((a, b) => a.corte - b.corte);
+}
+// ═══ SETLIST-SEGURA:FIM ═══
+
 function parseSongs(raw){
   if (!raw || raw.trim() === '' || raw.trim() === '___SETLIST_VAZIO___') return [];
 
@@ -4313,30 +5657,30 @@ function parseSongs(raw){
     const c=b.trim();if(!c)continue;
     const ls=c.split('\n');let title='Sem título',body=c;
     for(let i=0;i<ls.length;i++){
-      if(ls[i].trim()){title=ls[i].trim();body=ls.slice(i+1).join('\n').trim();break;}
+      if(ls[i].trim()){title=ls[i].trim();body=slAparar(ls.slice(i+1).join('\n'));break;}
     }
     // Metadados opcionais
     let artist='';
     const artistMatch=body.match(/^\[ARTIST:(.*?)\]\n?/m);
-    if(artistMatch){artist=artistMatch[1].trim();body=body.replace(/\[ARTIST:[^\]]*\]\n?/g,'').trim();}
+    if(artistMatch){artist=artistMatch[1].trim();body=slAparar(body.replace(/\[ARTIST:[^\]]*\]\n?/g,''));}
     let linkYT='';
     const ytMatch=body.match(/^\[LINK_YT:(.*?)\]\n?/m);
-    if(ytMatch){linkYT=ytMatch[1].trim();body=body.replace(/\[LINK_YT:[^\]]*\]\n?/g,'').trim();}
+    if(ytMatch){linkYT=ytMatch[1].trim();body=slAparar(body.replace(/\[LINK_YT:[^\]]*\]\n?/g,''));}
     let linkSP='';
     const spMatch=body.match(/^\[LINK_SP:(.*?)\]\n?/m);
-    if(spMatch){linkSP=spMatch[1].trim();body=body.replace(/\[LINK_SP:[^\]]*\]\n?/g,'').trim();}
+    if(spMatch){linkSP=spMatch[1].trim();body=slAparar(body.replace(/\[LINK_SP:[^\]]*\]\n?/g,''));}
     let tp = 0;
     const tpMatch = body.match(/^\[tp:(-?\d+)\]\n?/);
     if (tpMatch) { tp = parseInt(tpMatch[1]); body = body.replace(/^\[tp:-?\d+\]\n?/, ''); }
     let addedBy = '';
     const addedByMatch = body.match(/^\[addedBy:(.*?)\]\n?/m);
-    if (addedByMatch) { addedBy = addedByMatch[1].trim(); body = body.replace(/\[addedBy:[^\]]*\]\n?/g, '').trim(); }
+    if (addedByMatch) { addedBy = addedByMatch[1].trim(); body = slAparar(body.replace(/\[addedBy:[^\]]*\]\n?/g, '')); }
     let category = '';
     const categoryMatch = body.match(/^\[CATEGORY:(.*?)\]\n?/m);
-    if (categoryMatch) { category = categoryMatch[1].trim(); body = body.replace(/\[CATEGORY:[^\]]*\]\n?/g, '').trim(); }
+    if (categoryMatch) { category = categoryMatch[1].trim(); body = slAparar(body.replace(/\[CATEGORY:[^\]]*\]\n?/g, '')); }
     let letra = '';
     const letraMatch = body.match(/\[LETRA\]([\s\S]*?)\[\/LETRA\]/);
-    if (letraMatch) { letra = letraMatch[1].trim(); body = body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '').trim(); }
+    if (letraMatch) { letra = letraMatch[1].trim(); body = slAparar(body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '')); }
     const verified=/\(verificado\)/i.test(title);
     const cleanTitle=title.replace(/\s*\(verificado\)/i,'').trim();
     const key=firstChord(body);
@@ -4385,20 +5729,20 @@ function _extrairConteudoMusica(raw, titulo) {
     const c = b.trim(); if (!c) continue;
     const ls = c.split('\n'); let title = '', body = '';
     for (let i = 0; i < ls.length; i++) {
-      if (ls[i].trim()) { title = ls[i].trim(); body = ls.slice(i + 1).join('\n').trim(); break; }
+      if (ls[i].trim()) { title = ls[i].trim(); body = slAparar(ls.slice(i + 1).join('\n')); break; }
     }
     const cleanTitle = title.replace(/\s*\(verificado\)/i, '').trim();
     if (cleanTitle.toLowerCase() !== titulo.toLowerCase()) continue;
-    body = body.replace(/\[ARTIST:[^\]]*\]\n?/g, '').trim();
-    body = body.replace(/\[LINK_YT:[^\]]*\]\n?/g, '').trim();
-    body = body.replace(/\[LINK_SP:[^\]]*\]\n?/g, '').trim();
-    body = body.replace(/\[CATEGORY:[^\]]*\]\n?/g, '').trim();
-    body = body.replace(/\[addedBy:[^\]]*\]\n?/g, '').trim();
+    body = slAparar(body.replace(/\[ARTIST:[^\]]*\]\n?/g, ''));
+    body = slAparar(body.replace(/\[LINK_YT:[^\]]*\]\n?/g, ''));
+    body = slAparar(body.replace(/\[LINK_SP:[^\]]*\]\n?/g, ''));
+    body = slAparar(body.replace(/\[CATEGORY:[^\]]*\]\n?/g, ''));
+    body = slAparar(body.replace(/\[addedBy:[^\]]*\]\n?/g, ''));
     const tpMatch = body.match(/^\[tp:(-?\d+)\]\n?/);
     if (tpMatch) body = body.replace(/^\[tp:-?\d+\]\n?/, '');
     let letra = '';
     const letraMatch = body.match(/\[LETRA\]([\s\S]*?)\[\/LETRA\]/);
-    if (letraMatch) { letra = letraMatch[1].trim(); body = body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '').trim(); }
+    if (letraMatch) { letra = letraMatch[1].trim(); body = slAparar(body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/, '')); }
     return { content: body, letra };
   }
   return null;
@@ -4446,33 +5790,26 @@ async function iniciar(){
   _carregarSetlistAsync();
 }
 
-async function _carregarSetlistAsync() {
+// Só publica a setlist depois de ler a da semana: sem isso, adicionar pela Lista apagava as outras músicas
+let _setlistPronta = false;
+let _cargaSetlist = null;
+function _carregarSetlistAsync() {
+  if (!_cargaSetlist) _cargaSetlist = _lerSetlistDaSemana().finally(() => { _cargaSetlist = null; });
+  return _cargaSetlist;
+}
+async function _garantirSetlist() {
+  if (!_setlistPronta) await _carregarSetlistAsync();
+  if (!_setlistPronta) showToast('⚠️ Não consegui carregar a setlist. Tente de novo.', 'error');
+  return _setlistPronta;
+}
+
+async function _lerSetlistDaSemana() {
   const listEl = document.getElementById('song-list');
   if (listEl && !S.songs.length) {
     listEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;padding:60px;gap:12px;"><div class="btn-spinner" style="width:20px;height:20px;border-width:2px;border-color:rgba(52,211,153,.15);border-top-color:#34d399;"></div><span style="color:#555;font-size:13px;">Carregando...</span></div>';
   }
 
   let songs = null;
-
-  // Helper: aplica lógica de timestamp para decidir entre conteúdo remoto e cache local pendente
-  // Se o usuário fez uma mudança local mais recente que o Firestore, usa o cache local
-  function _resolverConteudoSetlist(content, fsTs) {
-    const localTs = parseInt(localStorage.getItem('cifrei_setlist_local_ts') || '0');
-    if (localTs > 0 && localTs > fsTs) {
-      const localRaw = _lerCacheSetlist();
-      if (localRaw) {
-        // Há mudança local mais recente — usa cache local e agenda republish
-        if (!_setlistRepublishDone) {
-          _setlistRepublishDone = true;
-          setTimeout(() => _publicarMudancaSetlist(), 3000);
-        }
-        return localRaw;
-      }
-    }
-    // Firestore está atualizado — limpa flag de pending
-    try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
-    return content;
-  }
 
   // 1. REST via proxy Netlify — mais confiável em Opera/Safari
   let rawContent = null;
@@ -4485,8 +5822,7 @@ async function _carregarSetlistAsync() {
       const data = await r.json();
       const content = data.fields?.setlistContent?.stringValue;
       if (content) {
-        const fsTs = parseInt(data.fields?.ts?.integerValue || data.fields?.ts?.doubleValue || '0');
-        rawContent = _resolverConteudoSetlist(content, fsTs);
+        rawContent = content;
         songs = parseSongs(rawContent);
       }
     }
@@ -4504,8 +5840,7 @@ async function _carregarSetlistAsync() {
         const data = await r.json();
         const content = data.fields?.setlistContent?.stringValue;
         if (content) {
-          const fsTs = parseInt(data.fields?.ts?.integerValue || data.fields?.ts?.doubleValue || '0');
-          rawContent = _resolverConteudoSetlist(content, fsTs);
+          rawContent = content;
           songs = parseSongs(rawContent);
         }
       }
@@ -4545,8 +5880,14 @@ async function _carregarSetlistAsync() {
     _salvarCacheSetlist(rawContent);
   }
 
-  S.songs = songs || [];
-  _aplicarTomPreferencias(S.songs);
+  if (songs !== null) {
+    if (!_setlistPronta) {
+      _aplicarTomPreferencias(songs);
+      S.songs = songs; _setlistPronta = true;
+      _slBase = _serializarSetlist(songs);
+      _slRetomarPendente();
+    } else if (rawContent !== null) _aplicarSetlistRemota(rawContent);
+  } else if (!_setlistPronta) S.songs = [];
   renderList();
   document.getElementById('nav-cnt').textContent = S.songs.length;
 
@@ -4609,40 +5950,17 @@ function handleRefresh() {
 
 async function recarregar(voltarPara) {
   try {
-    const oldTp = {};
-    S.songs.forEach(s => oldTp[s.title] = s.tp);
-
     // Firebase é a fonte de verdade — tem setlist com cifras editadas
-    let songsDoFirebase = null;
+    let raw = null;
     if (fbDb && window._fbDoc && window._fbGetDoc) {
       try {
         const snap = await window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'));
-        if (snap.exists() && snap.data().setlistContent) {
-          songsDoFirebase = parseSongs(snap.data().setlistContent);
-        }
+        if (snap.exists() && typeof snap.data().setlistContent === 'string') raw = snap.data().setlistContent;
       } catch(e) {}
     }
-    if (!songsDoFirebase) {
-      const txt = await fetchTxt(GIST_ID_SETLIST);
-      songsDoFirebase = parseSongs(txt);
-    }
-
-    // Restaura transposes e complementa apenas campos ausentes
-    songsDoFirebase.forEach(s => {
-      if (oldTp[s.title] !== undefined) s.tp = oldTp[s.title];
-      const orig = S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase());
-      if (orig) {
-        if (!s.content && orig.content) s.content = orig.content;
-        if (!s.letra   && orig.letra)   s.letra   = orig.letra;
-        if (!s.artist  && orig.artist)  s.artist  = orig.artist;
-        if (!s.linkYT  && orig.linkYT)  s.linkYT  = orig.linkYT;
-        if (!s.linkSP  && orig.linkSP)  s.linkSP  = orig.linkSP;
-        if (orig.verified) s.verified = orig.verified;
-      }
-    });
-
-    S.songs = songsDoFirebase;
-    _aplicarTomPreferencias(S.songs);
+    if (raw === null) raw = await fetchTxt(GIST_ID_SETLIST);
+    _aplicarSetlistRemota(raw);
+    _enriquecerSetlistComLetras();
     renderList();
     document.getElementById('nav-cnt').textContent = S.songs.length;
     if (voltarPara && voltarPara !== 'list') showView(voltarPara);
@@ -5049,7 +6367,7 @@ function renderBanco(list, reset) {
     el.onclick = () => abrirPreview(s.title);
     el.innerHTML = `
       <div class="banco-info">
-        <div class="banco-title">${esc(s.title)}${s.verified ? VERIFIED_SVG : ''}</div>
+        <div class="banco-title">${esc(s.title)}${_seloVerificado(s, s.verified)}</div>
         <div class="banco-meta">
           ${s.artist ? `<span class="banco-key">${esc(s.artist)}</span>` : ''}
           ${s.artist && tagHtml ? '<span style="color:var(--bg4);font-size:10px;">·</span>' : ''}
@@ -5210,6 +6528,7 @@ function _trocarSetlist(novas) {
   const noTelao = lt ? S.songs[lt.songIdx] : null;
   const extras = S.songs.filter(x => x._fromBanco); // músicas só do Transmissor
   S.songs = novas || [];
+  _setlistPronta = true;
   extras.forEach(e => { if (!S.songs.some(x => x.title === e.title)) S.songs.push(e); });
   if (aberta) {
     const i = S.songs.findIndex(x => x.title === aberta.title);
@@ -5220,87 +6539,106 @@ function _trocarSetlist(novas) {
   if (document.getElementById('lctrl-overlay')?.classList.contains('open')) _ltRenderSongs();
 }
 
-async function _publicarMudancaSetlist() {
-  // Constrói o conteúdo ANTES de esperar Firebase — garante que temos dados para salvar
-  const localTs = Date.now();
-  const lista = S.songs.filter(s => !s._fromBanco);
-  if (!S._bancoRaw && lista.some(s => !s.content)) {
+// ── LISTA COMPARTILHADA: o que este aparelho leu, o que ele tirou e o que falta enviar ──
+let _slBase = '';
+const _slRemovidas = new Set();
+const SL_PENDENTE = 'cifrei_setlist_pendente';
+let _slFila = Promise.resolve();
+let _slReenvio = null;
+
+// Mesma escrita para o que veio do servidor e para o que está na tela: assim só muda o que você mudou
+function _serializarSetlist(lista) {
+  return slEscrever(lista.filter(s => !s._fromBanco).map(s => {
+    const orig = S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase());
+    let content = s.content || orig?.content;
+    if (!content && S._bancoRaw) content = _extrairConteudoMusica(S._bancoRaw, s.title)?.content;
+    if (content && !s.content) s.content = content;
+    if (orig?.verified) s.verified = true;
+    return slBloco({ titulo: s.title, verified: !!s.verified, artist: s.artist || '', linkYT: s.linkYT || '', linkSP: s.linkSP || '',
+      tp: s.tp || 0, addedBy: s.addedBy || '', category: s.category || '', content: content || '', letra: (s.letra || orig?.letra || '').trim() });
+  }));
+}
+
+function _slGuardarPendente() {
+  try {
+    const local = _serializarSetlist(S.songs);
+    _salvarCacheSetlist(local);
+    if (local === _slBase && !_slRemovidas.size) localStorage.removeItem(SL_PENDENTE);
+    else localStorage.setItem(SL_PENDENTE, JSON.stringify({ base: _slBase, local, removidas: [..._slRemovidas] }));
+  } catch(e) { console.warn('[setlist] pendente:', e.message); }
+}
+
+// Recebe a lista do servidor sem perder o que ainda não foi enviado
+function _aplicarSetlistRemota(raw, base = _slBase) {
+  const remotas = parseSongs(raw);
+  _aplicarTomPreferencias(remotas);
+  const novaBase = _serializarSetlist(remotas);
+  const local = _serializarSetlist(S.songs);
+  const final = base ? slMesclar({ base, local, remoto: novaBase, removidas: [..._slRemovidas] }) : novaBase;
+  _slBase = novaBase;
+  _setlistPronta = true;
+  _salvarCacheSetlist(raw);
+  if (slEscrever(slLer(final).map(slBloco)) === slEscrever(slLer(local).map(slBloco))) return false; // nada novo na tela
+  _trocarSetlist(final === novaBase ? remotas : parseSongs(final));
+  return true;
+}
+
+function _slRedesenhar() {
+  const cnt = document.getElementById('nav-cnt');
+  if (cnt) cnt.textContent = S.songs.length || '';
+  if (document.getElementById('view-list')?.classList.contains('active')) renderList();
+  if (document.getElementById('view-sono')?.classList.contains('active')) _renderSonoSetlist?.();
+}
+
+// Mudança que ficou sem enviar (sem internet, app fechado na hora): retoma por cima do servidor
+function _slRetomarPendente() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(SL_PENDENTE) || 'null'); } catch(e) {}
+  try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
+  if (!p || typeof p.local !== 'string') return;
+  (p.removidas || []).forEach(id => _slRemovidas.add(id));
+  const juntado = slMesclar({ base: p.base, local: p.local, remoto: _slBase, removidas: p.removidas });
+  if (juntado !== _slBase) { S.songs = parseSongs(juntado); _publicarMudancaSetlist(); }
+  else { _slRemovidas.clear(); try { localStorage.removeItem(SL_PENDENTE); } catch(e) {} }
+}
+
+async function _slEnviar() {
+  if (!S._bancoRaw && S.songs.some(s => !s._fromBanco && !s.content)) {
     try { S._bancoRaw = await _buscarBancoAtual(); } catch(e) {}
   }
-  const conteudo = lista.map(s => {
-    const metaTags = [s.artist && `[ARTIST:${s.artist}]`, s.linkYT && `[LINK_YT:${s.linkYT}]`,
-      s.linkSP && `[LINK_SP:${s.linkSP}]`].filter(Boolean).map(t => t + '\n').join('');
-    const catTag = s.category ? `[CATEGORY:${s.category}]\n` : '';
-    const tpTag = s.tp && s.tp !== 0 ? `[tp:${s.tp}]\n` : '';
-
-    // verified: usa o do objeto OU consulta o banco como fallback
-    const isVerified = s.verified ||
-      S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase())?.verified ||
-      false;
-    const title = isVerified ? `${s.title} (verificado)` : s.title;
-    // Mantém verified no objeto para renderização imediata
-    if (isVerified && !s.verified) s.verified = true;
-
-    // Garante content — busca no banco ou no raw se não carregado ainda
-    let content = s.content;
-    if (!content) {
-      const orig = S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase());
-      if (orig?.content) content = orig.content;
-    }
-    if (!content && S._bancoRaw) {
-      const dados = _extrairConteudoMusica(S._bancoRaw, s.title);
-      if (dados?.content) { content = dados.content; s.content = content; }
-    }
-    if (!content) content = '(cifra pendente)';
-
-    // Garante letra
-    let letra = s.letra;
-    if (!letra) {
-      const orig = S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase());
-      if (orig?.letra) letra = orig.letra;
-    }
-
-    const addedByTag = s.addedBy ? `[addedBy:${s.addedBy}]\n` : '';
-    const letraBlock = letra?.trim() ? `\n[LETRA]\n${letra.trim()}\n[/LETRA]` : '';
-    return `${title}\n${metaTags}${tpTag}${addedByTag}${catTag}${content}${letraBlock}\n\n--END--`;
-  }).join('\n') || '___SETLIST_VAZIO___';
-
-  // SEMPRE persiste localmente PRIMEIRO — garante que F5 reflita a mudança mesmo se Firebase falhar
-  _salvarCacheSetlist(conteudo);
-  try { localStorage.setItem('cifrei_setlist_local_ts', String(localTs)); } catch(e) {}
-
-  // Aguarda Firebase (até 3s)
-  if (!fbDb) {
-    let t = 0;
-    while (!fbDb && t++ < 6) await new Promise(r => setTimeout(r, 500));
-    if (!fbDb) { _gravarNoGist(conteudo); return; } // tenta Gist mesmo sem Firebase
+  const base = _slBase, local = _serializarSetlist(S.songs), removidas = [..._slRemovidas];
+  if (local === base && !removidas.length) return;
+  for (let t = 0; (!fbDb || !window._fbTransacao) && t < 12; t++) await new Promise(r => setTimeout(r, 500));
+  let final;
+  try {
+    if (!fbDb || !window._fbTransacao) throw new Error('sem Firebase');
+    final = await slGravar(fbDb, { base, local, removidas }, fbUser?.uid);
+  } catch(e) {
+    console.warn('[setlist] não enviado:', e.message);
+    showToast('📴 Sem conexão: a mudança está guardada neste aparelho e vai ser enviada');
+    clearTimeout(_slReenvio);
+    _slReenvio = setTimeout(() => _publicarMudancaSetlist(), 20000);
+    return;
   }
-
-  // 1. Firebase PRIMEIRO — mais rápido e é o que o F5 lê
-  if (window._fbDoc && window._fbSetDoc) {
-    try {
-      await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'), {
-        setlistContent: conteudo, autor: fbUser?.uid, ts: localTs
-      });
-      await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_sync'), {
-        setlistContent: conteudo, autor: fbUser?.uid, ts: localTs
-      });
-      // Firebase sincronizado — remove flag de pending local
-      try { localStorage.removeItem('cifrei_setlist_local_ts'); } catch(e) {}
-    } catch(e) { console.warn('Firebase setlist:', e.message); }
-  }
-
-  // 2. Gist em background — fonte permanente (não bloqueia o retorno)
-  _gravarNoGist(conteudo);
+  removidas.forEach(id => _slRemovidas.delete(id));
+  if (_aplicarSetlistRemota(final, local)) _slRedesenhar();
+  _slGuardarPendente();
+  _gravarNoGist(final); // cópia reserva
 }
+
+function _publicarMudancaSetlist() {
+  if (!_setlistPronta) { console.warn('[setlist] ainda não carregada: nada publicado'); return Promise.resolve(); }
+  _slGuardarPendente(); // na hora, antes de qualquer espera
+  _slFila = _slFila.then(_slEnviar, _slEnviar);
+  return _slFila;
+}
+window.addEventListener('online', () => { if (localStorage.getItem(SL_PENDENTE)) _publicarMudancaSetlist(); });
 
 async function adicionarAoSetlist(title){
   const song=S.banco.find(s=>s.title===title);
   if(!song)return;
+  if (!(await _garantirSetlist())) return;
   if(S.songs.some(s=>s.title===title)){showToast('Já está no setlist!');return;}
-
-  // Snapshot antes de awaits — protege S.songs de reset remoto durante carregamento
-  const _snapSongs = [...S.songs];
 
   // Garante content antes de adicionar
   if (!song.content) {
@@ -5319,17 +6657,14 @@ async function adicionarAoSetlist(title){
   }
 
   const _quemAdicionou = (localStorage.getItem('cifrei_username') || '').trim();
-  // Restaura snapshot incondicionalmente — qualquer update remoto durante o await é ignorado;
-  // o listener receberá nossa publicação logo em seguida e sincronizará corretamente.
-  S.songs = [..._snapSongs];
-  if (!S.songs.some(s => s.title === title)) {
-    S.songs.push({...song, addedBy: _quemAdicionou || undefined});
-  }
+  if (S.songs.some(s => slId(s.title) === slId(title))) return;
+  _slRemovidas.delete(slId(title));
+  S.songs.push({...song, addedBy: _quemAdicionou || undefined});
   renderList();
   document.getElementById('nav-cnt').textContent=S.songs.length;
   renderBanco(S.bancoFiltrado);
-  await _publicarMudancaSetlist();
   showToast('Adicionado ao setlist ✓');
+  await _publicarMudancaSetlist();
   try {
     var _tgDev2 = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Desktop';
     fetch('/.netlify/functions/notify-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: _quemAdicionou || 'Desconhecido', funcao: '🎵 adicionou ao setlist: ' + title, dispositivo: _tgDev2 }) }).catch(function(){});
@@ -5375,12 +6710,15 @@ async function abrirPreview(title) {
   renderReader();
 }
 
-function addPreviewToSetlist() {
-  if(!S.preview) return;
-  const jaNoSetlist = S.songs.some(s => s.title === S.preview.title);
+async function addPreviewToSetlist() {
+  const previa = S.preview;
+  if(!previa) return;
+  if (!(await _garantirSetlist())) return;
+  const jaNoSetlist = S.songs.some(s => s.title === previa.title);
   if (jaNoSetlist) { showToast('Já está no setlist!'); return; }
   const _quemAdicionou = (localStorage.getItem('cifrei_username') || '').trim();
-  S.songs.push({...S.preview, addedBy: _quemAdicionou || undefined});
+  _slRemovidas.delete(slId(previa.title));
+  S.songs.push({...previa, addedBy: _quemAdicionou || undefined});
   renderList();
   document.getElementById('nav-cnt').textContent = S.songs.length;
   renderBanco(S.bancoFiltrado);
@@ -5983,7 +7321,7 @@ function buildSongItem(s, globalIdx) {
       <div style="display:flex;align-items:center;flex:1;min-width:0;">
         <div class="song-num">${globalIdx+1}</div>
         <div class="song-info">
-          <div class="song-title">${esc(s.title)}${(s.verified || S.banco.find(b=>b.title.toLowerCase()===s.title.toLowerCase())?.verified) ? VERIFIED_SVG : ''}</div>
+          <div class="song-title">${esc(s.title)}${_seloVerificado(s, s.verified || S.banco.find(b=>b.title.toLowerCase()===s.title.toLowerCase())?.verified)}</div>
           ${s.artist ? `<div style="font-size:12px;color:rgba(170,200,185,.82);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;font-weight:500;">${esc(s.artist)}</div>` : ''}
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;">
             <span class="song-key">Tom: ${tomDisplay}${s.tp&&s.tp!==0?` <span style="color:var(--faint);font-size:10px;">(${s.tp>0?'+':''}${s.tp})</span>`:''}</span>
@@ -6054,6 +7392,7 @@ function moveSong(i, d){
 function removeSong(i){
   const nome = S.songs[i]?.title || 'esta música';
   if (!confirm(`Remover "${nome}" do setlist?`)) return;
+  _slRemovidas.add(slId(S.songs[i].title));
   S.songs.splice(i,1);
   renderList();
   document.getElementById('nav-cnt').textContent=S.songs.length;
@@ -6099,7 +7438,7 @@ function filtrarBancoParaSetlist(q) {
     item.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--bg3);border-radius:10px;cursor:pointer;transition:border-color .15s;';
     item.innerHTML = `
       <div style="flex:1;min-width:0;">
-        <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title)}${s.verified?VERIFIED_SVG:''}</div>
+        <div style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.title)}${_seloVerificado(s, s.verified)}</div>
         <div style="font-size:11px;color:var(--faint);">Tom: ${esc(s.key)}</div>
       </div>
       <div style="background:var(--green);border-radius:7px;padding:5px 11px;color:#000;font-weight:800;font-size:12px;white-space:nowrap;">+ Add</div>`;
@@ -6351,7 +7690,8 @@ async function atualizarSalaComLetra(songIdx, letra) {
   try {
     _ignorarProxUpdate = true;
     await setDoc(doc(fbDb, 'salas_shared', _salaAtualId), {
-      songIdx, tp: S.tp, conteudoLetra: letra, ts: Date.now(), autor: fbUser.uid
+      songIdx, tp: S.tp, conteudoLetra: letra, ts: Date.now(), autor: fbUser.uid,
+      titulo: S.songs[songIdx]?.title || '', letraTitulo: S.songs[songIdx]?.title || '', letraTs: Date.now()
     }, { merge: true });
     setTimeout(() => { _ignorarProxUpdate = false; }, 400);
   } catch(e) { _ignorarProxUpdate = false; }
@@ -6733,7 +8073,8 @@ function renderReader(){
   document.getElementById('r-key').textContent=s.key;
   const titleEl = document.getElementById('r-title');
   const isVerified = s.verified || S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase())?.verified;
-  titleEl.innerHTML = esc(s.title) + (isVerified ? ' ' + VERIFIED_SVG : '');
+  const seloV = _seloVerificado(s, isVerified);
+  titleEl.innerHTML = esc(s.title) + (seloV ? ' ' + seloV : '');
   _atualizarBtnModo();
 
   // Aplica permissões nos botões de edição
@@ -6753,6 +8094,68 @@ function renderReader(){
     if (_modoVocal) renderLetra(sAtual?.letra || sAtual?.content || '');
     else renderCifra(sAtual?.content || '');
   }
+}
+
+// ── REFRÃO ───────────────────────────────────────────────────────────────────
+// Acha as linhas do refrão: pela marca [Refrão] (a palavra não aparece) ou,
+// sem marca, pelos trechos que se repetem na letra. Na dúvida, não destaca nada.
+const _RE_MARCA_REFRAO = /^\s*[\[(]?\s*(?:refr[ãa]o|coro|estribilho)\s*(?:\(?\d\s*x\)?|x\s*\d)?\s*[\])]?\s*:?\s*$/i;
+const _RE_MARCA_SECAO = /^\s*(?:\[\s*(?:intro|final|finalizar|ponte|solo|verso|estrofe|interl[uú]dio|parte|primeira|segunda|voltar|muda)[^\]]*\].*|\[[^\]]*\]|(?:intro|verso|estrofe|ponte|solo|final|primeira parte|segunda parte)\b[\s\d:x()]*)\s*$/i;
+function _normLetra(l) { return String(l || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+
+function acharRefrao(linhas, letra, ehAcorde) {
+  const refrao = new Set(), esconder = new Set();
+  const ehLetra = l => l.trim() && !ehAcorde(l) && !_RE_MARCA_SECAO.test(l) && !_RE_MARCA_REFRAO.test(l);
+
+  // 1. marcado na cifra
+  for (let i = 0; i < linhas.length; i++) {
+    if (!_RE_MARCA_REFRAO.test(linhas[i])) continue;
+    let j = i + 1, achou = false;
+    for (; j < linhas.length; j++) {
+      const l = linhas[j];
+      if (_RE_MARCA_SECAO.test(l) || _RE_MARCA_REFRAO.test(l)) break;
+      if (!l.trim()) { if (achou) break; continue; }
+      refrao.add(j);
+      if (ehLetra(l)) achou = true;
+    }
+    if (achou) esconder.add(i); // "Refrão" solto, só indicando repetição, continua visível
+    else for (let k = i + 1; k < j; k++) refrao.delete(k);
+  }
+  if (esconder.size) return { refrao, esconder };
+
+  // 2. pela repetição na letra
+  const fonte = String(letra || '').trim() ? String(letra).split('\n') : linhas.filter(ehLetra);
+  const L = fonte.filter(l => !ehAcorde(l)).map(_normLetra).filter(x => x.length >= 6);
+  if (L.length < 4) return { refrao, esconder };
+  const onde = new Map();
+  for (let i = 0; i + 1 < L.length; i++) {
+    if (L[i] === L[i + 1]) continue; // linha cantada duas vezes seguidas não é refrão
+    const par = L[i] + '|' + L[i + 1];
+    const pos = onde.get(par) || [];
+    if (!pos.length || i - pos[pos.length - 1] >= 2) pos.push(i);
+    onde.set(par, pos);
+  }
+  const marcadas = new Array(L.length).fill(false);
+  onde.forEach(pos => { if (pos.length > 1) pos.forEach(i => { marcadas[i] = marcadas[i + 1] = true; }); });
+  const blocos = [];
+  for (let i = 0; i < L.length; i++) if (marcadas[i]) { if (i && marcadas[i - 1]) blocos[blocos.length - 1].push(i); else blocos.push([i]); }
+  if (!blocos.length) return { refrao, esconder };
+  // Se a 1ª estrofe também se repete, o refrão é o outro trecho
+  let escolhidos = blocos.filter(b => !b.includes(0));
+  if (!escolhidos.length) escolhidos = blocos;
+  let coro = new Set(escolhidos.flatMap(b => b.map(i => L[i])));
+  const distintas = new Set(L).size;
+  if (coro.size > 12 || coro.size / distintas > 0.6) return { refrao, esconder };
+
+  // leva para a cifra: pelo menos 2 linhas de letra seguidas
+  let seq = [];
+  const fechar = () => { if (seq.length >= 2) seq.forEach(i => refrao.add(i)); seq = []; };
+  linhas.forEach((l, i) => {
+    if (!ehLetra(l)) return;
+    if (coro.has(_normLetra(l))) seq.push(i); else fechar();
+  });
+  fechar();
+  return { refrao, esconder };
 }
 
 function renderCifra(content){
@@ -6780,9 +8183,12 @@ function renderCifra(content){
     return dl;
   }
   const lines=content.replace(/[\u200b-\u200d\u2060\ufeff]/g,'').replace(/♯/g,'#').replace(/♭/g,'b').split('\n');
+  const {refrao,esconder}=acharRefrao(lines,(S.preview||S.songs[S.idx])?.letra,isChord);
   for(let i=0;i<lines.length;i++){
+    if(esconder.has(i))continue;
     const line=lines[i];
     if(isChord(line)){
+      const ini=i;
       const grp=document.createElement('div');grp.className='cg';
       const d=document.createElement('div');
       d.className='chord-line';d.style.color=S.color;
@@ -6800,10 +8206,13 @@ function renderCifra(content){
       });
       grp.appendChild(d);
       // Consume the following lyric line into the same group (keeps chord-lyric alignment when scaled)
-      if(i+1<lines.length&&!isChord(lines[i+1])){grp.appendChild(_mkLyric(lines[++i]));}
+      if(i+1<lines.length&&!isChord(lines[i+1])&&!esconder.has(i+1)){grp.appendChild(_mkLyric(lines[++i]));}
+      if(refrao.has(ini)||refrao.has(i))grp.classList.add('refrao');
       c.appendChild(grp);
     }else{
-      c.appendChild(_mkLyric(line));
+      const el=_mkLyric(line);
+      if(refrao.has(i))el.classList.add('refrao');
+      c.appendChild(el);
     }
   }
   // Proportionally scale groups that overflow the container width (mobile)
@@ -6888,7 +8297,8 @@ function salvarTomAtual() {
 }
 
 async function _salvarTomNoBanco(s) {
-  if (S.tp === 0) return; // sem transposição, nada a fazer
+  const delta = S.tp; // guarda agora: trocar de música durante a espera mudava o valor
+  if (delta === 0) return; // sem transposição, nada a fazer
   if (!S.bancoCarregado) await _carregarBancoSilencioso();
   try { S._bancoRaw = await _buscarBancoAtual(); }
   catch(e) { console.warn('[tom] banco:', e.message); showToast('⚠️ Sem conexão com o banco — tom não salvo', 'error'); return; }
@@ -6902,10 +8312,10 @@ async function _salvarTomNoBanco(s) {
   // Transpõe cada linha da cifra
   const contentTransposto = (orig.content || s.content || '')
     .split('\n')
-    .map(line => isChord(line) ? transpLinha(line, S.tp) : line)
+    .map(line => isChord(line) ? transpLinha(line, delta) : line)
     .join('\n');
 
-  const tomReal = _transporTom(firstChord(orig.content || s.content) || s.key || 'G', S.tp);
+  const tomReal = _transporTom(firstChord(orig.content || s.content) || s.key || 'G', delta);
 
   // Atualiza em memória
   orig.content = contentTransposto;
@@ -6920,9 +8330,14 @@ async function _salvarTomNoBanco(s) {
 
   if (ok) {
     // Atualiza exibição com tp=0 (cifra já transposta)
-    S.tp = 0;
-    document.getElementById('tp-val').textContent = '+0';
-    renderCifra(contentTransposto);
+    _salvarTomPreferencia(s.title, 0); // senão o aparelho transpunha de novo por cima
+    const naLista = S.songs.find(x => slId(x.title) === slId(s.title));
+    if (naLista) { naLista.content = contentTransposto; naLista.key = tomReal; naLista.tp = 0; _publicarMudancaSetlist(); }
+    if (slId((S.preview || S.songs[S.idx])?.title) === slId(s.title)) {
+      S.tp = 0;
+      document.getElementById('tp-val').textContent = '+0';
+      renderCifra(contentTransposto);
+    }
     showToast(`Tom salvo: ${tomReal} ✓`);
     _registrarAtividadeSetlist(`alterou tom de "${s.title}" para ${tomReal}`, true);
     // Invalida cache do banco para outros músicos pegarem na hora
@@ -7699,6 +9114,12 @@ function fecharPopupChamados() {
   if (p) p.style.display = 'none';
 }
 
+// Chamado enviado: fecha a janela e os controles, o músico volta direto para a cifra
+function _voltarParaCifra() {
+  fecharPopupChamados();
+  if (S.fabOpen) toggleFab();
+}
+
 async function enviarChamado(id) {
   if (!fbDb || !window._fbDoc || !window._fbSetDoc) return;
   const config = await getChamadosConfig();
@@ -7711,7 +9132,7 @@ async function enviarChamado(id) {
       id: docId, itemId: id, texto: item.texto, icone: item.icone,
       cor: item.cor, remetente: nome, ts: Date.now(), atendido: false
     }));
-    fecharPopupChamados();
+    _voltarParaCifra();
     showToast('Chamado enviado! Aguarde o sonoplasta 🎚️');
     _escutarRespostaChamado(docId, item.texto);
   } catch(e) { showToast('Erro ao enviar chamado', 'error'); }
@@ -7752,7 +9173,7 @@ async function enviarChamadoPersonalizado() {
       remetente: meuNome, ts: Date.now(), atendido: false,
       expiresAt: Date.now() + 2 * 60 * 60 * 1000
     }));
-    fecharPopupChamados();
+    _voltarParaCifra();
     showToast('Chamado enviado! Aguarde o sonoplasta 🎚️');
     _escutarRespostaChamado(docId, texto);
   } catch(e) { showToast('Erro ao enviar: ' + e.message, 'error'); }
@@ -8495,7 +9916,10 @@ function renderLetra(texto) {
     return;
   }
   // Renderiza letra: sem acordes, formatação limpa
-  texto.split('\n').forEach(line => {
+  const linhas = texto.split('\n');
+  const { refrao, esconder } = acharRefrao(linhas, texto, isChord);
+  linhas.forEach((line, i) => {
+    if (esconder.has(i)) return;
     const d = document.createElement('div');
     const trimmed = line.trim();
     if (!trimmed) {
@@ -8509,6 +9933,7 @@ function renderLetra(texto) {
       d.style.lineHeight = (1.2 * S.spacingM) + '';
       d.textContent = line;
     }
+    if (refrao.has(i)) d.classList.add('refrao');
     c.appendChild(d);
   });
 }
@@ -8815,6 +10240,20 @@ async function _renderEscalaView(escalas) {
   const idxProxima  = _deckEscalas.findIndex(e => e.data === dataProxima);
   _deckIdx = idxProxima >= 0 ? idxProxima : _deckEscalas.length - 1;
 
+  // Se a tela do repertório ainda não foi aberta, a lista não está carregada:
+  // lê a do servidor só para mostrar aqui (não grava nada)
+  let listaSemana = S.songs || [];
+  if (!_setlistPronta) {
+    let raw = '';
+    try {
+      const snap = await _comPrazo(window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico')), 4000);
+      raw = snap.exists() ? (snap.data().setlistContent || '') : '';
+    } catch (_) {
+      raw = localStorage.getItem('cifrei_setlist_raw') || '';
+    }
+    listaSemana = _setlistPronta ? (S.songs || []) : slLer(raw).map(m => ({ title: m.titulo }));
+  }
+
   // Vincula repertório a cada escala
   _deckEscalas.forEach(e => {
     const isPast     = e.data < hoje;
@@ -8826,7 +10265,7 @@ async function _renderEscalaView(escalas) {
     if (isProxima) {
       // Próxima: sempre setlist atual (mesmo que vazio)
       e._musicas = [];
-      e._setlistAtual = S.songs || [];
+      e._setlistAtual = listaSemana;
     } else if (isPast) {
       // Passadas: histórico registrado
       e._musicas = historicoMap[e.data] || [];
@@ -9214,6 +10653,8 @@ console.log('[cifrei] Módulo carregado OK');
   });
 })();
 
+// design novo: dados que a tela inicial mostra (somente leitura)
+window._d2Dados = () => ({ pronta: _setlistPronta, musicas: S.songs.length, limite: _limiteManha, db: fbDb, contar: t => slLer(t).length });
 Object.assign(window, {
   iniciar, abrirBanco, handleRefresh, voltarLista, voltarHome, moveSong, openSong, removeSong,
   toggleEditMode, leaveReader, navSong, adjTranspose, adjFont, adjSpacing, adjSpeed,
@@ -9844,7 +11285,7 @@ async function _renderNotasPad() {
     return;
   }
 
-  label.textContent = `Nota — ${disponiveis.length} tom${disponiveis.length !== 1 ? 's' : ''} disponível${disponiveis.length !== 1 ? 'is' : ''}`;
+  label.textContent = `Nota — ${disponiveis.length} tom${disponiveis.length !== 1 ? 's' : ''} ${disponiveis.length !== 1 ? 'disponíveis' : 'disponível'}`;
   // Ajusta colunas conforme quantidade
   const cols = disponiveis.length <= 4 ? disponiveis.length : disponiveis.length <= 6 ? 3 : 4;
   grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
