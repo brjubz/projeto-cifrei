@@ -6142,7 +6142,7 @@ function confirmarTomSetlist() {
 }
 
 // ── REGISTRO DE ATIVIDADE DO SETLIST NO ADM ───────────────────────────────────
-async function _registrarAtividadeSetlist(descricao) {
+async function _registrarAtividadeSetlist(descricao, silencioso) {
   const user = localStorage.getItem('cifrei_username') || 'Músico';
   const msg = `<strong>${esc(user)}</strong> ${descricao}`;
   if (fbDb && window._fbSetDoc && window._fbDoc) {
@@ -6159,7 +6159,7 @@ async function _registrarAtividadeSetlist(descricao) {
       });
     } catch(e) {}
   }
-  showToast(`Setlist atualizado ✓`);
+  if (!silencioso) showToast(`Setlist atualizado ✓`);
 }
 
 async function _registrarAtividadeFirestore(descricao, nomeUsuario) {
@@ -6315,35 +6315,51 @@ async function atualizarSalaComLetra(songIdx, letra) {
 // Serializa o banco completo — usa conteúdo carregado ou extrai do raw original
 // Atualiza cirurgicamente uma música no S._bancoRaw sem reprocessar tudo
 function _atualizarBancoRaw(titulo, content, letra, key, verified) {
-  if (!S._bancoRaw) return;
+  if (!S._bancoRaw) return false;
+  let achou = false;
   const blocks = S._bancoRaw.split('--END--');
   const novosBlocks = blocks.map(b => {
-    const c = b.trim(); if (!c) return b;
+    const c = b.trim(); if (!c || achou) return b; // só a primeira: homônimas ficam intactas
     const primeiraLinha = c.split('\n').find(l => l.trim());
     if (!primeiraLinha) return b;
     const tituloBloco = primeiraLinha.trim().replace(/\s*\(verificado\)/i, '').trim();
     if (tituloBloco.toLowerCase() !== titulo.toLowerCase()) return b;
+    achou = true;
 
-    // Extrai metadados existentes para preservar artista/links
-    const artistMatch = c.match(/^\[ARTIST:(.*?)\]$/m);
-    const ytMatch     = c.match(/^\[LINK_YT:(.*?)\]$/m);
-    const spMatch     = c.match(/^\[LINK_SP:(.*?)\]$/m);
-    const artist  = artistMatch ? artistMatch[1].trim() : '';
-    const linkYT  = ytMatch     ? ytMatch[1].trim()     : '';
-    const linkSP  = spMatch     ? spMatch[1].trim()     : '';
-
-    // Reconstrói o bloco preservando todos os campos
+    // Preserva todos os metadados do bloco (artista, links, categoria, quem adicionou)
+    const metaTags = (c.replace(/\r/g, '').match(/^\[(?:ARTIST|LINK_YT|LINK_SP|CATEGORY|addedBy):.*\]$/gm) || []).join('\n');
     const titleStr   = verified ? `${titulo} (verificado)` : titulo;
-    const metaTags   = [
-      artist ? `[ARTIST:${artist}]` : '',
-      linkYT ? `[LINK_YT:${linkYT}]` : '',
-      linkSP ? `[LINK_SP:${linkSP}]` : '',
-    ].filter(Boolean).join('\n');
     const metaBlock  = metaTags ? `\n${metaTags}` : '';
     const letraBlock = letra?.trim() ? `\n\n[LETRA]\n${letra.trim()}\n[/LETRA]` : '';
     return `\n\n${titleStr}${metaBlock}\n\n${content}${letraBlock}\n\n`;
   });
   S._bancoRaw = novosBlocks.join('--END--');
+  return achou;
+}
+
+// Todas as chamadas à API do Gist passam por aqui
+function _gistApi(id, init = {}) {
+  return fetch(`https://api.github.com/gists/${id}`, {
+    ...init, cache: 'no-store',
+    headers: { Authorization: `token ${_getGistToken()}`, ...(init.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+}
+
+// Banco mais novo direto da API: o link "raw" passa por cache e devolve versão velha,
+// e gravar em cima dela desfazia edições recentes.
+async function _buscarBancoAtual() {
+  const res = await _gistApi(GIST_ID_BANCO);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const arq = Object.values((await res.json()).files || {})[0];
+  if (!arq) throw new Error('banco vazio');
+  let txt = arq.content;
+  if (arq.truncated || !txt) { // acima de 1 MB a API corta: raw_url aponta a revisão exata
+    const r = await fetch(arq.raw_url);
+    if (!r.ok) throw new Error('raw HTTP ' + r.status);
+    txt = await r.text();
+  }
+  if (!txt || txt.split('--END--').length < 2) throw new Error('banco inválido');
+  return txt;
 }
 
 function _bancotoRaw() {
@@ -6370,16 +6386,14 @@ async function _gravarBancoNoGist() {
     }
 
     // Descobre nome do arquivo
-    const meta = await fetch(`https://api.github.com/gists/${GIST_ID_BANCO}`,
-      { headers: { Authorization: `token ${token}` } });
+    const meta = await _gistApi(GIST_ID_BANCO);
     if (!meta.ok) throw new Error(`GET Gist falhou: HTTP ${meta.status}`);
     const data = await meta.json();
     const filename = Object.keys(data.files || {})[0] || 'banco.txt';
 
     // Grava
-    const patch = await fetch(`https://api.github.com/gists/${GIST_ID_BANCO}`, {
+    const patch = await _gistApi(GIST_ID_BANCO, {
       method: 'PATCH',
-      headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ files: { [filename]: { content: raw } } })
     });
     if (!patch.ok) {
@@ -6398,9 +6412,9 @@ async function _gravarBancoNoGist() {
 }
 
 async function _salvarCifraPermanente(s) {
-  // Sempre busca o raw mais recente antes de gravar
-  try { S._bancoRaw = await fetchTxt(GIST_ID_BANCO); } catch(e) {}
-  if (!S._bancoRaw) { showToast('⚠️ Não foi possível carregar o banco'); return; }
+  // Sempre parte da versão mais nova; sem ela não grava o banco
+  try { S._bancoRaw = await _buscarBancoAtual(); }
+  catch(e) { console.warn('[cifra] banco:', e.message); showToast('⚠️ Sem conexão com o banco — a cifra não foi salva nele', 'error'); return; }
 
   if (!S.bancoCarregado) {
     S.banco = parseSongs(S._bancoRaw);
@@ -6431,7 +6445,12 @@ async function _salvarCifraPermanente(s) {
   // Busca letra do raw para não perder caso orig.letra seja undefined (parseSongsRapido)
   const _dadosBancoCifra = _extrairConteudoMusica(S._bancoRaw, s.title);
   const letraAtual = orig?.letra || _dadosBancoCifra?.letra || s.letra || '';
-  _atualizarBancoRaw(s.title, s.content, letraAtual, tomReal, s.verified || orig?.verified || false);
+  const noBanco = _atualizarBancoRaw(s.title, s.content, letraAtual, tomReal, s.verified || orig?.verified || false);
+  if (!noBanco) { // música só existe na setlist
+    await _publicarMudancaSetlist();
+    showToast('Cifra salva só na setlist (música não está no banco)');
+    return;
+  }
 
   const ok = await _gravarBancoNoGist();
   if (ok) {
@@ -6446,15 +6465,16 @@ async function _salvarCifraPermanente(s) {
   } else {
     showToast('❌ Erro ao salvar cifra — verifique o token nas configurações.', 'error');
   }
+  if (!ok) return;
   const nomeUsuario = localStorage.getItem('cifrei_username') || 'Músico';
-  _registrarAtividadeSetlist && _registrarAtividadeSetlist(`${nomeUsuario} editou a cifra de "${s.title}"`);
-  _registrarAtividadeFirestore(`editou a cifra de <strong>${s.title}</strong>`, nomeUsuario);
+  _registrarAtividadeSetlist(`${nomeUsuario} editou a cifra de "${s.title}"`, true);
+  _registrarAtividadeFirestore(`editou a cifra de <strong>${esc(s.title)}</strong>`, nomeUsuario);
 }
 
 async function _salvarLetraPermanente(s) {
-  // Sempre busca o raw mais recente antes de gravar (evita sobrescrever edições de outros)
-  try { S._bancoRaw = await fetchTxt(GIST_ID_BANCO); } catch(e) {}
-  if (!S._bancoRaw) { showToast('⚠️ Não foi possível carregar o banco'); return; }
+  // Sempre parte da versão mais nova (evita sobrescrever edições de outros)
+  try { S._bancoRaw = await _buscarBancoAtual(); }
+  catch(e) { console.warn('[letra] banco:', e.message); showToast('⚠️ Sem conexão com o banco — a letra não foi salva nele', 'error'); return false; }
 
   // Parseia para garantir S.banco atualizado
   if (!S.bancoCarregado) {
@@ -6481,9 +6501,13 @@ async function _salvarLetraPermanente(s) {
   // Prioriza extração direta do raw (imune ao parseSongsRapido que não carrega content)
   const _dadosBancoLetra = _extrairConteudoMusica(S._bancoRaw, s.title);
   const contentAtual = _dadosBancoLetra?.content || orig?.content || s.content || '';
-  if (!contentAtual) { showToast('⚠️ Cifra não encontrada no banco — letra não salva para evitar perda de dados.', 'error'); return; }
+  if (!contentAtual) { showToast('⚠️ Cifra não encontrada no banco — letra não salva para evitar perda de dados.', 'error'); return false; }
   const keyAtual = orig?.key || s.key || '-';
-  _atualizarBancoRaw(s.title, contentAtual, s.letra, keyAtual, s.verified || orig?.verified || false);
+  if (!_atualizarBancoRaw(s.title, contentAtual, s.letra, keyAtual, s.verified || orig?.verified || false)) {
+    await _publicarMudancaSetlist();
+    showToast('Letra salva só na setlist (música não está no banco)');
+    return false;
+  }
 
   // 4. Grava no Gist e sinaliza outros dispositivos para recarregarem o banco
   const ok = await _gravarBancoNoGist();
@@ -6496,9 +6520,11 @@ async function _salvarLetraPermanente(s) {
     await _publicarMudancaSetlist();
   }
   showToast(ok ? 'Letra salva ✓' : '❌ Erro ao salvar — token sem permissão de escrita no Gist');
+  if (!ok) return false;
   const nomeUsuario = localStorage.getItem('cifrei_username') || 'Músico';
-  _registrarAtividadeSetlist && _registrarAtividadeSetlist(`${nomeUsuario} editou a letra de "${s.title}"`);
-  _registrarAtividadeFirestore(`editou a letra de <strong>${s.title}</strong>`, nomeUsuario);
+  _registrarAtividadeSetlist(`${nomeUsuario} editou a letra de "${s.title}"`, true);
+  _registrarAtividadeFirestore(`editou a letra de <strong>${esc(s.title)}</strong>`, nomeUsuario);
+  return true;
 }
 
 async function openSong(i){
@@ -6819,11 +6845,14 @@ function salvarTomAtual() {
 async function _salvarTomNoBanco(s) {
   if (S.tp === 0) return; // sem transposição, nada a fazer
   if (!S.bancoCarregado) await _carregarBancoSilencioso();
-  try { S._bancoRaw = await fetchTxt(GIST_ID_BANCO); } catch(e) { console.warn('[tom] Erro ao buscar banco:', e.message); }
-  if (!S._bancoRaw) { console.warn('[tom] Banco raw vazio'); return; }
+  try { S._bancoRaw = await _buscarBancoAtual(); }
+  catch(e) { console.warn('[tom] banco:', e.message); showToast('⚠️ Sem conexão com o banco — tom não salvo', 'error'); return; }
 
   const orig = S.banco.find(b => b.title.toLowerCase() === s.title.toLowerCase());
-  if (!orig) { console.warn('[tom] Música não encontrada no banco:', s.title); return; }
+  const atual = _extrairConteudoMusica(S._bancoRaw, s.title);
+  if (!orig || !atual) { showToast('Música não está no banco — tom não salvo nele'); return; }
+  orig.content = atual.content;
+  if (atual.letra) orig.letra = atual.letra;
 
   // Transpõe cada linha da cifra
   const contentTransposto = (orig.content || s.content || '')
@@ -6850,7 +6879,7 @@ async function _salvarTomNoBanco(s) {
     document.getElementById('tp-val').textContent = '+0';
     renderCifra(contentTransposto);
     showToast(`Tom salvo: ${tomReal} ✓`);
-    _registrarAtividadeSetlist && _registrarAtividadeSetlist(`alterou tom de "${s.title}" para ${tomReal}`);
+    _registrarAtividadeSetlist(`alterou tom de "${s.title}" para ${tomReal}`, true);
     // Invalida cache do banco para outros músicos pegarem na hora
     try { localStorage.removeItem(BANCO_CACHE_KEY); localStorage.removeItem(BANCO_CACHE_TS); } catch(e) {}
   }
@@ -9155,6 +9184,8 @@ Object.assign(window, {
   abrirSonoplastia, abrirPopupChamados, fecharPopupChamados, enviarChamado, enviarChamadoPersonalizado, atenderChamado, abrirCifraDaSono, abrirSonoCifra, fecharSonoCifra, copiarLetraSono, _toggleNotifSono, abrirModalMsgSono,
   abrirPainelNotas, fecharPainelNotas, salvarNota, removerNotaPrivada, removerNotaPublica,
   confirmarBoasVindas, voltarTelaInicial, _loginPreviewAvatar, _bancoPaginarPara, _limparErroBV, _loginViaRest,
+  _atualizarWelcomeCard, _push_init, _push_ativar, _push_dispensar, _carregarSetlistAsync,
+  _enriquecerSetlistComLetras, carregarBanco, esc, _salvarLetraPermanente,
   S, // expõe estado global para diagnóstico
 });
 </script>
@@ -11222,49 +11253,11 @@ async function _ltConfirmarSalvarLetra() {
   song.letra = novaLetra;
   const bancEntry = S.banco?.find(b => b.title?.toLowerCase() === song.title?.toLowerCase());
   if (bancEntry) bancEntry.letra = novaLetra;
-  // 2. Atualiza raw do banco para persistência no Gist
+  // 2. Grava no banco pelo mesmo caminho do leitor
   let ok = false;
-  try {
-    const token = localStorage.getItem('adm_token');
-    if (token && S._bancoRaw) {
-      // Localiza a entrada da música no raw e atualiza o bloco [LETRA]...[/LETRA]
-      const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      const titleRe = new RegExp(`(^${escapeRegex(song.title)}\\s*\\n)([\\s\\S]*?)(?=\\n*--END--|$)`, 'm');
-      const newLetraBlock = novaLetra ? `\n[LETRA]\n${novaLetra}\n[/LETRA]` : '';
-      let newRaw;
-      if (titleRe.test(S._bancoRaw)) {
-        newRaw = S._bancoRaw.replace(titleRe, (m, header, body) => {
-          const cleanBody = body.replace(/\n*\[LETRA\][\s\S]*?\[\/LETRA\]/g, '').trimEnd();
-          return header + cleanBody + newLetraBlock;
-        });
-      } else {
-        newRaw = S._bancoRaw; // título não encontrado no raw — só atualiza em memória
-      }
-      if (newRaw !== S._bancoRaw) {
-        S._bancoRaw = newRaw;
-        // Descobre nome do arquivo e faz PATCH
-        const meta = await fetch(`https://api.github.com/gists/${_GIST_ID_BANCO_LT}`,
-          { headers: { Authorization: `token ${token}` } });
-        if (meta.ok) {
-          const data = await meta.json();
-          const filename = Object.keys(data.files || {})[0] || 'banco.txt';
-          const patch = await fetch(`https://api.github.com/gists/${_GIST_ID_BANCO_LT}`, {
-            method: 'PATCH',
-            headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ files: { [filename]: { content: newRaw } } })
-          });
-          ok = patch.ok;
-        }
-      } else {
-        ok = true; // raw não mudou (música não estava no banco), mas memória foi atualizada
-      }
-    } else {
-      ok = true; // sem token — só salva em memória para esta sessão
-    }
-  } catch(e) {
-    console.error('[transmitter] erro ao salvar letra:', e);
-  }
-  if (st) st.textContent = ok ? '✓ Letra salva com sucesso!' : '⚠️ Salvo em memória (banco offline)';
+  try { ok = await window._salvarLetraPermanente(song); }
+  catch(e) { console.error('[transmitter] erro ao salvar letra:', e); }
+  if (st) st.textContent = ok ? '✓ Letra salva com sucesso!' : '⚠️ Não foi salva no banco — tente de novo';
   if (btn) btn.disabled = false;
   // Se a música editada é a atual, re-renderiza estrofes
   if (idx === _LT.songIdx) {
