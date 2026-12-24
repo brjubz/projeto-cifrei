@@ -3978,12 +3978,23 @@ function _publicarPresenca() {
 setInterval(() => {
   if (!document.hidden && _presencaBruta.length && _quemEstaOnline().map(u => u.id).join() !== _presencaMarca) _publicarPresenca();
 }, 30000);
+// Sinal de "estou online": um lugar só, vale para qualquer tela. O login anônimo pode demorar;
+// por isso ninguém precisa saber se o banco já está pronto: o relógio tenta de novo até conseguir.
+let _sinalDe = '';
+function _sinalPresenca(agoraMesmo) {
+  const nome = localStorage.getItem('cifrei_username');
+  if (!nome || !fbDb || !fbUser || (document.hidden && agoraMesmo !== true)) return;
+  const chave = nome.toLowerCase().trim().replace(/\s+/g, '_');
+  const agora = Date.now();
+  if (chave === _sinalDe && agora - _onlinePing < (agoraMesmo === true ? 60000 : 240000)) return;
+  _sinalDe = chave; _onlinePing = agora;
+  setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chave), { name: nome, lastActive: agora, uid: fbUser.uid }, { merge: true })
+    .catch(() => { _onlinePing = agora - 180000; }); // recusado (cota do banco): tenta de novo em 1 minuto
+  if (!hbInterval) _carregarAvatarsCache();
+}
+setInterval(_sinalPresenca, 3000);
 // voltou para o app: avisa na hora, sem esperar o próximo sinal
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !window._meuPresenceRef || !fbUser || Date.now() - _onlinePing < 60000) return;
-  _onlinePing = Date.now();
-  setDoc(window._meuPresenceRef, { lastActive: Date.now(), uid: fbUser.uid }, { merge: true }).catch(() => {});
-});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) _sinalPresenca(true); });
 async function _homeOnline() {
   const cartao = document.getElementById('start-card');
   const nome = localStorage.getItem('cifrei_username');
@@ -3992,12 +4003,7 @@ async function _homeOnline() {
   const chave = nome.toLowerCase().trim().replace(/\s+/g, '_');
   const agora = Date.now();
   if (!_unsubSalasAtivas) escutarSalasAtivas();
-  if (!hbInterval && agora - _onlinePing > 240000) { // quem está só na tela inicial também conta como online
-    _onlinePing = agora;
-    setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chave), { name: nome, lastActive: agora, uid: fbUser.uid }, { merge: true }).catch(() => {});
-    _carregarAvatarsCache();
-  }
-  if (presenceUnsub && _presencaBruta.length) { // mesma lista que a setlist mostra
+  if (presenceUnsub && _escutandoPara && _presencaBruta.length) { // mesma lista que a setlist mostra
     _onlineLista = _quemEstaOnline().filter(u => u.presenceKey !== chave && u.name).sort((a, b) => a.name.localeCompare(b.name));
   } else if (agora - _onlineLido > 60000) { // lê só quem deu sinal há pouco: custo pequeno na cota
     _onlineLido = agora;
@@ -4049,7 +4055,10 @@ setTimeout(_homeOnline, 0);
 
 async function startOnlinePresence() {
   const userName = localStorage.getItem('cifrei_username');
-  if (!userName || !fbDb) return;
+  if (!userName) return;
+  // banco ainda carregando (toque rápido): tenta de novo, senão a lista ao vivo não liga
+  clearTimeout(window._presencaTentar);
+  if (!fbDb) { window._presencaTentar = setTimeout(startOnlinePresence, 1500); return; }
   // Carrega avatares personalizados do Firebase (background, não bloqueia)
   _carregarAvatarsCache();
 
@@ -4061,12 +4070,7 @@ async function startOnlinePresence() {
   window._meuPresenceKey = presenceKey;
   window._meuPresenceRef = pRef;
 
-  const ping = async () => {
-    try {
-      await setDoc(pRef, { name: userName, lastActive: Date.now(), uid: fbUser.uid }, { merge: true });
-    } catch(e) {}
-  };
-  ping(); // sem esperar: offline a confirmação nunca chega e as escutas abaixo não ligavam
+  _sinalPresenca(true); // se o login ainda não terminou, o relógio do sinal manda assim que terminar
 
   // ── Registra acesso em acessos_app (fonte do dashboard do ADM) ────────────
   // Chave por minuto: captura cada abertura individual do app
@@ -4094,7 +4098,7 @@ async function startOnlinePresence() {
   gravarAcesso();
 
   if(hbInterval) clearInterval(hbInterval);
-  hbInterval = setInterval(() => { if (document.hidden) return; ping(); gravarAcesso(); }, 240000);
+  hbInterval = setInterval(() => { if (!document.hidden) gravarAcesso(); }, 240000);
 
   escutarSalasAtivas();
 
