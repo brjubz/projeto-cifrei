@@ -9038,25 +9038,34 @@ function verificarConfigNota() {
       carregarLogsAtividade(), // a mesma cópia que os gráficos usam: não gasta leitura a mais
       _carregarLimiteManha()
     ]);
-    return { escalas, avisados, aviso: aviso.exists() ? String(aviso.data().mensagem || '').trim() : '', logs };
+    return { escalas, avisados, aviso: aviso.exists() ? aviso.data() : {}, logs };
   }
 
   function desenhar() {
     const bloco = $('#hoje-bloco');
     if (!bloco || !dados) return;
     const hoje = hojeBR();
-    const musicos = [...new Set(Object.values(window._avatarsAdmCache || {}).map(m => String(m.nome || '').trim()).filter(Boolean))];
+    const perfis = [...new Set(Object.values(window._avatarsAdmCache || {}).map(m => String(m.nome || '').trim()).filter(Boolean))];
+    // quem tem dois cadastros ("Júlio" e "Júlio Bastos") conta uma vez, pelo nome completo
+    const completo = n => { const x = chave(n), maiores = x.includes(' ') ? [] : perfis.filter(m => chave(m).startsWith(x + ' ')); return maiores.length === 1 ? maiores[0] : n; };
+    const pessoa = n => completo(nomeCerto(n, perfis));
+    const musicos = [...new Set(perfis.map(completo))];
+    // só o primeiro nome, a não ser que se repita na equipe (Ana Clara, Ana Lívia)
+    const iniciais = musicos.map(primeiro), rotulo = n => iniciais.indexOf(primeiro(n)) !== iniciais.lastIndexOf(primeiro(n)) ? n : primeiro(n);
     const prox = dados.escalas.filter(e => e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data))[0];
     const funcoes = prox ? (prox.funcoes || []) : [];
     const preenchidas = funcoes.filter(f => (f.nome || '').trim());
     const lista = ADM.setlist || [];
     const semCifra = lista.filter(s => !(s.content || '').trim()).map(s => s.title);
-    const semLink = lista.filter(s => !s.linkYT || !s.linkSP).map(s => s.title);
+    const semYT = lista.filter(s => !s.linkYT).map(s => s.title), semSP = lista.filter(s => !s.linkSP).length;
+    // mesma regra do app: aviso com data vencida não aparece; sem data, fica até alguém tirar
+    const aviso = dados.aviso.ate && hoje > dados.aviso.ate ? '' : String(dados.aviso.mensagem || '').trim();
+    const idade = dados.aviso.updatedAt ? Math.floor((Date.now() - dados.aviso.updatedAt) / 86400000) : 0;
     const ativaram = dados.avisados.map(a => a.nome).filter(Boolean);
     const semAviso = musicos.filter(n => !ativaram.some(a => mesma(a, n)));
-    const escalados = [...new Set(preenchidas.map(f => f.nome.trim()))];
+    const escalados = [...new Set(preenchidas.map(f => pessoa(f.nome.trim())))];
     const desde = Date.now() - 7 * 86400000;
-    const abriram = dados.logs.filter(a => a.ts > desde).map(a => a.user).filter(Boolean);
+    const abriram = dados.logs.filter(a => a.ts > desde).map(a => a.user).filter(Boolean).map(pessoa);
     const naoViram = escalados.filter(n => !abriram.some(u => mesma(u, n)));
     const limite = _limiteManha;
 
@@ -9064,10 +9073,10 @@ function verificarConfigNota() {
       { ok: !!prox && preenchidas.length === funcoes.length && funcoes.length > 0, titulo: 'Equipe', detalhe: !prox ? 'Nenhum culto cadastrado' : preenchidas.length + ' de ' + funcoes.length + ' funções preenchidas', pagina: 'escalas', botao: 'Abrir escala' },
       { ok: lista.length >= 4, titulo: 'Repertório', detalhe: lista.length ? Math.min(limite, lista.length) + ' de manhã, ' + Math.max(0, lista.length - limite) + ' no culto' : 'Ainda sem músicas', pagina: 'setlist', botao: 'Abrir repertório' },
       { ok: lista.length > 0 && !semCifra.length, titulo: 'Cifras', detalhe: semCifra.length ? 'Sem cifra: ' + semCifra.join(', ') : lista.length ? 'Todas as músicas têm cifra' : 'Ainda sem músicas', pagina: 'setlist', botao: 'Completar' },
-      { ok: lista.length > 0 && !semLink.length, titulo: 'Links para ensaio', detalhe: semLink.length ? 'Falta YouTube ou Spotify: ' + semLink.join(', ') : lista.length ? 'Todas com YouTube e Spotify' : 'Ainda sem músicas', pagina: 'banco', botao: 'Completar' },
-      { ok: !!dados.aviso, titulo: 'Aviso no app', detalhe: dados.aviso || 'Nenhum aviso publicado', pagina: 'avisos', botao: 'Abrir avisos' },
-      { ok: !!escalados.length && !naoViram.length, titulo: 'Escalados abriram o app', detalhe: !escalados.length ? 'Ninguém escalado ainda' : naoViram.length ? 'Ainda não abriram nos últimos 7 dias: ' + naoViram.map(primeiro).join(', ') : 'Todos abriram nos últimos 7 dias', pagina: 'notificacoes', botao: 'Enviar lembrete' },
-      { ok: musicos.length > 0 && !semAviso.length, titulo: 'Avisos no celular', detalhe: (musicos.length - semAviso.length) + ' de ' + musicos.length + ' músicos ativaram', pagina: 'notificacoes', botao: 'Ver notificações', extra: semAviso.map(primeiro) }
+      { ok: lista.length > 0 && !semYT.length, titulo: 'Links para ensaio', detalhe: semYT.length ? 'Falta YouTube: ' + semYT.join(', ') : !lista.length ? 'Ainda sem músicas' : semSP ? 'Todas com YouTube; ' + semSP + ' sem Spotify' : 'Todas com YouTube e Spotify', pagina: 'banco', botao: 'Completar' },
+      { ok: !!aviso && idade <= 14, titulo: 'Aviso no app', detalhe: !aviso ? 'Nenhum aviso publicado' : idade > 14 ? 'Publicado há ' + idade + ' dias e ainda aparece no app: ' + aviso : aviso, pagina: 'avisos', botao: 'Abrir avisos' },
+      { ok: !!escalados.length && !naoViram.length, titulo: 'Escalados abriram o app', detalhe: !escalados.length ? 'Ninguém escalado ainda' : naoViram.length ? 'Ainda não abriram nos últimos 7 dias: ' + naoViram.map(rotulo).join(', ') : 'Todos abriram nos últimos 7 dias', pagina: 'notificacoes', botao: 'Enviar lembrete' },
+      { ok: musicos.length > 0 && !semAviso.length, titulo: 'Avisos no celular', detalhe: (musicos.length - semAviso.length) + ' de ' + musicos.length + ' músicos ativaram', pagina: 'notificacoes', botao: 'Ver notificações', extra: semAviso.map(rotulo) }
     ];
     const prontos = itens.filter(i => i.ok).length;
     const grau = Math.round(prontos / itens.length * 360);
@@ -9075,12 +9084,11 @@ function verificarConfigNota() {
     const oitoSemanas = new Date(Date.now() - 56 * 86400000).toISOString().slice(0, 10);
     const vezes = {};
     dados.escalas.filter(e => e.data >= oitoSemanas && e.data <= hoje).forEach(e => {
-      new Set((e.funcoes || []).map(f => (f.nome || '').trim()).filter(Boolean).map(n => nomeCerto(n, musicos))).forEach(n => vezes[n] = (vezes[n] || 0) + 1);
+      new Set((e.funcoes || []).map(f => (f.nome || '').trim()).filter(Boolean).map(pessoa)).forEach(n => vezes[n] = (vezes[n] || 0) + 1);
     });
     const ordem = Object.entries(vezes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const maior = Math.max(1, ...ordem.map(o => o[1]));
-    const fora = musicos.filter(n => !vezes[n]).map(primeiro);
-    const repetidos = ordem.map(o => primeiro(o[0])).filter((n, i, todos) => todos.indexOf(n) !== i);
+    const fora = musicos.filter(n => !vezes[n]).map(rotulo);
 
     resumo = !prox ? '' : [
       (prox.obs || 'Culto') + ' de ' + diaNome(prox.data) + ', ' + dataBR(prox.data),
@@ -9106,7 +9114,7 @@ function verificarConfigNota() {
       <section class="card">
         <div class="card-title">Revezamento</div>
         <div class="card-sub">Vezes na escala nas últimas 8 semanas</div>
-        ${ordem.map(([n, q]) => { const curto = primeiro(n); const nome = repetidos.includes(curto) ? n : curto; return `<div class="barra"><span title="${h(n)}">${h(nome)}</span><i><b style="width:${q / maior * 100}%"></b></i><em>${q}</em></div>`; }).join('') || '<p class="card-sub">Nenhuma escala no período</p>'}
+        ${ordem.map(([n, q]) => `<div class="barra"><span title="${h(n)}">${h(rotulo(n))}</span><i><b style="width:${q / maior * 100}%"></b></i><em>${q}</em></div>`).join('') || '<p class="card-sub">Nenhuma escala no período</p>'}
         ${fora.length ? '<div class="card-sub" style="margin-top:12px">Sem escala no período</div>' + pilulas(fora) : ''}
       </section>`;
   }
