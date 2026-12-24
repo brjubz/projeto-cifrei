@@ -3600,7 +3600,7 @@ const GIST_ID_BANCO   = 'ac2d9ca53f29fa99ac1c5f4be584b2b1';
 const VAPID_PUBLIC_KEY = 'BK052NEcFidHfxcv0XpiBBKD9W3qo9fGZN58hBO-FO2nH7eZWcU5xGngLn3bgW5L1cBidJUPAtbrbynCwPvY4Hg';
 
 // ── FIREBASE PRESENÇA EM TEMPO REAL ──
-let fbDb, fbAuth, fbUser, hbInterval, presenceUnsub;
+let fbDb, fbAuth, fbUser, hbInterval, presenceUnsub, _escutandoPara = null;
 // Unsubscribe handles para listeners de sincronização — evitam leituras orfãs
 let _unsubSetlistSync = null, _unsubAdmUpdate = null, _unsubBancoVersao = null;
 let _fbInitPromise = null; // Promise que resolve quando Firebase estiver pronto
@@ -3959,8 +3959,31 @@ async function _entrarDeQualquerTela(uid, nome) {
 }
 
 // ── Quem mais está no app agora, no cartão do repertório da tela inicial ──
-const ONLINE_JANELA = 5 * 60 * 1000; // o sinal de presença sai a cada 2 minutos
+const ONLINE_JANELA = 9 * 60 * 1000; // o sinal de presença sai a cada 4 minutos (cada sinal é lido por todos: custa cota)
 let _onlineLido = 0, _onlinePing = 0, _onlineLista = [];
+
+// Uma regra só para todas as telas: online é quem deu sinal há pouco ou está com sala aberta recente
+let _presencaBruta = [], _presencaMarca = '';
+function _quemEstaOnline() {
+  const agora = Date.now();
+  return _presencaBruta.filter(u => u.id === fbUser?.uid || agora - u.lastActive < ONLINE_JANELA
+    || (_salasAtivas[u.id] && agora - (_salasAtivas[u.id].ts || 0) < 30 * 60 * 1000));
+}
+function _publicarPresenca() {
+  const lista = _quemEstaOnline();
+  _presencaMarca = lista.map(u => u.id).join();
+  renderPresence(lista);
+}
+// quem parou de dar sinal sai da tela mesmo que nada mude no banco
+setInterval(() => {
+  if (!document.hidden && _presencaBruta.length && _quemEstaOnline().map(u => u.id).join() !== _presencaMarca) _publicarPresenca();
+}, 30000);
+// voltou para o app: avisa na hora, sem esperar o próximo sinal
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !window._meuPresenceRef || !fbUser || Date.now() - _onlinePing < 60000) return;
+  _onlinePing = Date.now();
+  setDoc(window._meuPresenceRef, { lastActive: Date.now(), uid: fbUser.uid }, { merge: true }).catch(() => {});
+});
 async function _homeOnline() {
   const cartao = document.getElementById('start-card');
   const nome = localStorage.getItem('cifrei_username');
@@ -3969,12 +3992,14 @@ async function _homeOnline() {
   const chave = nome.toLowerCase().trim().replace(/\s+/g, '_');
   const agora = Date.now();
   if (!_unsubSalasAtivas) escutarSalasAtivas();
-  if (agora - _onlinePing > 120000) { // quem está só na tela inicial também conta como online
+  if (!hbInterval && agora - _onlinePing > 240000) { // quem está só na tela inicial também conta como online
     _onlinePing = agora;
     setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'presence', chave), { name: nome, lastActive: agora, uid: fbUser.uid }, { merge: true }).catch(() => {});
     _carregarAvatarsCache();
   }
-  if (agora - _onlineLido > 60000) { // lê só quem deu sinal há pouco: custo pequeno na cota
+  if (presenceUnsub && _presencaBruta.length) { // mesma lista que a setlist mostra
+    _onlineLista = _quemEstaOnline().filter(u => u.presenceKey !== chave && u.name).sort((a, b) => a.name.localeCompare(b.name));
+  } else if (agora - _onlineLido > 60000) { // lê só quem deu sinal há pouco: custo pequeno na cota
     _onlineLido = agora;
     try {
       const ref = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
@@ -4027,7 +4052,6 @@ async function startOnlinePresence() {
   if (!userName || !fbDb) return;
   // Carrega avatares personalizados do Firebase (background, não bloqueia)
   _carregarAvatarsCache();
-  _iniciarListenerMsgMusico(); // escuta mensagens do sonoplasta
 
   // Chave de presença = nome em lowercase — garante que mesmo nome em dispositivos diferentes = 1 avatar
   const presenceKey = userName.toLowerCase().trim().replace(/\s+/g, '_');
@@ -4042,7 +4066,7 @@ async function startOnlinePresence() {
       await setDoc(pRef, { name: userName, lastActive: Date.now(), uid: fbUser.uid }, { merge: true });
     } catch(e) {}
   };
-  await ping();
+  ping(); // sem esperar: offline a confirmação nunca chega e as escutas abaixo não ligavam
 
   // ── Registra acesso em acessos_app (fonte do dashboard do ADM) ────────────
   // Chave por minuto: captura cada abertura individual do app
@@ -4067,29 +4091,33 @@ async function startOnlinePresence() {
       }, { merge: true });
     } catch(e) {}
   };
-  await gravarAcesso();
+  gravarAcesso();
 
   if(hbInterval) clearInterval(hbInterval);
-  // Intervalo de 120s (antes: 60s) — economiza ~14.400 writes/dia com 20 usuários
-  hbInterval = setInterval(async () => { if (document.hidden) return; await ping(); await gravarAcesso(); }, 120000);
-  if(presenceUnsub) presenceUnsub();
-  const collRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
-  presenceUnsub = onSnapshot(collRef, (snap) => {
-    const now = Date.now();
-    const online = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (now - data.lastActive < 60 * 60 * 1000) { // 1h (era 10min) — reduz leituras de presença
+  hbInterval = setInterval(() => { if (document.hidden) return; ping(); gravarAcesso(); }, 240000);
+
+  escutarSalasAtivas();
+
+  // Presença e mensagens: assinar de novo a cada tela relia tudo (era boa parte da cota diária)
+  if (presenceUnsub && _escutandoPara === presenceKey) _publicarPresenca();
+  else {
+    _escutandoPara = presenceKey;
+    _iniciarListenerMsgMusico(); // escuta mensagens do sonoplasta
+    if(presenceUnsub) presenceUnsub();
+    const collRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
+    presenceUnsub = onSnapshot(collRef, (snap) => {
+      const todos = [];
+      snap.forEach(d => {
+        const data = d.data();
         // id = nome_lower (chave), uid = uid real do Firebase (para salas)
         // Se o documento tem o uid do próprio usuário, usa-o para lógica de salas
         const uid = data.uid || d.id;
-        online.push({ id: uid, presenceKey: d.id, ...data });
-      }
-    });
-    renderPresence(online);
-  }, (err) => console.error(err));
-
-  escutarSalasAtivas();
+        todos.push({ id: uid, presenceKey: d.id, ...data });
+      });
+      _presencaBruta = todos;
+      _publicarPresenca();
+    }, (err) => { _escutandoPara = null; console.error(err); }); // caiu: a próxima tela assina de novo
+  }
 
   // Lista da semana ao vivo (app, admin e reset automático gravam neste documento)
   if (_unsubSetlistSync) { _unsubSetlistSync(); _unsubSetlistSync = null; }
@@ -4452,6 +4480,7 @@ function _aplicarUpdateSala(d) {
   if (d.autor === fbUser?.uid) return;
   const readerAtivo = document.getElementById('view-reader')?.classList.contains('active');
   if (!readerAtivo) return;
+  if (isEditing) return; // editando: não trocar de música nem de tom por baixo do que está sendo digitado
 
   // Mudança de música — sincroniza para TODOS (cifra e vocal). Vale o NOME: a posição pode diferir entre aparelhos
   let alvo = d.songIdx;
@@ -4592,11 +4621,13 @@ let _unsubSalasAtivas = null;
 // Sem este corte cada aparelho relia TODAS elas e estourava a cota gratuita do Firestore.
 const SALA_VALIDADE_MS = 6 * 60 * 60 * 1000;
 
-function _consultaRecentes(nomeColecao) {
+function _onde(nomeColecao, campo, op, valor) {
   const ref = collection(fbDb, nomeColecao);
-  const desde = Date.now() - SALA_VALIDADE_MS;
-  if (typeof ref.where === 'function') return ref.where('ts', '>', desde); // SDK compat
-  return _fbQuery(ref, _fbWhere('ts', '>', desde));                        // SDK modular
+  if (typeof ref.where === 'function') return ref.where(campo, op, valor); // SDK compat
+  return _fbQuery(ref, _fbWhere(campo, op, valor));                        // SDK modular
+}
+function _consultaRecentes(nomeColecao, janela = SALA_VALIDADE_MS) {
+  return _onde(nomeColecao, 'ts', '>', Date.now() - janela);
 }
 
 async function escutarSalasAtivas() {
@@ -4617,11 +4648,11 @@ async function escutarSalasAtivas() {
     _salasAtivas = {};
     const pedidos = [];
     snap.forEach(d => { const data = d.data(); if (data.tipo === 'pedido') pedidos.push([d.id, data]); else if (data.ativo) _salasAtivas[d.id] = data; });
-    renderPresence(_presenceUsers || []);
+    if (_presencaBruta.length) _publicarPresenca(); else renderPresence(_presenceUsers || []);
     _tratarPedidosSala(pedidos);
     const cartao = document.getElementById('start-card');
     if (cartao && cartao.querySelector('.vk-online')) _desenharOnline(cartao, _onlineLista);
-  }, () => { _unsubSalasAtivas = null; });
+  }, () => { setTimeout(() => { _unsubSalasAtivas = null; }, 60000); }); // cota estourada: não insistir a cada 3 s
   // salas_shared: listener movido para abrirSala() — só ativo para donos de sala
 }
 let _presenceUsers = [];
@@ -5680,11 +5711,12 @@ async function _salvarHistoricoTurno(pf) {
   try {
     const ref = window._fbDoc(fbDb, 'historico_setlists', pf.data);
     let musicas = [];
-    try {
-      const snap = await window._fbGetDoc(ref);
-      if (snap.exists()) musicas = snap.data().musicas || [];
-    } catch(e) {}
-    for (const m of pf.musicas) {
+    // Se não der para ler o que já existe, não grava por cima (apagava a manhã do histórico)
+    const snap = await _comPrazo(window._fbGetDoc(ref));
+    if (snap.exists()) musicas = snap.data().musicas || [];
+    // Quando a lista vai ser zerada, tudo o que está nela entra no histórico (inclusive a manhã não finalizada)
+    const resto = pf.zerar ? S.songs.filter(s => !s._fromBanco).map(s => ({ title: s.title || '', artist: s.artist || '', key: s.key || '', verified: s.verified === true })) : [];
+    for (const m of [...pf.musicas, ...resto]) {
       if (!musicas.some(x => (x.title || '').toLowerCase() === m.title.toLowerCase())) musicas.push(m);
     }
     await window._fbSetDoc(ref, {
@@ -5695,7 +5727,7 @@ async function _salvarHistoricoTurno(pf) {
     // Invalida caches de histórico/recentes para recarregar na próxima consulta
     _musicasRecentes = null;
     _historicoSetlistsRaw = null;
-    try { sessionStorage.removeItem(_HIST_CACHE_KEY); } catch(e) {}
+    try { localStorage.removeItem(_HIST_CACHE_KEY); } catch(e) {}
     return true;
   } catch(e) { console.warn('[finalizar] Erro ao salvar histórico:', e); return false; }
 }
@@ -6294,10 +6326,7 @@ function handleRefresh() {
     _deckEscalas = []; _deckIdx = 0;
     const track = document.getElementById('escala-track');
     if (track) { track._rendered = false; track._builtW = 0; track.innerHTML = ''; }
-    _carregarEscalas().then(escalas => {
-      if (escalas.length) _renderEscalaView(escalas).then(() => showToast('Escalas atualizadas!'));
-      else showToast('Nenhuma escala encontrada');
-    });
+    _mostrarEscalas(true).then(ok => showToast(ok ? 'Escalas atualizadas!' : 'Não consegui atualizar agora'));
   } else if (viewAtiva === 'sono') {
     // Atualiza setlist da sono
     _renderSonoSetlist();
@@ -6574,25 +6603,28 @@ const _HIST_CACHE_KEY = 'cifrei_hist_setlists_v1';
 const _HIST_CACHE_TTL = 60 * 60 * 1000; // 1 hora
 let _historicoSetlistsRaw = null;
 
+// última cópia do histórico guardada no aparelho, mesmo que antiga
+function _historicoGuardado() {
+  try { return JSON.parse(localStorage.getItem(_HIST_CACHE_KEY))?.docs || []; } catch (e) { return []; }
+}
+
 async function _getHistoricoSetlists() {
   if (_historicoSetlistsRaw) return _historicoSetlistsRaw;
   try {
-    const cached = sessionStorage.getItem(_HIST_CACHE_KEY);
-    if (cached) {
-      const obj = JSON.parse(cached);
-      if (Date.now() - obj.ts < _HIST_CACHE_TTL) {
-        _historicoSetlistsRaw = obj.docs;
-        return _historicoSetlistsRaw;
-      }
+    const obj = JSON.parse(localStorage.getItem(_HIST_CACHE_KEY));
+    if (obj && Date.now() - obj.ts < _HIST_CACHE_TTL) {
+      _historicoSetlistsRaw = obj.docs;
+      return _historicoSetlistsRaw;
     }
   } catch(e) {}
   try {
-    const snap = await getDocs(collection(fbDb, 'historico_setlists'));
-    _historicoSetlistsRaw = [];
-    snap.forEach(d => _historicoSetlistsRaw.push(d.data()));
-    sessionStorage.setItem(_HIST_CACHE_KEY, JSON.stringify({ ts: Date.now(), docs: _historicoSetlistsRaw }));
-  } catch(e) { _historicoSetlistsRaw = []; }
-  return _historicoSetlistsRaw;
+    const snap = await _comPrazo(getDocs(collection(fbDb, 'historico_setlists')), 6000);
+    const docs = [];
+    snap.forEach(d => docs.push(d.data()));
+    _historicoSetlistsRaw = docs;
+    try { localStorage.setItem(_HIST_CACHE_KEY, JSON.stringify({ ts: Date.now(), docs })); } catch(e) {}
+    return docs;
+  } catch(e) { return _historicoGuardado(); } // falhou: usa a cópia e tenta de novo na próxima
 }
 
 // Mapa: título (lowercase) → data ISO mais recente que foi tocada
@@ -6679,7 +6711,7 @@ async function _push_talvezPedir() {
     const souEu = e => (e.funcoes || []).some(f => (f.nome || '').toLowerCase().trim() === nome);
 
     let motivo = null;
-    const snap = await getDocs(collection(fbDb, 'notificacoes_config'));
+    const snap = await getDocs(_onde('notificacoes_config', 'status', '==', 'pendente'));
     snap.forEach(d => {
       const j = d.data();
       if (motivo || j.tipo !== 'push_job' || j.status !== 'pendente') return;
@@ -6955,7 +6987,8 @@ function _serializarSetlist(lista) {
 function _slGuardarPendente() {
   try {
     const local = _serializarSetlist(S.songs);
-    _salvarCacheSetlist(local);
+    // o que ainda não subiu fica só em SL_PENDENTE: a cópia da lista guarda apenas o que o servidor mandou.
+    // (Misturar os dois fazia música adicionada sem internet sumir ao reabrir o app.)
     if (local === _slBase && !_slRemovidas.size) localStorage.removeItem(SL_PENDENTE);
     else localStorage.setItem(SL_PENDENTE, JSON.stringify({ base: _slBase, local, removidas: [..._slRemovidas] }));
   } catch(e) { console.warn('[setlist] pendente:', e.message); }
@@ -7133,15 +7166,8 @@ function showView(n){
   if(n==='sono') _renderSonoSetlist();
   if(n==='escala') {
     _recarregarDeckEscala();
-    // Se escalas ainda não foram carregadas (entrada via home, não via splash de escala)
-    if (!_escalasCache?.length) {
-      const track = document.getElementById('escala-track');
-      if (track) track.innerHTML = '<div style="text-align:center;padding:40px;color:var(--faint);">⏳ Carregando escalas...</div>';
-      _carregarEscalas().then(escalas => {
-        if (escalas.length) _renderEscalaView(escalas);
-        else if (track) track.innerHTML = '<div style="text-align:center;padding:40px;color:var(--faint);font-size:13px;">Nenhuma escala cadastrada ainda.<br>Consulte o líder do louvor.</div>';
-      });
-    }
+    // Ainda não montada (entrada via home ou volta de outra tela)
+    if (!_escalasCache?.length || !_deckEscalas.length) _mostrarEscalas();
   }
   // Banco: renderiza se já carregado silenciosamente, ou dispara carregamento
   if (n === 'banco') {
@@ -8006,6 +8032,7 @@ function confirmarTomSetlist() {
   if (_tomModalIdx < 0) return;
   const s = S.songs[_tomModalIdx];
   if (!s) return;
+  if (_tomSalvando.has(slId(s.title))) { showToast('⏳ Ainda salvando o tom desta música'); return; }
   s.tp = _tomModalDelta;
   fecharModalTom();
   renderList();
@@ -8059,8 +8086,20 @@ async function _registrarAtividadeFirestore(descricao, nomeUsuario) {
   } catch(e) {}
 }
 
+// música que foi aberta para edição: a lista ou a sala podem mudar enquanto a pessoa digita
+let _editAlvo = null, _editTpAnterior = 0;
+function _musicaEmEdicao() {
+  const atual = S.preview || S.songs[S.idx];
+  if (!isEditing || !_editAlvo) return atual;
+  if (S.preview) return _editAlvo;
+  const i = S.songs.findIndex(x => slId(x.title) === slId(_editAlvo.title));
+  if (i < 0) return _editAlvo; // alguém tirou da lista: o texto ainda é dela
+  S.idx = i;
+  return S.songs[i];
+}
+
 function toggleEditMode() {
-  const s = S.preview || S.songs[S.idx];
+  const s = _musicaEmEdicao();
   if(!s) return;
 
   // Verifica permissão ao entrar em modo de edição
@@ -8107,6 +8146,8 @@ function toggleEditMode() {
       try { localStorage.setItem('cifrei_backup_cifra_' + s.title, JSON.stringify({ content: _editOriginalContent, ts: Date.now() })); } catch(e) {}
       s.content = novoConteudo;
       s.key = firstChord(s.content) || '-';
+      // o tom escolhido já está escrito no texto: não transpor de novo por cima
+      if (_editTpAnterior !== 0) { s.tp = 0; _salvarTomPreferencia(s.title, 0); }
       ta.style.display = 'none'; ci.style.display = 'block';
       isEditing = false; renderReader();
       _guardarEdicao(s.title, 'content', s.content, _editOriginalContent);
@@ -8125,6 +8166,8 @@ function toggleEditMode() {
   } else {
     // ENTRAR EM MODO EDIÇÃO
     _editOriginalContent = _modoVocal ? (s.letra || '') : s.content;
+    _editAlvo = s;
+    _editTpAnterior = _modoVocal ? 0 : S.tp;
 
     if (!_modoVocal && S.tp !== 0) {
       const contentTransposto = s.content.split('\n').map(line => isChord(line) ? transpLinha(line, S.tp) : line).join('\n');
@@ -8157,10 +8200,14 @@ function toggleEditMode() {
 let _editOriginalContent = '';
 
 function cancelarEdicaoCifra() {
-  const s = S.preview || S.songs[S.idx];
+  const s = _musicaEmEdicao();
   if (!s || !isEditing) return;
   const ci = document.getElementById('cifra'), ta = document.getElementById('edit-area');
   s.content = _editOriginalContent;
+  if (_editTpAnterior !== 0) { // desistiu: volta ao tom em que estava
+    S.tp = _editTpAnterior; s.tp = _editTpAnterior;
+    document.getElementById('tp-val').textContent = S.tp >= 0 ? '+' + S.tp : S.tp;
+  }
   ta.style.display = 'none'; ci.style.display = 'block';
   isEditing = false;
   renderReader();
@@ -8172,7 +8219,7 @@ function cancelarEdicaoCifra() {
 }
 
 function cancelarEdicaoVocal() {
-  const s = S.preview || S.songs[S.idx];
+  const s = _musicaEmEdicao();
   if (!s || !isEditing) return;
   const ci = document.getElementById('cifra'), ta = document.getElementById('edit-area');
   s.letra = _editOriginalContent;
@@ -8439,7 +8486,8 @@ async function _gravarCifra(s) {
   // 3. Atualiza S._bancoRaw cirurgicamente
   // Busca letra do raw para não perder caso orig.letra seja undefined (parseSongsRapido)
   const _dadosBancoCifra = _extrairConteudoMusica(S._bancoRaw, s.title);
-  const letraAtual = orig?.letra || _dadosBancoCifra?.letra || s.letra || '';
+  // a letra do banco que acabou de ser lida vale mais que a cópia em memória (alguém pode ter corrigido)
+  const letraAtual = _dadosBancoCifra?.letra || orig?.letra || s.letra || '';
   const noBanco = _atualizarBancoRaw(s.title, s.content, letraAtual, tomReal, s.verified || orig?.verified || false);
   if (!noBanco) { // música só existe na setlist
     await _publicarMudancaSetlist();
@@ -8864,21 +8912,26 @@ function _animarTrocaMúsica(d) {
   el.classList.add(entrando);
   setTimeout(() => el.classList.remove('slide-in-right','slide-in-left'), 320);
 }
-function _salvarTomPreferencia(title, tp) {
+// A preferência guarda também o primeiro acorde da cifra: se alguém reescrever a música em outro tom,
+// o aparelho deixa de transpor por cima (antes saía com o dobro da transposição)
+function _salvarTomPreferencia(title, tp, content) {
   if (!title) return;
   try {
     const k = 'cifrei_tp_' + title.toLowerCase().replace(/\s+/g,'_').slice(0,60);
-    tp !== 0 ? localStorage.setItem(k, String(tp)) : localStorage.removeItem(k);
+    tp !== 0 ? localStorage.setItem(k, tp + '|' + (content ? firstChord(content) || '' : '')) : localStorage.removeItem(k);
   } catch(e) {}
 }
-function _carregarTomPreferencia(title) {
+function _carregarTomPreferencia(title, content) {
   if (!title) return 0;
-  try { return parseInt(localStorage.getItem('cifrei_tp_' + title.toLowerCase().replace(/\s+/g,'_').slice(0,60))) || 0; }
-  catch(e) { return 0; }
+  try {
+    const [tp, acorde] = (localStorage.getItem('cifrei_tp_' + title.toLowerCase().replace(/\s+/g,'_').slice(0,60)) || '').split('|');
+    if (acorde && content && (firstChord(content) || '') !== acorde) return 0;
+    return parseInt(tp) || 0;
+  } catch(e) { return 0; }
 }
 function _aplicarTomPreferencias(songs) {
   if (!songs?.length) return;
-  songs.forEach(s => { if (!s.tp) { const sv = _carregarTomPreferencia(s.title); if (sv) s.tp = sv; } });
+  songs.forEach(s => { if (!s.tp) { const sv = _carregarTomPreferencia(s.title, s.content); if (sv) s.tp = sv; } });
 }
 let _pubTomTimer = null;
 function _publicarSetlistDepois() {
@@ -8891,7 +8944,7 @@ window.addEventListener('pagehide', () => { if (_pubTomTimer) { clearTimeout(_pu
 function adjTranspose(d){
   if(isEditing) return showToast('Salve a edição primeiro');
   S.tp+=d; document.getElementById('tp-val').textContent=S.tp>=0?'+'+S.tp:S.tp;
-  if(!S.preview && S.idx >= 0) { S.songs[S.idx].tp = S.tp; _salvarTomPreferencia(S.songs[S.idx].title, S.tp); }
+  if(!S.preview && S.idx >= 0) { S.songs[S.idx].tp = S.tp; _salvarTomPreferencia(S.songs[S.idx].title, S.tp, S.songs[S.idx].content); }
   renderCifra(getActiveSongContent());
   atualizarSala(S.idx, S.tp);
   if (!S.preview) _publicarSetlistDepois();
@@ -8911,7 +8964,14 @@ function salvarTomAtual() {
   });
 }
 
-function _salvarTomNoBanco(s) { const delta = S.tp; return _naVezDoBanco(() => _gravarTom(s, delta)); }
+// um salvamento de tom por música de cada vez: dois seguidos transpunham o banco em dobro
+const _tomSalvando = new Set();
+function _salvarTomNoBanco(s) {
+  const delta = S.tp, id = slId(s.title);
+  if (_tomSalvando.has(id)) { showToast('⏳ Ainda salvando o tom desta música'); return Promise.resolve(); }
+  _tomSalvando.add(id);
+  return _naVezDoBanco(() => _gravarTom(s, delta)).finally(() => _tomSalvando.delete(id));
+}
 async function _gravarTom(s, delta) {
   // delta vem de fora: trocar de música durante a espera mudava o valor
   if (delta === 0) return; // sem transposição, nada a fazer
@@ -9516,7 +9576,7 @@ function copiarLetraSono() {
 function _escutarChamadosSono() {
   if (!fbDb) return;
   if (_chamadosUnsub) { _chamadosUnsub(); _chamadosUnsub = null; }
-  const col = collection(fbDb, 'chamados_ativos');
+  const col = _consultaRecentes('chamados_ativos', 24 * 3600000); // chamados com mais de um dia não voltam
   _chamadosUnsub = onSnapshot(col, (snap) => {
     const chamados = [];
     snap.forEach(d => chamados.push({ id: d.id, ...d.data() }));
@@ -10015,7 +10075,7 @@ function _iniciarListenerMsgMusico() {
   const meuNome = localStorage.getItem('cifrei_username') || '';
   if (!meuNome || !fbDb) return;
   if (_sonoMsgUnsubBolinha) { _sonoMsgUnsubBolinha(); _sonoMsgUnsubBolinha = null; }
-  _sonoMsgUnsubBolinha = onSnapshot(collection(fbDb, 'chamados_ativos'), snap => {
+  _sonoMsgUnsubBolinha = onSnapshot(_consultaRecentes('chamados_ativos', 2 * 3600000), snap => { // mensagem vale 2 h
     const msgs = [];
     snap.forEach(d => {
       const m = d.data();
@@ -10040,7 +10100,7 @@ function _iniciarListenerMsgMusico() {
       _bolinhaFechadaPeloUsuario = false;
       _bolinhaUltimoDocId = null;
     }
-  });
+  }, () => { _escutandoPara = null; });
 }
 
 function _mostrarBolinha(msg) {
@@ -10358,7 +10418,7 @@ async function _carregarEExibirNotificacoes() {
   // Espera o tutorial ou outra janela fechar
   if (window.cifreiOcupado?.()) { setTimeout(_carregarEExibirNotificacoes, 5000); return; }
   try {
-    const snap = await getDocs(collection(fbDb, 'notificacoes_config'));
+    const snap = await getDocs(_onde('notificacoes_config', 'tipo', 'in', ['tutorial', 'push', 'banner']));
     const notifs = [];
     snap.forEach(d => notifs.push({ id: d.id, ...d.data() }));
     const ativas = notifs.filter(n => n.ativo !== false);
@@ -10739,9 +10799,28 @@ async function _garantirFirebase() {
   return await initFirebase();
 }
 
-async function _carregarEscalas() {
-  if (_escalasCache?.length) return _escalasCache;
+// Cópia da escala guardada no aparelho: a tela abre na hora, mesmo sem internet ou com o banco no limite.
+// Só serve para mostrar; _escalasCache (usado no corte da lista) recebe apenas o que veio do servidor.
+const _ESC_COPIA = 'cifrei_escalas_v1';
+let _escalasPedido = null, _escalasFalhou = false;
+function _escalasGuardadas() {
+  try { const l = JSON.parse(localStorage.getItem(_ESC_COPIA)); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+}
+function _receberEscalas(lista) {
+  _escalasCache = lista;
+  _escalasFalhou = false;
+  try { localStorage.setItem(_ESC_COPIA, JSON.stringify(lista)); } catch (e) {}
+  return lista;
+}
 
+function _carregarEscalas(forcar) {
+  if (!forcar && _escalasCache?.length) return Promise.resolve(_escalasCache);
+  // duas telas pedindo ao mesmo tempo dividem a mesma busca
+  if (!_escalasPedido) _escalasPedido = _buscarEscalas().finally(() => { _escalasPedido = null; });
+  return _escalasPedido;
+}
+
+async function _buscarEscalas() {
   // Caminho 1: Firebase SDK (compat)
   const ok = await _garantirFirebase();
   if (ok && fbDb) {
@@ -10754,8 +10833,7 @@ async function _carregarEscalas() {
       snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
       if (lista.length) {
         lista.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
-        _escalasCache = lista;
-        return lista;
+        return _receberEscalas(lista);
       }
       // Se lista vazia, tenta REST (compat SDK pode retornar snapshot vazio em alguns browsers)
     } catch(e) {
@@ -10767,7 +10845,7 @@ async function _carregarEscalas() {
   try {
     const PROJECT = 'cifrei-e37f6';
     const res = await Promise.race([
-      fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/escalas`),
+      fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/escalas?pageSize=300`),
       new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout REST 8s')), 8000))
     ]);
     if (!res.ok) throw new Error(`REST HTTP ${res.status}`);
@@ -10789,12 +10867,38 @@ async function _carregarEscalas() {
       return { id, ...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,conv(v)])) };
     });
     lista.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
-    _escalasCache = lista;
-    return lista;
+    return _receberEscalas(lista);
   } catch(e) {
     console.error('[escala] REST também falhou:', e.message);
-    return [];
+    _escalasFalhou = true;
+    return _escalasCache?.length ? _escalasCache : _escalasGuardadas();
   }
+}
+
+// Tela de escala: mostra na hora o que o aparelho já tem e troca pelo do servidor quando chegar
+let _escalasTela = null;
+function _mostrarEscalas(forcar) {
+  if (!_escalasTela) _escalasTela = _pintarEscalas(forcar).finally(() => { _escalasTela = null; });
+  return _escalasTela;
+}
+async function _pintarEscalas(forcar) {
+  const track = document.getElementById('escala-track');
+  if (!track) return false;
+  const aviso = t => {
+    track._rendered = false;
+    track.style.cssText = '';
+    track.innerHTML = `<div style="width:100%;text-align:center;padding:40px;color:var(--faint);font-size:13px;">${t}</div>`;
+  };
+  const antes = _escalasCache?.length ? _escalasCache : _escalasGuardadas();
+  if (antes.length) _renderEscalaView(antes); else aviso('⏳ Carregando escalas...');
+  const escalas = await _carregarEscalas(forcar);
+  if (!escalas.length) {
+    _deckEscalas = [];
+    aviso(_escalasFalhou ? 'Não consegui carregar a escala agora.<br>Tente de novo daqui a pouco.' : 'Nenhuma escala cadastrada ainda.<br>Consulte o líder do louvor.');
+  } else if (escalas !== antes) {
+    _renderEscalaView(escalas, antes.length > 0);
+  }
+  return !_escalasFalhou;
 }
 function _proximaDomingoEscala(escalas) {
   const hoje = _hojeBR();
@@ -10811,15 +10915,7 @@ async function abrirEscala() {
     showView('escala');
     requestWakeLock();
     startOnlinePresence();
-    const track = document.getElementById('escala-track');
-    if (!track) return;
-    track.innerHTML = '<div style="text-align:center;padding:40px;color:var(--faint);">⏳ Carregando...</div>';
-    const escalas = await _carregarEscalas();
-    if (!escalas.length) {
-      track.innerHTML = '<div style="text-align:center;padding:40px;color:var(--faint);font-size:13px;">Nenhuma escala cadastrada ainda.<br>Consulte o líder do louvor.</div>';
-      return;
-    }
-    await _renderEscalaView(escalas);
+    _mostrarEscalas();
   }, 300);
 }
 
@@ -10828,25 +10924,38 @@ let _deckEscalas = [];
 let _deckIdx = 0;
 let _deckDrag = { active: false, startX: 0, startY: 0, dx: 0 };
 
-async function _renderEscalaView(escalas) {
+// lista da semana que o aparelho já tem (vazia se for de antes do último zeramento)
+function _listaSemanaLocal() {
+  if (_setlistPronta) return S.songs || [];
+  if (_contarSemana() === 0) return [];
+  return slLer(localStorage.getItem('cifrei_setlist_raw') || '').map(m => ({ title: m.titulo }));
+}
+// Se a tela do repertório ainda não foi aberta, a lista não está carregada:
+// lê a do servidor só para mostrar aqui (não grava nada)
+async function _listaSemanaServidor() {
+  if (_setlistPronta) return S.songs || [];
+  try {
+    const snap = await _comPrazo(window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico')), 4000);
+    const raw = snap.exists() ? (snap.data().setlistContent || '') : '';
+    return _setlistPronta ? (S.songs || []) : slLer(raw).map(m => ({ title: m.titulo }));
+  } catch (_) {
+    return _listaSemanaLocal();
+  }
+}
+
+let _deckVez = 0;
+async function _renderEscalaView(escalas, manterCartao) {
   const stage = document.getElementById('escala-stage');
   const track = document.getElementById('escala-track');
   if (!stage || !track) return;
+  const vez = ++_deckVez;
+  const olhando = manterCartao ? _deckEscalas[_deckIdx]?.data : null;
 
   const hoje     = _hojeBR();
   const proximas = escalas.filter(e => (e.data||'') >= hoje).sort((a,b) => a.data.localeCompare(b.data));
   const passadas = escalas.filter(e => (e.data||'') <  hoje).sort((a,b) => b.data.localeCompare(a.data));
   const limite30 = new Date(); limite30.setDate(limite30.getDate()-30);
   const passadas30 = passadas.filter(e => e.data >= limite30.toISOString().slice(0,10));
-
-  // Carrega histórico apenas das escalas PASSADAS — usa cache compartilhado (sem leitura dupla)
-  let historicoMap = {};
-  try {
-    const docs = await _getHistoricoSetlists();
-    docs.forEach(h => {
-      if (h.data && h.data < hoje) historicoMap[h.data] = h.musicas || [];
-    });
-  } catch(e) {}
 
   // Ordem: passadas (antigas→recentes) + proximas (recentes→futuras)
   _deckEscalas = [...passadas30.reverse(), ...proximas];
@@ -10857,48 +10966,32 @@ async function _renderEscalaView(escalas) {
 
   // Próxima escala = a primeira que ainda não passou
   const dataProxima = proximas[0]?.data || null;
-  const idxProxima  = _deckEscalas.findIndex(e => e.data === dataProxima);
-  _deckIdx = idxProxima >= 0 ? idxProxima : _deckEscalas.length - 1;
+  const idxInicial  = _deckEscalas.findIndex(e => e.data === (olhando || dataProxima));
+  _deckIdx = idxInicial >= 0 ? idxInicial : _deckEscalas.length - 1;
 
-  // Se a tela do repertório ainda não foi aberta, a lista não está carregada:
-  // lê a do servidor só para mostrar aqui (não grava nada)
-  let listaSemana = S.songs || [];
-  if (!_setlistPronta) {
-    let raw = '';
-    try {
-      const snap = await _comPrazo(window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico')), 4000);
-      raw = snap.exists() ? (snap.data().setlistContent || '') : '';
-    } catch (_) {
-      raw = localStorage.getItem('cifrei_setlist_raw') || '';
-    }
-    listaSemana = _setlistPronta ? (S.songs || []) : slLer(raw).map(m => ({ title: m.titulo }));
-  }
+  // Vincula repertório a cada escala e desenha
+  const desenhar = (historico, listaSemana) => {
+    const historicoMap = {};
+    historico.forEach(h => { if (h.data && h.data < hoje) historicoMap[h.data] = h.musicas || []; });
+    _deckEscalas.forEach(e => {
+      const isProxima = e.data === dataProxima;
+      e._isProxima = isProxima;
+      // Próxima: sempre a lista atual. Passadas: histórico registrado. Demais futuras: ainda sem repertório.
+      e._setlistAtual = isProxima ? listaSemana : null;
+      e._musicas = e.data < hoje ? (historicoMap[e.data] || []) : [];
+    });
+    // só reconstrói os cartões se o conteúdo mudou (não pisca à toa)
+    const marca = JSON.stringify(_deckEscalas);
+    if (marca !== track._marca) { track._marca = marca; track._rendered = false; }
+    _deckRender(null);
+    _deckSetupSwipe(stage);
+  };
 
-  // Vincula repertório a cada escala
-  _deckEscalas.forEach(e => {
-    const isPast     = e.data < hoje;
-    const isProxima  = e.data === dataProxima;
-    const isFutura   = e.data > hoje; // futuras além da próxima
-
-    e._isProxima = isProxima;
-
-    if (isProxima) {
-      // Próxima: sempre setlist atual (mesmo que vazio)
-      e._musicas = [];
-      e._setlistAtual = listaSemana;
-    } else if (isPast) {
-      // Passadas: histórico registrado
-      e._musicas = historicoMap[e.data] || [];
-      e._setlistAtual = null;
-    } else {
-      // Futuras além da próxima: sem repertório ainda
-      e._musicas = [];
-      e._setlistAtual = null;
-    }
-  });
-
-  _deckRender(null);
-  _deckSetupSwipe(stage);
+  // 1º na hora, com o que o aparelho já tem; 2º completa com o que vier do servidor
+  desenhar(_historicoSetlistsRaw || _historicoGuardado(), _listaSemanaLocal());
+  await (_fbInitPromise || _garantirFirebase());
+  const [historico, lista] = await Promise.all([_getHistoricoSetlists(), _listaSemanaServidor()]);
+  if (vez === _deckVez) desenhar(historico, lista);
 }
 
 function _deckGetW() {

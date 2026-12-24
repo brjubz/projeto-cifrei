@@ -2492,6 +2492,8 @@ async function initFirebaseAdm() {
     window._fbGetDoc    = getDoc;
     window._fbGetDocs   = getDocs;
     window._fbCollection= collection;
+    window._fbQuery     = query;
+    window._fbWhere     = where;
     window._fbOnSnapshot= onSnapshot;
     window._fbDeleteDoc = deleteDoc;
     window._fbTransacao = (fn) => runTransaction(fbDb, fn);
@@ -2508,14 +2510,15 @@ async function initFirebaseAdm() {
     // Escuta presença online dos músicos (agora o cache já está pronto)
     const presenceRef = collection(fbDb, 'artifacts', FB_APP_ID, 'public', 'data', 'presence');
     if (_unsubPresenca) { _unsubPresenca(); _unsubPresenca = null; }
-    _unsubPresenca = onSnapshot(presenceRef, (snap) => {
+    _unsubPresenca = onSnapshot(query(presenceRef, where('lastActive', '>', Date.now() - 3600000)), (snap) => {
       const now = Date.now();
       const online = [];
       snap.forEach(d => {
         const data = d.data();
-        if (now - data.lastActive < 60 * 60 * 1000) { // 1h (era 10min)
+        // mesma regra do app: online é quem deu sinal há pouco.
+        // Os acessos quem registra é o próprio app; gravar daqui a cada sinal estourava a cota do banco.
+        if (now - data.lastActive < 9 * 60 * 1000) {
           online.push({ id: data.uid || d.id, presenceKey: d.id, ...data });
-          if (data.name) registrarAtividadeAdm(data.name);
         }
       });
       ADM.usuariosOnline = online;
@@ -2889,22 +2892,6 @@ async function carregarLogsAtividade() {
   const juntos = new Map();
   [...antigos, ...(ADM.logsAtividade || [])].forEach(l => juntos.set(`${l.user}|${l.tsInicio || l.ts}`, { ...juntos.get(`${l.user}|${l.tsInicio || l.ts}`), ...l }));
   return [...juntos.values()].sort((a, b) => (b.ts || 0) - (a.ts || 0));
-}
-
-async function registrarAtividadeAdm(nomeUsuario) {
-  if (!fbDb || !window._fbDoc || !window._fbSetDoc) return;
-  try {
-    // Chave única por sessão (1 registro por usuário por hora)
-    const hora = new Date().toISOString().slice(0,13); // "2025-01-01T14"
-    const chave = `${hora}_${(nomeUsuario||'').replace(/\s/g,'_')}`;
-    await window._fbSetDoc(window._fbDoc(fbDb, 'acessos_app', chave), {
-      ts: Date.now(),
-      user: nomeUsuario,
-      data: hojeBR(),
-      hora: new Date().getHours(),
-      diaSemana: new Date().getDay()
-    }, { merge: true });
-  } catch(e) {}
 }
 
 // Data selecionada no filtro do card (padrão: hoje)
@@ -3409,8 +3396,6 @@ function entrarNoApp() {
   }
   // Carrega músicas mais curtidas
   setTimeout(carregarCurtidas, 1500);
-  // Contagem de chamados desta semana
-  setTimeout(_atualizarStatChamados, 2000);
   // Inicia listener de chamados para o dashboard (usa escutarChamadosAdm que tem cleanup correto)
   setTimeout(() => {
     if (fbDb && window._fbCollection && window._fbOnSnapshot) {
@@ -3720,7 +3705,9 @@ async function _admPublicar() {
   // aviso para aparelhos com versão antiga do app
   try { await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'adm_update'), { tipo: 'setlist', setlistContent: final, updatedAt: Date.now(), ts: Date.now() }, { merge: true }); } catch(e) {}
   const cfg = getCfg();
-  if (cfg.token) await updateGist(cfg.gistSetlist, final, 'setlist.txt'); // cópia reserva
+  if (cfg.token) { // cópia reserva: a lista já foi salva, não desfazer nada se ela falhar
+    try { await updateGist(cfg.gistSetlist, final, 'setlist.txt'); } catch(e) { console.warn('[setlist] cópia reserva:', e.message); }
+  }
   return final;
 }
 
@@ -4231,6 +4218,7 @@ function toggleVerificadoBanco(i) {
   filtrarBancoAdm();
   atualizarStats();
   showToast(ADM.banco[i].verified ? `"${ADM.banco[i].title}" verificada ✓` : 'Verificação removida', 'info');
+  salvarBanco();
 }
 
 function abrirModalNovaMusicaBanco() {
@@ -4292,6 +4280,7 @@ async function executarImportLetras() {
   });
   if (!importadas) { showToast('Nenhuma música encontrada no banco', 'error'); return; }
   renderBancoAdm();
+  salvarBanco();
   showToast(`${importadas} letra${importadas > 1 ? 's' : ''} importada${importadas > 1 ? 's' : ''} ✓`);
   addAtividade(`Letras importadas — <strong>${importadas} músicas</strong>`, 'blue');
   if (naoEncontradas.length) showToast(`⚠️ ${naoEncontradas.length} não encontradas: ${naoEncontradas.slice(0,3).join(', ')}`, 'info', 5000);
@@ -4376,12 +4365,14 @@ function removerDobancoModal() {
   const i = ADM.editandoBancoIdx;
   if (i < 0) return;
   const nome = ADM.banco[i].title;
+  if (!confirm(`Excluir "${nome}" do banco de músicas? Não dá para desfazer.`)) return;
   ADM.banco.splice(i, 1);
   fecharModalBanco();
   filtrarBancoAdm();
   atualizarStats();
-  showToast(`"${nome}" removida do banco`, 'info');
+  showToast(`Removendo "${nome}"…`, 'info');
   addAtividade(`Música <strong>"${nome}"</strong> removida do banco`, 'red');
+  salvarBanco();
 }
 
 // Grava juntando o que mudou AQUI com a versão atual do Gist. Assim o painel
@@ -5548,9 +5539,9 @@ async function salvarChamadosConfig() {
 }
 
 function escutarChamadosAdm() {
-  if (!fbDb) return;
-  if (_admChamadosUnsub) { _admChamadosUnsub(); _admChamadosUnsub = null; }
-  const col = window._fbCollection(fbDb, 'chamados_ativos');
+  if (!fbDb || _admChamadosUnsub) return; // já está escutando: assinar de novo relia tudo
+  const col = window._fbQuery(window._fbCollection(fbDb, 'chamados_ativos'),
+    window._fbWhere('ts', '>', Date.now() - 30 * 24 * 3600000)); // histórico mostra só os recentes
   _admChamadosUnsub = window._fbOnSnapshot ? window._fbOnSnapshot(col, renderChamadosAdm) : null;
   // Usa onSnapshot direto
   if (window._fbOnSnapshot) return;
@@ -5624,18 +5615,6 @@ async function admAtenderChamado(id) {
     });
     showToast('Chamado atendido ✓');
   } catch(e) { showToast('Erro: ' + e.message, 'error'); }
-}
-
-async function _atualizarStatChamados() {
-  const el = document.getElementById('stat-chamados-semana');
-  if (!el || !fbDb || !window._fbCollection || !window._fbGetDocs) return;
-  try {
-    const snap = await window._fbGetDocs(window._fbCollection(fbDb, 'chamados_ativos'));
-    const inicioSemana = new Date(); inicioSemana.setDate(inicioSemana.getDate() - inicioSemana.getDay()); inicioSemana.setHours(0,0,0,0);
-    let count = 0;
-    snap.forEach(d => { if ((d.data().ts || 0) >= inicioSemana.getTime()) count++; });
-    el.textContent = count;
-  } catch(e) { el.textContent = '—'; }
 }
 
 // ── MÓDULO DE IA (Gemini) ────────────────────────────────────────────────────
@@ -6819,9 +6798,10 @@ async function coletarDadosBackup() {
   };
 
   // 1. Banco de músicas (Gist)
-  try {
-    backup.dados.banco = await fetchGistAtual(cfg.gistBanco);
-  } catch(e) { backup.dados.banco = ''; }
+  // Se qualquer leitura falhar, o backup inteiro falha: cópia pela metade não serve e
+  // gravaria por cima do arquivo bom do mesmo dia.
+  backup.dados.banco = await fetchGistAtual(cfg.gistBanco);
+  if (backup.dados.banco.split('--END--').length < 2) throw new Error('Banco de músicas veio vazio');
 
   // 2. Setlist atual (Gist)
   try {
@@ -6836,12 +6816,12 @@ async function coletarDadosBackup() {
   ];
 
   for (const col of colecoes) {
-    try {
-      const snap = await window._fbGetDocs(window._fbCollection(fbDb, col));
-      backup.dados[col] = {};
-      snap.forEach(d => { backup.dados[col][d.id] = d.data(); });
-    } catch(e) { backup.dados[col] = {}; }
+    const snap = await window._fbGetDocs(window._fbCollection(fbDb, col));
+    backup.dados[col] = {};
+    snap.forEach(d => { backup.dados[col][d.id] = d.data(); });
   }
+  const lista = await window._fbGetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'));
+  if (lista.exists()) backup.dados.setlist_viva = lista.data();
 
   // 4. Acessos (os últimos 30 dias já carregados pelo painel: não lê o banco de novo)
   backup.dados.acessos_app = {};
@@ -7109,6 +7089,14 @@ async function restaurarBackup() {
     if (d.setlist) {
       try { await updateGist(getCfg().gistSetlist, d.setlist, 'setlist.txt'); } catch(e) { erros++; }
     }
+    // Restaura a lista da semana que o app lê
+    if (d.setlist_viva?.setlistContent) {
+      try {
+        const lista = { ...d.setlist_viva, ts: Date.now(), autor: 'restauracao' };
+        await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_musico'), lista);
+        await window._fbSetDoc(window._fbDoc(fbDb, 'salas', 'setlist_sync'), { setlistContent: lista.setlistContent, ts: lista.ts, autor: lista.autor });
+      } catch(e) { erros++; }
+    }
     // Restaura coleções Firestore
     const colecoes = ['escalas','avatars_musicos','usuarios','votos_musicas','chamados_config','notificacoes_config','historico_setlists'];
     for (const col of colecoes) {
@@ -7157,7 +7145,11 @@ async function abrirModalRepertorioEscala(escalaId, data) {
     if (snap.exists() && snap.data().musicas?.length) {
       _repEscalaMus = snap.data().musicas.map(m => ({ title: m.title||m.titulo||'', key: m.key||'-' }));
     }
-  } catch(e) {}
+  } catch(e) {
+    _repEscalaId = null;
+    showToast('Não consegui ler o repertório desta data. Tente de novo.', 'error');
+    return;
+  }
 
   _renderListaRepertorioModal();
   document.getElementById('modal-repertorio-escala').style.display = 'flex';
@@ -7417,37 +7409,6 @@ function _renderEscalaAdmCard(escala) {
 }
 
 
-async function _popularEscalasPadrao() {
-  const escalas = [
-    { id: '2026_04_05', data: '2026-04-05', obs: 'CEIA', funcoes: [
-      {funcao:'Ministração e Voz', nome:'Duda'},{funcao:'Voz', nome:'Claudiana'},
-      {funcao:'Voz', nome:'Ana Lívia'},{funcao:'Voz', nome:'Ana Clara'},
-      {funcao:'Violão', nome:'Júlio'},{funcao:'Baixo', nome:'Paulo'},{funcao:'Bateria', nome:'André'},
-    ]},
-    { id: '2026_04_12', data: '2026-04-12', obs: '', funcoes: [
-      {funcao:'Ministração e Voz', nome:'Bianca'},{funcao:'Voz', nome:'Ciça'},
-      {funcao:'Voz', nome:'Vinícius'},
-      {funcao:'Violão', nome:'Victor'},{funcao:'Bateria', nome:'Renderson'},{funcao:'Teclado', nome:'Gilson'},
-    ]},
-    { id: '2026_04_19', data: '2026-04-19', obs: 'MUSICAL PÁSCOA', funcoes: [
-      {funcao:'Ministração e Voz', nome:'Ana Clara'},{funcao:'Voz', nome:'Ana Lívia'},
-      {funcao:'Voz', nome:'Duda'},{funcao:'Voz', nome:'Claudiana'},
-      {funcao:'Violão', nome:'Júlio'},{funcao:'Baixo', nome:'Paulo'},{funcao:'Bateria', nome:'André'},
-    ]},
-    { id: '2026_04_26', data: '2026-04-26', obs: '', funcoes: [
-      {funcao:'Ministração e Voz', nome:'Ciça'},{funcao:'Voz', nome:'Vinícius'},
-      {funcao:'Voz', nome:'Bianca'},
-      {funcao:'Violão', nome:'Victor'},{funcao:'Bateria', nome:'Renderson'},{funcao:'Teclado', nome:'Gilson'},
-    ]},
-  ];
-  for (const e of escalas) {
-    await window._fbSetDoc(window._fbDoc(fbDb, 'escalas', e.id), {
-      data: e.data, obs: e.obs, funcoes: e.funcoes, updatedAt: Date.now()
-    });
-  }
-  showToast('Escalas de Abril/2026 importadas ✓');
-}
-
 let _escalasPageProxOffset = 0;
 let _escalasPageHistOffset = 0;
 async function carregarEscalas() {
@@ -7462,12 +7423,6 @@ async function carregarEscalas() {
     const lista = [];
     snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
     lista.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
-
-    // Se não tem escalas, popula com as da imagem
-    if (!lista.length) {
-      await _popularEscalasPadrao();
-      return carregarEscalas();
-    }
 
     if (!lista.length) {
       el.innerHTML = '<div style="color:var(--faint);font-size:12px;text-align:center;padding:24px;">Nenhuma escala cadastrada.<br>Clique em "Nova Escala" para começar.</div>';
@@ -7688,14 +7643,17 @@ async function abrirModalEscala(id) {
   if (id) {
     try {
       const snap = await window._fbGetDoc(window._fbDoc(fbDb, 'escalas', id));
-      if (snap.exists()) {
-        const d = snap.data();
-        dataInput.value = d.data || '';
-        obsInput.value = d.obs || '';
-        membrosEl.innerHTML = '';
-        (d.funcoes || []).forEach(f => _adicionarLinhaMembroModal(f.funcao, f.nome));
-      }
-    } catch(e) {}
+      if (!snap.exists()) throw new Error('escala não encontrada');
+      const d = snap.data();
+      dataInput.value = d.data || '';
+      obsInput.value = d.obs || '';
+      membrosEl.innerHTML = '';
+      (d.funcoes || []).forEach(f => _adicionarLinhaMembroModal(f.funcao, f.nome));
+    } catch(e) {
+      _escalaEditandoId = null;
+      showToast('Não consegui abrir esta escala. Tente de novo.', 'error');
+      return;
+    }
   } else {
     // Próximo domingo como padrão
     const hoje = new Date();
@@ -7835,6 +7793,10 @@ async function salvarEscala() {
 
   try {
     const id = _escalaEditandoId || data;
+    if (!_escalaEditandoId) {
+      const jaTem = await window._fbGetDoc(window._fbDoc(fbDb, 'escalas', id)); // falhou: cai no erro e não grava
+      if (jaTem.exists() && !confirm('Já existe uma escala nesta data. Substituir a equipe dela?')) return;
+    }
     await window._fbSetDoc(window._fbDoc(fbDb, 'escalas', id), payload, { merge: true });
     showToast('Escala salva ✓');
     fecharModalEscala();

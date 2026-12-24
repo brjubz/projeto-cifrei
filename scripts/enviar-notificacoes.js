@@ -51,7 +51,8 @@ async function resolverSubscriptions(destino, escaladaData, destinoLogin) {
     });
 
     const logins = new Set(membros.map(n => nomeParaLogin[n]).filter(Boolean));
-    return subs.filter(s => logins.has(s.login));
+    // músicos não ficam em "usuarios" (só quem entra no painel): vale também o nome do aparelho cadastrado
+    return subs.filter(s => logins.has(s.login) || membros.includes((s.nome || '').toLowerCase().trim()));
   }
 
   return [];
@@ -59,7 +60,7 @@ async function resolverSubscriptions(destino, escaladaData, destinoLogin) {
 
 async function main() {
   const agora = Date.now();
-  const filaSnap = await db.collection('notificacoes_config').get();
+  const filaSnap = await db.collection('notificacoes_config').where('status', '==', 'pendente').get();
 
   const pendentes = [];
   filaSnap.forEach(d => {
