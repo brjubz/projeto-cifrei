@@ -251,18 +251,20 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .presence-avatar.em-sala {
   border-color: var(--green) !important;
   cursor: pointer !important;
-  animation: pulseSalaGreen 1.2s ease-out infinite;
 }
-@keyframes pulseSalaBlocked {
-  0%   { box-shadow: 0 0 0 0 rgba(248,113,113,.9), 0 2px 5px rgba(0,0,0,.4); border-color: #f87171; }
-  40%  { box-shadow: 0 0 0 7px rgba(248,113,113,0), 0 2px 5px rgba(0,0,0,.4); border-color: #fca5a5; }
-  100% { box-shadow: 0 0 0 0 rgba(248,113,113,0),  0 2px 5px rgba(0,0,0,.4); border-color: #f87171; }
+/* Pulso das salas: um anel que só muda de tamanho e transparência. Animar box-shadow redesenhava a
+   tela 60 vezes por segundo e gastava bateria com a cifra parada. */
+.presence-avatar.em-sala::after, .presence-avatar.em-sala-bloqueada::after,
+.vk-online .vk-av.sala-aberta::after, .vk-online .vk-av.sala-fechada::after {
+  content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid #34d399;
+  pointer-events: none; animation: anelSala 1.2s ease-out infinite;
 }
-@keyframes pulseSalaGreen {
-  0%   { box-shadow: 0 0 0 0 rgba(52,211,153,.9), 0 2px 5px rgba(0,0,0,.4); border-color: var(--green); }
-  40%  { box-shadow: 0 0 0 7px rgba(52,211,153,0), 0 2px 5px rgba(0,0,0,.4); border-color: #6ee7b7; }
-  100% { box-shadow: 0 0 0 0 rgba(52,211,153,0),  0 2px 5px rgba(0,0,0,.4); border-color: var(--green); }
+.presence-avatar.em-sala-bloqueada::after, .vk-online .vk-av.sala-fechada::after { border-color: #f87171; }
+@keyframes anelSala {
+  0% { transform: scale(1); opacity: .9; }
+  40%, 100% { transform: scale(1.36); opacity: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .presence-avatar::after, .vk-av::after { animation: none !important; } }
 @keyframes chamadoAlerta {
   0%,100% { box-shadow: 0 0 0 0 rgba(248,113,113,.0); background: var(--bg2); }
   25%     { box-shadow: 0 0 0 8px rgba(248,113,113,.5); background: rgba(248,113,113,.15); }
@@ -272,7 +274,6 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .sono-chamados-alerta { animation: chamadoAlerta 1s ease-in-out infinite !important; border-color: rgba(248,113,113,.6) !important; }
 .presence-avatar.em-sala-bloqueada {
   border-color: #f87171 !important;
-  animation: pulseSalaBlocked 1.2s ease-out infinite;
   cursor: pointer !important;
 }
 
@@ -692,7 +693,7 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 .banco-key{font-family:var(--font-chord);font-size:11px;font-weight:600;color:var(--faint);}
 .banco-tag{display:inline-flex;align-items:center;font-size:9px;font-weight:800;border-radius:99px;padding:2px 7px;letter-spacing:.4px;white-space:nowrap;border:1px solid;}
 .banco-actions{display:flex;gap:6px;align-items:center;flex-shrink:0;}
-.vote-btn{background:none;border:none;cursor:pointer;font-size:18px;padding:2px 4px;line-height:1;transition:transform .15s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.vote-btn{background:none;border:none;cursor:pointer;font-size:18px;padding:2px 4px;min-width:40px;min-height:38px;line-height:1;transition:transform .15s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .vote-btn:hover{transform:scale(1.25);}
 .vote-btn:active{transform:scale(.9);}
 .add-setlist-btn{background:rgba(16,101,69,.5);border:1px solid rgba(52,211,153,.3);color:#34d399;font-family:var(--font-chord);font-weight:700;font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s;display:flex;align-items:center;gap:5px;}
@@ -1016,6 +1017,14 @@ nav{-webkit-backdrop-filter:blur(20px) saturate(180%);}
 .cifra-box{-webkit-backdrop-filter:blur(12px);}
 .search-input{-webkit-backdrop-filter:blur(12px);}
 .reader-back{-webkit-backdrop-filter:blur(8px);}
+#view-sono .lyrics-transmit-btn{min-height:34px;}
+.sono-nav-cnt{white-space:nowrap;}
+.nav-badge:empty{display:none!important;}
+@media (max-width:360px){
+  #view-sono>div:first-child{padding-left:12px!important;padding-right:12px!important;gap:8px;}
+  #view-sono>div:first-child .selo{display:none;}
+  #view-sono>div:first-child [style*="letter-spacing:2.5px"]{letter-spacing:1.5px!important;}
+}
 </style>
 <!-- Firebase compat SDK via proxy Netlify — contorna bloqueio de gstatic.com em Opera/Safari -->
 <script defer src="/sdk/firebase-app.js"></script>
@@ -1816,7 +1825,7 @@ html.d2 #splash .home-card-primary .hc-icon{display:none!important;}
 html.d2 #splash .home-card.home-card-primary,html.d2 #splash .home-card.home-card-primary:hover{min-height:118px;}
 /* céu no canto de cima: sol com raios e halo e nuvens; à noite, lua e estrelas */
 html.d2 #splash .home-welcome-card .hw-ceu{top:-52px!important;bottom:auto!important;right:8px!important;width:164px!important;height:92px!important;pointer-events:none;}
-html.d2 .hw-ceu .arco{stroke:rgba(255,255,255,.26)!important;stroke-width:1.2!important;stroke-dasharray:2 7!important;animation:ceuArco 9s linear infinite;}
+html.d2 .hw-ceu .arco{stroke:rgba(255,255,255,.26)!important;stroke-width:1.2!important;stroke-dasharray:2 7!important;animation:ceuArco 9s steps(90) infinite;}
 html.d2 #splash .hw-ceu .astro{width:28px!important;height:28px!important;margin:-5px 0 0 -5px;}
 html.d2 #splash .hw-ceu .astro.sol{background:radial-gradient(circle at 36% 34%,#fff8dc,#ffd257 46%,#f59e0b 100%)!important;box-shadow:0 0 14px 3px rgba(251,191,36,.7),0 0 42px 16px rgba(251,146,36,.26)!important;}
 html.d2 #splash .hw-ceu .astro.sol::before{content:''!important;display:block!important;position:absolute;inset:-14px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,102,.95) 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 80%,transparent 96%);mask:radial-gradient(closest-side,transparent 62%,#000 66%,#000 80%,transparent 96%);animation:solGira 22s linear infinite;}
@@ -2857,7 +2866,7 @@ window.addEventListener('unhandledrejection', function(e) {
     </button>
     <button class="nav-icon-btn active" id="nav-list-btn" onclick="voltarLista()" title="Setlist" aria-label="Ver setlist">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      <span class="nav-badge" id="nav-cnt">0</span>
+      <span class="nav-badge" id="nav-cnt"></span>
     </button>
   </div>
 </nav>
@@ -3911,7 +3920,7 @@ function _tratarPedidosSala(pedidos) {
     if (p.status !== 'pendente') { if (aberto?.dataset.id === id) aberto.remove(); return; }
     const restante = PEDIDO_ESPERA - (Date.now() - p.ts);
     // só o dono responde (quem está visitando não tem sala) · folga para relógio errado do outro celular
-    if (restante > -120000 && minhaSalaRef && _unsubSalasShared && !S.observandoSala && !_pedidosVistos.has(id + p.ts) && !document.getElementById('pedido-sala')) {
+    if (restante > -120000 && minhaSalaRef && _salaAtualId === fbUser.uid && !S.observandoSala && !_pedidosVistos.has(id + p.ts) && !document.getElementById('pedido-sala')) {
       _pedidosVistos.add(id + p.ts);
       _mostrarPedido(id, p, restante > 0 ? restante : PEDIDO_ESPERA);
     }
@@ -4108,8 +4117,9 @@ async function startOnlinePresence() {
     _escutandoPara = presenceKey;
     _iniciarListenerMsgMusico(); // escuta mensagens do sonoplasta
     if(presenceUnsub) presenceUnsub();
-    const collRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'presence');
-    presenceUnsub = onSnapshot(collRef, (snap) => {
+    // só quem deu sinal há pouco: a coleção guarda todo mundo que já usou o app, e cada um custava uma leitura
+    const recentes = _onde(`artifacts/${appId}/public/data/presence`, 'lastActive', '>', Date.now() - 30 * 60 * 1000);
+    presenceUnsub = onSnapshot(recentes, (snap) => {
       const todos = [];
       snap.forEach(d => {
         const data = d.data();
@@ -4352,11 +4362,16 @@ const _notasOnSnapshotOrig = onSnapshot;
 let salaUnsub = null;
 let minhaSalaRef = null;
 let _salaAtualId = null;
-let _ignorarProxUpdate = false;
-
-function _getSalaId(uid1, uid2) {
-  return [uid1, uid2].sort().join('_');
+let _salaGravadaEm = 0;
+// "salas/{uid}" é lido por todos os aparelhos: só é regravado para a pessoa continuar aparecendo.
+// A música e o tom do momento vão para "salas_shared", que só quem está na sala lê.
+function _manterSala(songIdx, tp) {
+  if (!minhaSalaRef || Date.now() - _salaGravadaEm < 5 * 60 * 1000) return;
+  _salaGravadaEm = Date.now();
+  setDoc(minhaSalaRef, { songIdx, tp, ativo: true, ts: Date.now() }, { merge: true }).catch(() => {});
 }
+// Cada líder tem UMA sala compartilhada, com o nome do uid dele. Todos que entram escutam a mesma:
+// antes era uma sala por dupla, o líder só publicava na última e os outros ficavam para trás.
 
 async function abrirSala(songIdx, tp) {
   if (!fbDb) return;
@@ -4367,26 +4382,19 @@ async function abrirSala(songIdx, tp) {
     renderPresence(_presenceUsers || []);
     window.addEventListener('beforeunload', fecharMinhaSala);
     window.addEventListener('pagehide', fecharMinhaSala);
-    await setDoc(minhaSalaRef, {
+    const agora = Date.now();
+    _salaGravadaEm = agora;
+    const minha = setDoc(minhaSalaRef, {
       uid: fbUser.uid,
       nome: localStorage.getItem('cifrei_username') || '?',
-      songIdx, tp, ativo: true, bloqueada: true, ts: Date.now()
+      songIdx, tp, ativo: true, bloqueada: true, ts: agora
     });
-    // Listener de visitantes — só para donos de sala (antes era global para todos)
-    if (!_unsubSalasShared) {
-      _unsubSalasShared = onSnapshot(_consultaRecentes('salas_shared'), (snap) => {
-        snap.forEach(d => {
-          const data = d.data();
-          if (!data.ativo) return;
-          const partic = data.participantes || [];
-          if (!partic.includes(fbUser?.uid)) return;
-          if (_salaAtualId === d.id) return;
-          if (minhaSalaRef && !S.observandoSala) {
-            _iniciarListenerSalaShared(d.id);
-          }
-        });
-      });
-    }
+    // sobrescreve o que sobrou da última vez: ninguém pode ser puxado para uma música antiga
+    const partilhada = setDoc(doc(fbDb, 'salas_shared', fbUser.uid), {
+      ativo: true, songIdx, tp, titulo: S.songs[songIdx]?.title || '', autor: fbUser.uid, ts: agora
+    });
+    _iniciarListenerSalaShared(fbUser.uid);
+    await Promise.all([minha, partilhada]);
   } catch(e) {}
 }
 
@@ -4440,36 +4448,30 @@ function _iniciarListenerSalaShared(salaId) {
       // Re-renderiza avatares do reader imediatamente após entrada/saída
       renderPresence(_presenceUsers || []);
     }
-    if (!_ignorarProxUpdate) _aplicarUpdateSala(d);
+    _aplicarUpdateSala(d); // o eco das minhas gravações é descartado lá, pelo autor
   }, (err) => console.warn('Sala listener:', err));
 }
 
 async function atualizarSala(songIdx, tp, conteudo) {
   if (!fbDb || !fbUser || !_salaAtualId) return;
   try {
-    _ignorarProxUpdate = true;
     const dados = { songIdx, tp, ts: Date.now(), autor: fbUser.uid, titulo: S.songs[songIdx]?.title || '' };
     if (conteudo !== undefined) { dados.conteudo = conteudo; dados.conteudoTitulo = dados.titulo; dados.conteudoTs = dados.ts; }
     await setDoc(doc(fbDb, 'salas_shared', _salaAtualId), dados, { merge: true });
-    // Também atualiza salas/{uid} para manter presença visível
-    if (minhaSalaRef) await setDoc(minhaSalaRef, { songIdx, tp, ts: Date.now() }, { merge: true });
-    setTimeout(() => { _ignorarProxUpdate = false; }, 400);
-  } catch(e) { _ignorarProxUpdate = false; }
+  } catch(e) {}
 }
 
 async function fecharMinhaSala() {
+  // guarda antes de qualquer espera: quem chama segue direto para sairDaSala()
+  const minha = minhaSalaRef, sala = _salaAtualId, souODono = !!sala && sala === fbUser?.uid;
   if (salaUnsub) { salaUnsub(); salaUnsub = null; }
-  if (_unsubSalasShared) { _unsubSalasShared(); _unsubSalasShared = null; }
-  if (minhaSalaRef) {
-    try { await setDoc(minhaSalaRef, { ativo: false }, { merge: true }); } catch(e) {}
-    minhaSalaRef = null;
-  }
-  if (_salaAtualId) {
-    try { await setDoc(doc(fbDb, 'salas_shared', _salaAtualId), { ativo: false }, { merge: true }); } catch(e) {}
-    _salaAtualId = null;
-  }
+  minhaSalaRef = null;
+  _salaAtualId = null;
   window.removeEventListener('beforeunload', fecharMinhaSala);
   window.removeEventListener('pagehide', fecharMinhaSala);
+  if (minha) { try { await setDoc(minha, { ativo: false, sala: '' }, { merge: true }); } catch(e) {} }
+  // só o líder encerra a sala; um seguidor saindo não derruba os outros
+  if (souODono) { try { await setDoc(doc(fbDb, 'salas_shared', sala), { ativo: false }, { merge: true }); } catch(e) {} }
 }
 
 // Última edição de cifra/letra já vista na sala (a primeira leitura só registra)
@@ -4525,25 +4527,31 @@ function _aplicarUpdateSala(d) {
 
 async function entrarNaSala(uid, nome) {
   if (!fbDb) return;
-  const salaId = _getSalaId(fbUser.uid, uid);
+  const salaId = uid;
+  // quem passa a seguir deixa de liderar a própria sala
+  if (_salaAtualId === fbUser.uid) setDoc(doc(fbDb, 'salas_shared', fbUser.uid), { ativo: false }, { merge: true }).catch(() => {});
+  if (salaUnsub) { salaUnsub(); salaUnsub = null; }
+  _salaAtualId = null;
   S.observandoSala = uid;
   S.observandoNome = nome;
   showToast(`Entrando na sala com ${nome}...`);
 
   // Registra presença própria
   minhaSalaRef = doc(fbDb, 'salas', fbUser.uid);
+  window.addEventListener('pagehide', fecharMinhaSala);
+  _salaGravadaEm = Date.now();
   await setDoc(minhaSalaRef, {
     uid: fbUser.uid, nome: localStorage.getItem('cifrei_username') || '?',
-    songIdx: S.idx, tp: S.tp, ativo: true, ts: Date.now()
+    songIdx: S.idx, tp: S.tp, sala: uid, ativo: true, ts: Date.now()
   });
 
   // Cria/atualiza sala compartilhada
   const sharedRef = doc(fbDb, 'salas_shared', salaId);
   await setDoc(sharedRef, {
-    ativo: true, participantes: [fbUser.uid, uid], ts: Date.now(),
+    ativo: true, ts: Date.now(),
     ultimoEvento: Date.now(), eventoTipo: 'entrada',
     eventoNome: localStorage.getItem('cifrei_username') || '?'
-  }, { merge: true });
+  }, { merge: true }).catch(() => {}); // o aviso de entrada não pode impedir de acompanhar a sala
 
   // ── Busca a música atual do dono com múltiplas fontes ────────────────────
   let songIdx = null, tp = 0;
@@ -4554,28 +4562,15 @@ async function entrarNaSala(uid, nome) {
     tp = _salasAtivas[uid].tp || 0;
   }
 
-  // Fonte 2: leitura direta do Firestore (mais recente, sobrescreve se mais novo)
-  try {
-    const snap = await getDoc(doc(fbDb, 'salas', uid));
-    if (snap.exists()) {
-      const d = snap.data();
-      if (d.ativo && d.songIdx !== undefined) {
-        // Usa se não tinha nada ainda, ou se é mais recente
-        if (songIdx === null || (d.ts || 0) > (_salasAtivas[uid]?.ts || 0)) {
-          songIdx = d.songIdx;
-          tp = d.tp || 0;
-        }
-      }
-    }
-  } catch(e) { console.warn('[sala] erro lendo salas/{uid}:', e); }
-
-  // Fonte 3: salas_shared (posição mais recente propagada)
+  // Fonte 2: a sala compartilhada tem sempre a posição mais recente
   try {
     const sharedSnap = await getDoc(sharedRef);
     if (sharedSnap.exists()) {
       const d = sharedSnap.data();
-      if (d.songIdx !== undefined && d.autor !== fbUser.uid) {
-        songIdx = d.songIdx;
+      if (d.songIdx !== undefined) {
+        // vale o nome da música: a posição na lista pode diferir entre aparelhos
+        const porNome = d.titulo ? S.songs.findIndex(x => slId(x.title) === slId(d.titulo)) : -1;
+        songIdx = porNome >= 0 ? porNome : d.songIdx;
         tp = d.tp || 0;
       }
     }
@@ -4600,10 +4595,9 @@ async function entrarNaSala(uid, nome) {
 
 function sairDaSala(mostrarToast = true) {
   const nome  = S.observandoNome;
-  const salaId = _salaAtualId;
-  if (salaUnsub && S.observandoSala) {
-    // Só encerra listener se era visitante; dono mantém o listener
-    salaUnsub(); salaUnsub = null;
+  const salaId = S.observandoSala; // só quem está seguindo tem o que sair
+  if (salaId) {
+    if (salaUnsub) { salaUnsub(); salaUnsub = null; }
     _salaAtualId = null;
   }
   S.observandoSala = null; S.observandoNome = null;
@@ -4614,11 +4608,15 @@ function sairDaSala(mostrarToast = true) {
     }, { merge: true }).catch(() => {});
   }
   _atualizarFabSala(!!minhaSalaRef);
+  // saiu mas continua na cifra: volta a liderar a própria sala
+  if (salaId && mostrarToast && document.getElementById('view-reader')?.classList.contains('active')) {
+    minhaSalaRef = null;
+    abrirSala(S.idx, S.tp);
+  }
   if (mostrarToast && nome) showToast(`Saiu da sala com ${nome}`);
 }
 
 let _salasAtivas = {};
-let _unsubSalasShared = null;
 let _unsubSalasAtivas = null;
 
 // Quem fecha o app sem avisar deixa a sala gravada com ativo:true para sempre.
@@ -4731,8 +4729,8 @@ function renderPresence(users) {
       const salaBloqueada = _salasAtivas[u.id]?.bloqueada !== false;
       let naSalaComigo = false;
       if (!euMesmo && _salaAtualId) {
-        const salaId = _getSalaId(fbUser.uid, u.id);
-        naSalaComigo = salaId === _salaAtualId && (temSala || S.observandoSala === u.id);
+        // é o líder da sala em que estou, ou alguém seguindo essa mesma sala
+        naSalaComigo = u.id === _salaAtualId || _salasAtivas[u.id]?.sala === _salaAtualId;
       }
       // No reader: mostra só eu + quem está na minha sala
       if (!euMesmo && !naSalaComigo) return;
@@ -8241,13 +8239,11 @@ function cancelarEdicaoVocal() {
 async function atualizarSalaComLetra(songIdx, letra) {
   if (!fbDb || !fbUser || !_salaAtualId) return;
   try {
-    _ignorarProxUpdate = true;
     await setDoc(doc(fbDb, 'salas_shared', _salaAtualId), {
       songIdx, tp: S.tp, conteudoLetra: letra, ts: Date.now(), autor: fbUser.uid,
       titulo: S.songs[songIdx]?.title || '', letraTitulo: S.songs[songIdx]?.title || '', letraTs: Date.now()
     }, { merge: true });
-    setTimeout(() => { _ignorarProxUpdate = false; }, 400);
-  } catch(e) { _ignorarProxUpdate = false; }
+  } catch(e) {}
 }
 
 // Serializa o banco completo — usa conteúdo carregado ou extrai do raw original
@@ -8615,8 +8611,7 @@ async function openSong(i){
   showView('reader');
   if (!S.observandoSala) {
     if (minhaSalaRef) {
-      // Sala já existe — atualiza posição diretamente em salas/{uid}
-      setDoc(minhaSalaRef, { songIdx: i, tp: S.tp, ativo: true, ts: Date.now() }, { merge: true }).catch(()=>{});
+      _manterSala(i, S.tp);
       if (_salaAtualId) atualizarSala(i, S.tp);
     } else {
       // Primeira vez — cria a sala (await para garantir que está gravado antes do visitante entrar)
@@ -8764,15 +8759,175 @@ function renderReader(){
 }
 
 // ── REFRÃO ───────────────────────────────────────────────────────────────────
-// Acha as linhas do refrão: pela marca [Refrão] (a palavra não aparece) ou,
-// sem marca, pelos trechos que se repetem na letra. Na dúvida, não destaca nada.
+// Pela marca [Refrão] (a palavra não aparece) ou, sem marca, pelo trecho que volta na letra.
+// Só é destacado onde o trecho aparece INTEIRO e em ordem: a frase solta de uma estrofe que
+// coincide com uma do refrão não é pintada. Na dúvida, não destaca nada.
 const _RE_MARCA_REFRAO = /^\s*[\[(]?\s*(?:refr[ãa]o|coro|estribilho)\s*(?:\(?\d\s*x\)?|x\s*\d)?\s*[\])]?\s*:?\s*$/i;
 const _RE_MARCA_SECAO = /^\s*(?:\[\s*(?:intro|final|finalizar|ponte|solo|verso|estrofe|interl[uú]dio|parte|primeira|segunda|voltar|muda)[^\]]*\].*|\[[^\]]*\]|(?:intro|verso|estrofe|ponte|solo|final|primeira parte|segunda parte)\b[\s\d:x()]*)\s*$/i;
 function _normLetra(l) { return String(l || '').replace(/\[[^\]]*\]|\([^)]*\)/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+// mesma frase, mesmo escrita um pouco diferente na cifra e na letra
+const _refraoFrases = new Map(); // cada frase é separada uma vez só: a comparação roda milhares de vezes
+function _partes(a) {
+  let p = _refraoFrases.get(a);
+  if (!p) {
+    if (_refraoFrases.size > 4000) _refraoFrases.clear();
+    const palavras = a.split(' ');
+    _refraoFrases.set(a, p = { junta: palavras.join(''), palavras, conjunto: new Set(palavras) });
+  }
+  return p;
+}
+function _mesmaFrase(a, b) {
+  if (a === b) return true;
+  const p = _partes(a), q = _partes(b);
+  if (p.junta === q.junta) return true;
+  const total = Math.max(p.palavras.length, q.palavras.length);
+  if (Math.min(p.palavras.length, q.palavras.length) < total * 0.75) return false;
+  return p.palavras.filter(w => q.conjunto.has(w)).length / total >= 0.75;
+}
+// quanto duas estrofes são a mesma (0 a 1), respeitando a ordem das frases
+function _mesmaEstrofe(a, b) {
+  let ant = new Array(b.length + 1).fill(0);
+  for (const x of a) {
+    const atual = [0];
+    b.forEach((y, j) => atual.push(_mesmaFrase(x, y) ? ant[j] + 1 : Math.max(ant[j + 1], atual[j])));
+    ant = atual;
+  }
+  return ant[b.length] / Math.max(a.length, b.length);
+}
+// estrofe cantada duas vezes em seguida vira uma só (e frase única repetida vira um par)
+function _semRepeticao(e) {
+  for (let p = 1; p <= e.length / 2; p++) {
+    if (e.length % p === 0 && e.every((l, i) => _mesmaFrase(l, e[i % p]))) return { bloco: p === 1 ? [e[0], e[0]] : e.slice(0, p), vezes: e.length / p };
+  }
+  return { bloco: e, vezes: 1 };
+}
+// letra separada em estrofes: escolhe a que volta mais vezes
+function _refraoPorEstrofes(estrofes) {
+  const grupos = [];
+  estrofes.forEach((e, i) => {
+    const { bloco, vezes } = _semRepeticao(e);
+    if (bloco.length < 2) return;
+    let g = grupos.find(x => _mesmaEstrofe(x.bloco, bloco) >= 0.7);
+    if (!g) grupos.push(g = { bloco, onde: [], dobrada: false });
+    g.onde.push(i);
+    if (vezes > 1) g.dobrada = true;
+  });
+  const voltam = grupos.filter(g => g.onde.length > 1);
+  if (!voltam.length) {
+    // nenhuma estrofe volta: vale a estrofe cantada duas vezes seguidas, se não houver dúvida
+    let dobradas = grupos.filter(g => g.dobrada);
+    if (dobradas.some(g => g.onde[0] !== 0)) dobradas = dobradas.filter(g => g.onde[0] !== 0);
+    const seguidas = dobradas.every((g, k) => !k || g.onde[0] === dobradas[k - 1].onde[0] + 1);
+    const res = seguidas ? dobradas.map(g => g.bloco) : [];
+    // outra dupla cantada duas vezes e com o mesmo final é o mesmo refrão com outra letra
+    const L = estrofes.flat();
+    for (let i = 0; i + 3 < L.length; i++) {
+      const [x, y, x2, y2] = L.slice(i, i + 4);
+      if (_mesmaFrase(x, x2) && _mesmaFrase(y, y2) && !_mesmaFrase(x, y) && res.some(b => _mesmaFrase(b[b.length - 1], y)) && !res.some(b => _mesmaFrase(b[0], x))) res.push([x, y]);
+    }
+    return res;
+  }
+  const nota = g => g.onde.length - (g.onde[0] === 0 ? 0.5 : 0);
+  const maior = Math.max(...voltam.map(nota));
+  let melhores = voltam.filter(g => nota(g) === maior);
+  // empate: se uma sempre vem logo antes da outra, a de antes é a preparação, não o refrão
+  const antesDe = (a, b) => b !== a && a.onde.every(i => b.onde.includes(i + 1));
+  const semPreparo = melhores.filter(a => !melhores.some(b => antesDe(a, b)));
+  const r = (semPreparo.length ? semPreparo : melhores)[0];
+  // ...a não ser que as duas sejam grandes e do mesmo tamanho: aí é um refrão só, em duas metades
+  const metade = melhores.find(a => antesDe(a, r) && r.bloco.length >= 3 && a.bloco.length >= r.bloco.length);
+  return metade ? [metade.bloco, r.bloco] : [r.bloco];
+}
+// refrão que é só o fim de cada estrofe: o maior trecho de frases seguidas que volta mais vezes
+function _trechoQueVolta(L) {
+  let melhor = null;
+  for (let n = 2; n <= 8; n++) {
+    for (let i = 0; i + n <= L.length; i++) {
+      const bloco = L.slice(i, i + n);
+      if (bloco.every(l => _mesmaFrase(l, bloco[0]))) continue; // só uma frase repetida
+      let vezes = 1, livre = i + n;
+      for (let j = i + n; j + n <= L.length; j++) {
+        if (j >= livre && bloco.every((l, k) => _mesmaFrase(l, L[j + k]))) { vezes++; livre = j + n; }
+      }
+      if (vezes > 1 && (!melhor || vezes * 100 + n > melhor.nota)) melhor = { bloco, nota: vezes * 100 + n };
+    }
+  }
+  return melhor && melhor.bloco;
+}
+// letra corrida, sem divisão em estrofes (hinos, por exemplo): pares de frases que se repetem
+function _refraoSemEstrofes(linhas, fonte, ehLetra, ehAcorde) {
+  const marcadasNaTela = new Set();
+  const L = fonte.filter(l => !ehAcorde(l)).map(_normLetra).filter(x => x.length >= 6);
+  if (L.length < 4) return marcadasNaTela;
+  const onde = new Map();
+  for (let i = 0; i + 1 < L.length; i++) {
+    if (L[i] === L[i + 1]) continue; // linha cantada duas vezes seguidas não é refrão
+    const par = L[i] + '|' + L[i + 1];
+    const pos = onde.get(par) || [];
+    if (!pos.length || i - pos[pos.length - 1] >= 2) pos.push(i);
+    onde.set(par, pos);
+  }
+  const marcadas = new Array(L.length).fill(false);
+  onde.forEach(pos => { if (pos.length > 1) pos.forEach(i => { marcadas[i] = marcadas[i + 1] = true; }); });
+  const blocos = [];
+  for (let i = 0; i < L.length; i++) if (marcadas[i]) { if (i && marcadas[i - 1]) blocos[blocos.length - 1].push(i); else blocos.push([i]); }
+  if (!blocos.length) return marcadasNaTela;
+  // se a 1ª estrofe também se repete, o refrão é o outro trecho
+  let escolhidos = blocos.filter(b => !b.includes(0));
+  if (!escolhidos.length) escolhidos = blocos;
+  const coro = new Set(escolhidos.flatMap(b => b.map(i => L[i])));
+  if (coro.size > 12 || coro.size / new Set(L).size > 0.6) return marcadasNaTela;
+  // leva para a tela: pelo menos 2 linhas de letra seguidas
+  let seq = [];
+  const fechar = () => { if (seq.length >= 2) seq.forEach(i => marcadasNaTela.add(i)); seq = []; };
+  linhas.forEach((l, i) => {
+    if (!ehLetra(l)) return;
+    if (coro.has(_normLetra(l))) seq.push(i); else fechar();
+  });
+  fechar();
+  return marcadasNaTela;
+}
+// onde o trecho aparece inteiro dentro das linhas (tolera palavra diferente e linha quebrada em outro ponto)
+function _marcarTrecho(bloco, linhasLetra) {
+  const alvo = bloco.join('').replace(/ /g, '');
+  let texto = '';
+  const faixas = linhasLetra.map(x => { const de = texto.length; texto += x.n.replace(/ /g, ''); return { i: x.i, de, ate: texto.length }; });
+  const m = alvo.length, n = texto.length;
+  if (m < 8 || !n) return [];
+  let ant = new Int32Array(m + 1), antIni = new Int32Array(m + 1), d = new Int32Array(m + 1), s = new Int32Array(m + 1);
+  for (let i = 0; i <= m; i++) ant[i] = i;
+  const achados = [];
+  for (let j = 1; j <= n; j++) {
+    const letraDoTexto = texto.charCodeAt(j - 1);
+    d[0] = 0; s[0] = j;
+    for (let i = 1; i <= m; i++) {
+      let melhor = ant[i - 1] + (alvo.charCodeAt(i - 1) === letraDoTexto ? 0 : 1), de = antIni[i - 1];
+      let c = d[i - 1] + 1;
+      if (c < melhor || (c === melhor && s[i - 1] > de)) { melhor = c; de = s[i - 1]; }
+      c = ant[i] + 1;
+      if (c < melhor || (c === melhor && antIni[i] > de)) { melhor = c; de = antIni[i]; }
+      d[i] = melhor; s[i] = de;
+    }
+    if (d[m] <= m * 0.22) achados.push({ de: s[m], ate: j, d: d[m] });
+    [ant, d] = [d, ant]; [antIni, s] = [s, antIni];
+  }
+  // o trecho achado precisa começar e terminar perto das bordas das frases
+  const nasBordas = a => {
+    const p = faixas.find(f => a.de >= f.de && a.de < f.ate), u = faixas.find(f => a.ate > f.de && a.ate <= f.ate);
+    return p && u && a.de - p.de <= (p.ate - p.de) * 0.35 && u.ate - a.ate <= (u.ate - u.de) * 0.35;
+  };
+  const usados = [];
+  achados.filter(nasBordas).sort((a, b) => a.d - b.d || a.ate - b.ate).forEach(a => { if (usados.every(u => a.ate <= u.de || a.de >= u.ate)) usados.push(a); });
+  return faixas.filter(f => {
+    const coberto = usados.reduce((t, u) => t + Math.max(0, Math.min(f.ate, u.ate) - Math.max(f.de, u.de)), 0);
+    return coberto >= (f.ate - f.de) * 0.65;
+  }).map(f => f.i);
+}
 
 function acharRefrao(linhas, letra, ehAcorde) {
   const refrao = new Set(), esconder = new Set();
-  const ehLetra = l => l.trim() && !ehAcorde(l) && !_RE_MARCA_SECAO.test(l) && !_RE_MARCA_REFRAO.test(l);
+  const ehDivisa = l => !l.trim() || _RE_MARCA_SECAO.test(l) || _RE_MARCA_REFRAO.test(l);
+  const ehLetra = l => !ehDivisa(l) && !ehAcorde(l);
 
   // 1. marcado na cifra
   for (let i = 0; i < linhas.length; i++) {
@@ -8790,38 +8945,57 @@ function acharRefrao(linhas, letra, ehAcorde) {
   }
   if (esconder.size) return { refrao, esconder };
 
-  // 2. pela repetição na letra
-  const fonte = String(letra || '').trim() ? String(letra).split('\n') : linhas.filter(ehLetra);
-  const L = fonte.filter(l => !ehAcorde(l)).map(_normLetra).filter(x => x.length >= 6);
-  if (L.length < 4) return { refrao, esconder };
-  const onde = new Map();
-  for (let i = 0; i + 1 < L.length; i++) {
-    if (L[i] === L[i + 1]) continue; // linha cantada duas vezes seguidas não é refrão
-    const par = L[i] + '|' + L[i + 1];
-    const pos = onde.get(par) || [];
-    if (!pos.length || i - pos[pos.length - 1] >= 2) pos.push(i);
-    onde.set(par, pos);
-  }
-  const marcadas = new Array(L.length).fill(false);
-  onde.forEach(pos => { if (pos.length > 1) pos.forEach(i => { marcadas[i] = marcadas[i + 1] = true; }); });
-  const blocos = [];
-  for (let i = 0; i < L.length; i++) if (marcadas[i]) { if (i && marcadas[i - 1]) blocos[blocos.length - 1].push(i); else blocos.push([i]); }
-  if (!blocos.length) return { refrao, esconder };
-  // Se a 1ª estrofe também se repete, o refrão é o outro trecho
-  let escolhidos = blocos.filter(b => !b.includes(0));
-  if (!escolhidos.length) escolhidos = blocos;
-  let coro = new Set(escolhidos.flatMap(b => b.map(i => L[i])));
-  const distintas = new Set(L).size;
-  if (coro.size > 12 || coro.size / distintas > 0.6) return { refrao, esconder };
-
-  // leva para a cifra: pelo menos 2 linhas de letra seguidas
-  let seq = [];
-  const fechar = () => { if (seq.length >= 2) seq.forEach(i => refrao.add(i)); seq = []; };
-  linhas.forEach((l, i) => {
-    if (!ehLetra(l)) return;
-    if (coro.has(_normLetra(l))) seq.push(i); else fechar();
+  // 2. pelo trecho que volta na letra
+  const fonte = String(letra || '').trim() ? String(letra).split('\n') : linhas;
+  const estrofes = [[]];
+  fonte.forEach(l => {
+    if (ehDivisa(l)) { if (estrofes[estrofes.length - 1].length) estrofes.push([]); return; }
+    if (ehAcorde(l)) return;
+    const n = _normLetra(l);
+    if (n.length >= 3) estrofes[estrofes.length - 1].push(n);
   });
-  fechar();
+  if (!estrofes[estrofes.length - 1].length) estrofes.pop();
+  const todas = estrofes.flat();
+  if (todas.length < 4) return { refrao, esconder };
+  const separada = estrofes.length >= 3 && estrofes.filter(e => e.length >= 2).length >= estrofes.length / 2;
+  if (!separada) {
+    _refraoSemEstrofes(linhas, fonte, ehLetra, ehAcorde).forEach(i => refrao.add(i));
+    return { refrao, esconder };
+  }
+  let blocos = _refraoPorEstrofes(estrofes);
+  if (!blocos.length) {
+    // o refrão pode ser só o fim de cada estrofe: aceita se aparece em estrofes diferentes e não é a abertura
+    const b = _trechoQueVolta(todas);
+    const emQuantas = b && estrofes.filter(e => e.some((_, i) => b.every((l, k) => e[i + k] && _mesmaFrase(l, e[i + k])))).length;
+    if (emQuantas >= 2 && !b.every((l, k) => estrofes[0][k] && _mesmaFrase(l, estrofes[0][k]))) blocos = [b];
+  }
+  // refrão que toma quase a música toda não é refrão
+  const distintas = new Set(todas).size;
+  blocos = blocos.filter(b => b.length <= 12 && new Set(b).size / distintas <= 0.6);
+  if (!blocos.length) return { refrao, esconder };
+
+  const noTexto = linhas.map((l, i) => ({ i, n: ehLetra(l) ? _normLetra(l) : '' })).filter(x => x.n);
+  blocos.forEach(b => _marcarTrecho(b, noTexto).forEach(i => refrao.add(i)));
+  // eco: frase repetida logo em seguida, ou presa entre duas frases do refrão, faz parte dele
+  const doRefrao = x => blocos.some(b => b.some(l => _mesmaFrase(l, x.n)));
+  const juntas = (a, b) => !linhas.slice(a.i + 1, b.i).some(ehDivisa);
+  noTexto.forEach((x, k) => {
+    const ant = noTexto[k - 1];
+    if (!ant || refrao.has(x.i) || !refrao.has(ant.i) || !juntas(ant, x) || !doRefrao(x)) return;
+    const depois = noTexto.slice(k + 1, k + 3).find(y => refrao.has(y.i));
+    if (_mesmaFrase(ant.n, x.n) || (depois && juntas(x, depois))) refrao.add(x.i);
+  });
+  noTexto.forEach((x, k) => {
+    const ant = noTexto[k - 1];
+    if (!ant || refrao.has(x.i) || !refrao.has(ant.i) || !juntas(ant, x)) return;
+    for (const b of blocos) {
+      let n = 0;
+      while (n < b.length && noTexto[k + n] && _mesmaFrase(b[n], noTexto[k + n].n) && (!n || juntas(noTexto[k + n - 1], noTexto[k + n]))) n++;
+      if (n >= 2) for (let j = 0; j < n; j++) refrao.add(noTexto[k + j].i);
+    }
+  });
+  // destaque em quase tudo não ajuda ninguém
+  if (noTexto.filter(x => refrao.has(x.i)).length > noTexto.length * 0.72) refrao.clear();
   return { refrao, esconder };
 }
 
@@ -8902,8 +9076,7 @@ function navSong(d){
   _animarTrocaMúsica(d);
   renderReader();
   window.scrollTo({top:0,behavior:'smooth'});
-  // Grava posição diretamente em salas/{uid} (fonte que o visitante lê ao entrar)
-  if (minhaSalaRef) setDoc(minhaSalaRef, { songIdx: n, tp: S.tp, ts: Date.now() }, { merge: true }).catch(()=>{});
+  _manterSala(n, S.tp);
   atualizarSala(n, S.tp);
 }
 
@@ -10829,8 +11002,10 @@ async function _buscarEscalas() {
   const ok = await _garantirFirebase();
   if (ok && fbDb) {
     try {
+      // só o que o app mostra (30 dias para trás em diante): ler o ano inteiro a cada abertura gastava a cota
+      const desde = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
       const snap = await Promise.race([
-        getDocs(collection(fbDb, 'escalas')),
+        getDocs(_onde('escalas', 'data', '>=', desde)),
         new Promise((_, rej) => setTimeout(() => rej(new Error('Timeout Firestore 8s')), 8000))
       ]);
       const lista = [];
@@ -11206,7 +11381,7 @@ function _buildEscalaCardHTML(escala, full=false) {
       <div style="font-size:16px;font-weight:800;color:#fff;">${esc(dataFmt)}</div>
       ${badge}
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${membros}</div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">${membros}</div>
     ${obs}${repHtml}`;
 }
 
@@ -11304,7 +11479,7 @@ async function _renderEscalaSono() {
       const icone = _iconeEscala(f.funcao);
       const nomeKey = (f.nome || '').toLowerCase().trim();
       const euMesmo = nomeKey === meuNomeSono;
-      const btnMsg = euMesmo ? '' : `<button onclick="_callWhenReady('abrirModalMsgSono',['${escJs(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 8px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
+      const btnMsg = euMesmo ? '' : `<button onclick="_callWhenReady('abrirModalMsgSono',['${escJs(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 10px;min-height:34px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
       if (ministro) {
         return `<div class="sono-member-row" data-nome="${esc(nomeKey)}" style="margin-bottom:4px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 10px;">
           ${av}
@@ -14725,8 +14900,8 @@ html.d2 #splash .marca-nome sup { font-size: .26em; font-weight: 700; margin-lef
 @keyframes marca-brilho { 0% { background-position: 100% 0; } 36%, 100% { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { html.d2 #splash .splash-title.marca, html.d2 #splash .marca-nome { animation: none !important; } }
 /* sala aberta (verde) e fechada (vermelha) nos avatares da tela inicial */
-.vk-online .vk-av.sala-aberta { border-color: #34d399; animation: pulseSalaGreen 1.2s ease-out infinite; cursor: pointer; }
-.vk-online .vk-av.sala-fechada { border-color: #f87171; animation: pulseSalaBlocked 1.2s ease-out infinite; cursor: pointer; }
+.vk-online .vk-av.sala-aberta { position: relative; border-color: #34d399; cursor: pointer; }
+.vk-online .vk-av.sala-fechada { position: relative; border-color: #f87171; cursor: pointer; }
 /* pedido de entrada e avisos da sala, por cima de qualquer tela */
 #pedido-sala, #aviso-sala { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 100002; max-width: 420px; margin: 0 auto; border-radius: 22px; background: #15181b; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 22px 50px -18px #000; color: #f4f4f5; text-align: left; animation: aviso-desce .4s cubic-bezier(.22,1,.36,1) both; }
 #pedido-sala { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 16px; z-index: 100003; }
