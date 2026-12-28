@@ -1559,6 +1559,8 @@ button[onclick^="admAtenderChamado"]{min-height:32px;border-radius:99px!importan
         <p>Importe cifras e letras para o banco de músicas</p>
       </div>
 
+      <div id="importador"></div>
+
       <!-- Importar do CifraClub -->
       <div class="card" style="margin-bottom:16px;">
         <div class="card-title">
@@ -9203,5 +9205,8 @@ function verificarConfigNota() {
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', montar); else montar();
 })();
 </script>
+<script src="importador/nucleo.js"></script>
+<script src="importador/arquivos.js"></script>
+<script src="importador/tela.js"></script>
 </body>
 </html>
