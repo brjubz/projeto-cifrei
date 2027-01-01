@@ -814,6 +814,41 @@ button[onclick^="admAtenderChamado"]{min-height:32px;border-radius:99px!importan
 }
 @media(prefers-reduced-motion:reduce){.greeting-card *,.greeting-card *::before,.greeting-card *::after{animation:none!important}}
 </style>
+<style>
+/* ── falta na escala: o nome continua, riscado e com selo ── */
+.falta-selo{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#fca5a5;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4);border-radius:99px;padding:1px 7px;white-space:nowrap;}
+.falta-fora .falta-nome{text-decoration:line-through;text-decoration-color:#f87171;color:#a1a1aa !important;}
+.falta-fora .falta-av{filter:grayscale(1);opacity:.4;}
+.falta-btn{background:transparent;border:1px solid var(--bg4);color:var(--faint);border-radius:8px;font-size:11px;font-weight:700;padding:0 9px;height:36px;margin-top:2px;cursor:pointer;flex-shrink:0;}
+.falta-btn[aria-pressed="true"]{background:rgba(248,113,113,.16);border-color:rgba(248,113,113,.55);color:#fca5a5;}
+.falta-linha{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap;margin-top:-2px;}
+.falta-linha[hidden]{display:none;}
+.falta-linha button{background:var(--bg3);border:1px solid var(--bg4);color:#a1a1aa;border-radius:99px;font-size:11px;font-weight:700;padding:7px 12px;cursor:pointer;}
+.falta-linha button.ativo{background:rgba(248,113,113,.18);border-color:rgba(248,113,113,.6);color:#fecaca;}
+.escala-membro-row.falta-fora input[type=text]{text-decoration:line-through;text-decoration-color:#f87171;}
+/* no celular cada pessoa ocupa duas linhas, para o nome e a função aparecerem inteiros */
+@media (max-width:600px){
+  .escala-membro-row{background:rgba(255,255,255,.025);border:1px solid rgba(63,63,70,.45);border-radius:12px;padding:8px;}
+  .escala-membro-row>div:not(.falta-linha){order:1;flex:1 1 calc(100% - 40px) !important;}
+  .escala-membro-row>.tirar{order:2;width:32px;}
+  .escala-membro-row>select{order:3;flex:1 1 0 !important;height:36px;margin-top:2px;}
+  .escala-membro-row>.falta-btn{order:4;}
+  .escala-membro-row>.falta-linha{order:5;margin-top:0;}
+}
+.pres-anos{display:flex;gap:6px;flex-wrap:wrap;}
+.pres-anos button{border:1px solid var(--bg4);background:transparent;color:#a1a1aa;border-radius:99px;font-size:12px;font-weight:800;padding:6px 14px;cursor:pointer;}
+.pres-anos button.ativo{background:var(--green);border-color:var(--green);color:#000;}
+.pres-pessoa{border:1px solid rgba(63,63,70,.35);border-radius:12px;background:var(--bg3);}
+.pres-pessoa summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;cursor:pointer;list-style:none;}
+.pres-pessoa summary::-webkit-details-marker{display:none;}
+.pres-pessoa strong{flex:1;min-width:110px;font-size:14px;color:#fff;}
+.pres-num{font-size:12px;color:#a1a1aa;font-variant-numeric:tabular-nums;}
+.pres-pessoa ul{list-style:none;margin:0;padding:0 14px 10px;}
+.pres-pessoa li{display:flex;gap:8px;justify-content:space-between;font-size:12px;color:#d4d4d8;padding:6px 0;border-top:1px solid rgba(63,63,70,.25);}
+.pres-pessoa li em{font-style:normal;white-space:nowrap;color:var(--green);}
+.pres-pessoa li em.avisou,.pres-pessoa li em.faltou{color:#fca5a5;}
+.pres-pessoa li em.porvir{color:#a1a1aa;}
+</style>
 </head>
 <body>
 
@@ -2132,10 +2167,16 @@ button[onclick^="admAtenderChamado"]{min-height:32px;border-radius:99px!importan
           <h1>Escalas</h1>
           <p>Gerencie a escala de músicos por domingo</p>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="abrirModalEscala(null)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          Nova Escala
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="abrirPresencas()" id="btn-presencas">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Presenças e faltas
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="abrirModalEscala(null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nova Escala
+          </button>
+        </div>
       </div>
       <div id="escalas-lista" style="padding:4px 0;min-height:200px;">
         <div style="color:var(--faint);font-size:12px;text-align:center;padding:24px;">Carregando...</div>
@@ -2246,6 +2287,21 @@ button[onclick^="admAtenderChamado"]{min-height:32px;border-radius:99px!importan
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-presencas" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+  <div class="modal" style="max-width:540px;width:94%;max-height:92vh;display:flex;flex-direction:column;">
+    <div class="modal-header">
+      <h3>Presenças e faltas</h3>
+      <button class="modal-close" onclick="fecharPresencas()">✕</button>
+    </div>
+    <div style="padding:14px 20px 0;"><div class="pres-anos" id="pres-anos"></div></div>
+    <div id="pres-corpo" style="padding:14px 20px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharPresencas()">Fechar</button>
+      <button class="btn btn-primary" id="pres-baixar" onclick="baixarPresencas()">Baixar planilha</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-escala" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(4px);overflow-y:auto;">
   <div class="modal" style="max-width:540px;width:94%;max-height:92vh;overflow-y:auto;margin:20px auto;">
     <div class="modal-header">
@@ -2259,6 +2315,7 @@ button[onclick^="admAtenderChamado"]{min-height:32px;border-radius:99px!importan
       </div>
       <div class="form-group">
         <label class="field-label">Membros da Equipe</label>
+        <div style="font-size:11px;color:var(--faint);margin-bottom:8px;">Alguém não vai? Toque em <b>Falta</b>. O nome continua na escala, riscado.</div>
         <div id="modal-escala-membros" style="display:flex;flex-direction:column;gap:8px;"></div>
         <button class="btn btn-ghost btn-sm" onclick="adicionarMembroEscala()" style="margin-top:8px;width:100%;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -7555,11 +7612,12 @@ function _renderEscalaAdmCard(escala) {
         const avatarHtml = av?.foto
           ? `<div style="width:${size}px;height:${size}px;border-radius:50%;background-image:url(${_src(av.foto)});background-size:cover;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.5);':''}"></div>`
           : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:${isMin?16:14}px;font-weight:900;color:#000;flex-shrink:0;">${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
-        return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:${isMin?'rgba(52,211,153,.07)':'var(--bg3)'};border:1px solid ${isMin?'rgba(52,211,153,.2)':'transparent'};">
-          ${avatarHtml}
+        return `<div class="${f.falta?'falta-fora':''}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:${isMin?'rgba(52,211,153,.07)':'var(--bg3)'};border:1px solid ${isMin?'rgba(52,211,153,.2)':'transparent'};${f.falta?'background:rgba(248,113,113,.06);border:1px dashed rgba(248,113,113,.45);':''}">
+          <div class="falta-av">${avatarHtml}</div>
           <div style="min-width:0;flex:1;">
-            <div style="font-size:14px;font-weight:800;color:${isMin?'#fff':'#e4e4e7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
+            <div class="falta-nome" style="font-size:14px;font-weight:800;color:${isMin?'#fff':'#e4e4e7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
             <div style="font-size:11px;color:${isMin?'var(--green)':'#a1a1aa'};margin-top:1px;">${iconeAdm(f.funcao)} ${esc(f.funcao||'')}</div>
+            ${_seloFalta(f, isPast)}
           </div>
         </div>`;
       }).join('')}
@@ -7685,27 +7743,28 @@ function _renderEscalaCardAdm(e, hoje, setlistAtual, setlistHist) {
       : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${cor};display:flex;align-items:center;justify-content:center;font-size:${isMin?14:11}px;font-weight:900;color:#000;flex-shrink:0;${isMin?'border:2px solid rgba(52,211,153,.4);':''}"">${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
 
     if (isMin) {
-      return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.15);border-radius:10px;margin-bottom:8px;">
-        ${avatarHtml}
+      return `<div class="${f.falta?'falta-fora':''}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.15);border-radius:10px;margin-bottom:8px;${f.falta?'background:rgba(248,113,113,.06);border:1px dashed rgba(248,113,113,.45);':''}">
+        <div class="falta-av">${avatarHtml}</div>
         <div style="flex:1;min-width:0;">
-          <div style="font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
+          <div class="falta-nome" style="font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
           <div style="display:flex;align-items:center;gap:5px;margin-top:2px;">
             <span style="color:var(--green);display:flex;">${iconeAdmFn(f.funcao)}</span>
             <span style="font-size:11px;font-weight:600;color:var(--green);">${esc(f.funcao||'')}</span>
           </div>
         </div>
-        <span style="font-size:16px;">🎤</span>
+        ${f.falta ? _seloFalta(f, isPast) : '<span style="font-size:16px;">🎤</span>'}
       </div>`;
     }
-    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(63,63,70,.12);">
-      ${avatarHtml}
+    return `<div class="${f.falta?'falta-fora':''}" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(63,63,70,.12);">
+      <div class="falta-av">${avatarHtml}</div>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:12px;font-weight:700;color:#e4e4e7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
+        <div class="falta-nome" style="font-size:12px;font-weight:700;color:#e4e4e7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
         <div style="display:flex;align-items:center;gap:4px;margin-top:1px;">
           <span style="color:#71717a;display:flex;">${iconeAdmFn(f.funcao)}</span>
           <span style="font-size:11px;color:#71717a;">${esc(f.funcao||'')}</span>
         </div>
       </div>
+      ${_seloFalta(f, isPast)}
     </div>`;
   }).join('');
 
@@ -7807,7 +7866,7 @@ async function abrirModalEscala(id) {
       dataInput.value = d.data || '';
       obsInput.value = d.obs || '';
       membrosEl.innerHTML = '';
-      (d.funcoes || []).forEach(f => _adicionarLinhaMembroModal(f.funcao, f.nome));
+      (d.funcoes || []).forEach(f => _adicionarLinhaMembroModal(f.funcao, f.nome, f.falta));
     } catch(e) {
       _escalaEditandoId = null;
       showToast('Não consegui abrir esta escala. Tente de novo.', 'error');
@@ -7835,12 +7894,12 @@ function fecharModalEscala() {
 
 const FUNCOES_SUGESTOES = ['Ministração e Voz','Voz','Violão','Guitarra','Baixo','Bateria','Teclado','Percussão','Flauta','Teclas'];
 
-function _adicionarLinhaMembroModal(funcao = '', nome = '') {
+function _adicionarLinhaMembroModal(funcao = '', nome = '', falta = '') {
   const el = document.getElementById('modal-escala-membros');
   const row = document.createElement('div');
   const uid = 'mb-' + Math.random().toString(36).slice(2);
   row.className = 'escala-membro-row';
-  row.style.cssText = 'display:flex;gap:8px;align-items:flex-start;position:relative;';
+  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;position:relative;';
 
   const usuarios = Object.values(window._avatarsAdmCache || {})
     .filter((u, i, arr) => arr.findIndex(x => x.nome === u.nome) === i)
@@ -7848,28 +7907,34 @@ function _adicionarLinhaMembroModal(funcao = '', nome = '') {
     .sort((a,b) => (a.nome||'').localeCompare(b.nome||'','pt'));
 
   row.innerHTML = `
-    <select style="background:var(--bg3);border:1px solid var(--bg4);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;flex:1.2;outline:none;cursor:pointer;">
+    <select style="background:var(--bg3);border:1px solid var(--bg4);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;flex:1.2;min-width:0;width:0;outline:none;cursor:pointer;">
       ${FUNCOES_SUGESTOES.map(f => `<option value="${esc(f)}" ${f===funcao?'selected':''}>${esc(f)}</option>`).join('')}
       ${funcao && !FUNCOES_SUGESTOES.includes(funcao) ? `<option value="${esc(funcao)}" selected>${esc(funcao)}</option>` : ''}
       <option value="">Outro...</option>
     </select>
-    <div style="flex:2;position:relative;">
+    <div style="flex:2;min-width:0;position:relative;">
       <div style="display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--bg4);border-radius:8px;padding:4px 8px;">
         <div id="${uid}-av" style="width:26px;height:26px;border-radius:50%;background:var(--bg4);flex-shrink:0;font-size:12px;font-weight:700;color:#000;display:flex;align-items:center;justify-content:center;"></div>
         <input type="text" id="${uid}-in" value="${esc(nome)}" placeholder="Nome do membro..."
           autocomplete="off"
           style="background:transparent;border:none;color:#fff;font-size:13px;flex:1;outline:none;padding:6px 0;min-width:0;"
-          oninput="_filtrarSugestoesEscala('${uid}',this.value)"
+          oninput="_filtrarSugestoesEscala('${uid}',this.value);_conferirFalta(this.closest('.escala-membro-row'))"
           onfocus="_filtrarSugestoesEscala('${uid}',this.value)"
           onblur="setTimeout(()=>_fecharSugestoesEscala('${uid}'),150)">
       </div>
       <div id="${uid}-ls" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--bg2);border:1px solid var(--bg3);border-radius:10px;z-index:1000;max-height:200px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);"></div>
     </div>
-    <button onmousedown="event.preventDefault()" onclick="this.closest('.escala-membro-row').remove()" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;margin-top:4px;">✕</button>`;
+    <button type="button" class="falta-btn" aria-pressed="false" title="Marcar que não vai participar" onmousedown="event.preventDefault()" onclick="_alternarFalta(this)">Falta</button>
+    <button class="tirar" aria-label="Tirar da escala" onmousedown="event.preventDefault()" onclick="this.closest('.escala-membro-row').remove()" style="background:none;border:none;color:var(--faint);cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;margin-top:4px;">✕</button>
+    <div class="falta-linha" hidden>
+      <button type="button" data-falta="avisou" onclick="_marcarFalta(this.closest('.escala-membro-row'),'avisou')">Avisou que não vai</button>
+      <button type="button" data-falta="faltou" onclick="_marcarFalta(this.closest('.escala-membro-row'),'faltou')">Faltou sem avisar</button>
+    </div>`;
 
   row.dataset.usuarios = JSON.stringify(usuarios.map(u => ({ nome: u.nome, foto: u.foto||'', instrumento: u.instrumento||'' })));
   el.appendChild(row);
   if (nome) _atualizarAvatarEscalaInput(uid, nome);
+  if (falta) _marcarFalta(row, falta);
 }
 
 function _filtrarSugestoesEscala(uid, q) {
@@ -7902,7 +7967,7 @@ function _filtrarSugestoesEscala(uid, q) {
 
 function _selecionarMembroEscala(uid, nome, foto) {
   const inp = document.getElementById(uid+'-in');
-  if (inp) inp.value = nome;
+  if (inp) { inp.value = nome; _conferirFalta(inp.closest('.escala-membro-row')); }
   _atualizarAvatarEscalaInput(uid, nome, foto);
   _fecharSugestoesEscala(uid);
 }
@@ -7931,10 +7996,119 @@ function adicionarMembroEscala() {
   _adicionarLinhaMembroModal('', '');
 }
 
+// ── FALTAS ────────────────────────────────────────────────────────────────────
+// funcoes[i].falta: 'avisou' (disse que não vai) ou 'faltou' (não apareceu). Sem o campo = participa.
+function _seloFalta(f, passado) {
+  if (!f.falta) return '';
+  const texto = f.falta === 'faltou' ? 'Faltou' : passado ? 'Não foi · avisou' : 'Não vai';
+  return `<span class="falta-selo">${texto}</span>`;
+}
+function _marcarFalta(row, tipo) {
+  const inp = row.querySelector('input[type="text"]');
+  row.dataset.falta = tipo || '';
+  row.dataset.quem = tipo ? inp.value.trim().toLowerCase() : '';
+  row.classList.toggle('falta-fora', !!tipo);
+  row.querySelector('.falta-btn').setAttribute('aria-pressed', String(!!tipo));
+  row.querySelector('.falta-linha').hidden = !tipo;
+  row.querySelectorAll('[data-falta]').forEach(b => b.classList.toggle('ativo', b.dataset.falta === tipo));
+}
+function _alternarFalta(btn) {
+  const row = btn.closest('.escala-membro-row');
+  if (row.dataset.falta) return _marcarFalta(row, '');
+  if (!row.querySelector('input[type="text"]').value.trim()) return showToast('Escolha o nome primeiro', 'error');
+  _marcarFalta(row, 'avisou');
+}
+// trocou o nome da linha: a falta era da outra pessoa
+function _conferirFalta(row) {
+  if (row?.dataset.falta && row.querySelector('input[type="text"]').value.trim().toLowerCase() !== row.dataset.quem) _marcarFalta(row, '');
+}
+
+/* PRESENCA-INICIO */
+const _chaveNome = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+// uma vez por culto, mesmo com duas funções; presente em qualquer uma = foi
+function presencasDoAno(escalas, ano, hoje) {
+  const pessoas = new Map();
+  escalas.filter(e => String(e.data || '').startsWith(ano + '-')).sort((a, b) => a.data.localeCompare(b.data)).forEach(e => {
+    const doDia = new Map();
+    (e.funcoes || []).forEach(f => {
+      const k = _chaveNome(f.nome);
+      if (!k) return;
+      const d = doDia.get(k) || { nome: f.nome.trim(), funcoes: [], faltas: [], presente: false };
+      d.funcoes.push(f.funcao || '');
+      if (f.falta) d.faltas.push(f.falta); else d.presente = true;
+      doDia.set(k, d);
+    });
+    doDia.forEach((d, k) => {
+      const p = pessoas.get(k) || { nome: d.nome, foi: 0, avisou: 0, faltou: 0, porVir: 0, datas: [] };
+      const situacao = !d.presente ? (d.faltas.includes('faltou') ? 'faltou' : 'avisou') : e.data < hoje ? 'foi' : 'porVir';
+      p.nome = d.nome;
+      p[situacao]++;
+      p.datas.push({ data: e.data, funcao: d.funcoes.join(', '), situacao });
+      pessoas.set(k, p);
+    });
+  });
+  return [...pessoas.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'));
+}
+// planilha do ano, uma linha por função (abre direto no Excel)
+function planilhaDoAno(escalas, ano, hoje) {
+  const celula = v => { let t = String(v ?? '').replace(/[\r\n]+/g, ' '); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const linhas = [['Data', 'Função', 'Nome', 'Situação', 'Observação do culto']];
+  escalas.filter(e => String(e.data || '').startsWith(ano + '-')).sort((a, b) => a.data.localeCompare(b.data)).forEach(e => {
+    (e.funcoes || []).forEach(f => linhas.push([
+      e.data.split('-').reverse().join('/'), f.funcao, f.nome,
+      f.falta === 'faltou' ? 'Faltou sem avisar' : f.falta ? 'Avisou que não iria' : e.data < hoje ? 'Foi' : 'Escalado',
+      e.obs || ''
+    ]));
+  });
+  return '\ufeff' + linhas.map(l => l.map(celula).join(';')).join('\r\n') + '\r\n';
+}
+/* PRESENCA-FIM */
+
+let _presEscalas = [], _presAno = '';
+async function abrirPresencas() {
+  const corpo = document.getElementById('pres-corpo');
+  document.getElementById('modal-presencas').style.display = 'flex';
+  corpo.innerHTML = '<div style="color:var(--faint);font-size:12px;text-align:center;padding:24px;">Carregando...</div>';
+  try {
+    const snap = await window._fbGetDocs(window._fbCollection(fbDb, 'escalas'));
+    _presEscalas = [];
+    snap.forEach(d => _presEscalas.push({ id: d.id, ...d.data() }));
+    const anos = _anosDaEscala();
+    _presAno = anos.includes(hojeBR().slice(0, 4)) ? hojeBR().slice(0, 4) : anos[0] || hojeBR().slice(0, 4);
+    _desenharPresencas();
+  } catch (e) {
+    corpo.innerHTML = '<div style="color:#fca5a5;font-size:12px;text-align:center;padding:24px;">Não consegui ler as escalas. Tente de novo.</div>';
+  }
+}
+function _anosDaEscala() { return [...new Set(_presEscalas.map(e => String(e.data || '').slice(0, 4)).filter(a => /^\d{4}$/.test(a)))].sort().reverse(); }
+function _escolherAnoPresencas(ano) { _presAno = ano; _desenharPresencas(); }
+function fecharPresencas() { document.getElementById('modal-presencas').style.display = 'none'; }
+function _desenharPresencas() {
+  const gente = presencasDoAno(_presEscalas, _presAno, hojeBR());
+  const rotulo = { foi: 'Foi', avisou: 'Avisou', faltou: 'Faltou', porVir: 'Escalado' };
+  document.getElementById('pres-anos').innerHTML = _anosDaEscala().map(a => `<button type="button" class="${a === _presAno ? 'ativo' : ''}" onclick="_escolherAnoPresencas('${a}')">${a}</button>`).join('');
+  document.getElementById('pres-baixar').textContent = 'Baixar planilha de ' + _presAno;
+  document.getElementById('pres-corpo').innerHTML = gente.map(p => {
+    const passados = p.datas.filter(d => d.data < hojeBR()).length;
+    const ausencias = p.avisou + p.faltou;
+    return `<details class="pres-pessoa"><summary><strong>${esc(p.nome)}</strong>
+      <span class="pres-num">${passados ? 'foi ' + p.foi + ' de ' + passados : 'ainda sem culto realizado'}${p.porVir ? ' · ' + p.porVir + ' por vir' : ''}</span>
+      ${ausencias ? `<span class="falta-selo">${ausencias} falta${ausencias > 1 ? 's' : ''}</span>` : ''}</summary>
+      <ul>${p.datas.map(d => `<li><span>${d.data.split('-').reverse().join('/')} · ${esc(d.funcao)}</span><em class="${d.situacao.toLowerCase()}">${rotulo[d.situacao]}</em></li>`).join('')}</ul></details>`;
+  }).join('') || '<div style="color:var(--faint);font-size:12px;text-align:center;padding:24px;">Nenhuma escala neste ano.</div>';
+}
+function baixarPresencas() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([planilhaDoAno(_presEscalas, _presAno, hojeBR())], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'escalas_' + _presAno + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
 async function salvarEscala() {
   const data = document.getElementById('modal-escala-data').value;
   const obs = document.getElementById('modal-escala-obs').value.trim();
-  const rows = document.getElementById('modal-escala-membros').querySelectorAll('div');
+  const rows = document.getElementById('modal-escala-membros').querySelectorAll('.escala-membro-row');
 
   if (!data) { showToast('Selecione uma data', 'error'); return; }
 
@@ -7945,7 +8119,8 @@ async function salvarEscala() {
     if (!sel || !inp) return;
     const funcao = sel.value.trim();
     const nome = inp.value.trim();
-    if (nome) funcoes.push({ funcao, nome });
+    const falta = row.dataset.falta;
+    if (nome) funcoes.push(falta ? { funcao, nome, falta } : { funcao, nome });
   });
 
   const payload = { data, obs, funcoes, updatedAt: Date.now() };
@@ -7967,7 +8142,10 @@ async function salvarEscala() {
 
 async function deletarEscalaAtual() {
   if (!_escalaEditandoId) return;
-  if (!confirm('Excluir esta escala?')) return;
+  const dataEscala = document.getElementById('modal-escala-data').value;
+  if (!confirm(dataEscala < hojeBR()
+    ? 'Este culto já passou e faz parte do histórico. Excluir apaga o registro de quem estava escalado e de quem faltou. Excluir mesmo assim?'
+    : 'Excluir esta escala?')) return;
   try {
     await window._fbDeleteDoc(window._fbDoc(fbDb, 'escalas', _escalaEditandoId));
     showToast('Escala excluída');
@@ -9056,7 +9234,8 @@ function verificarConfigNota() {
     const iniciais = musicos.map(primeiro), rotulo = n => iniciais.indexOf(primeiro(n)) !== iniciais.lastIndexOf(primeiro(n)) ? n : primeiro(n);
     const prox = dados.escalas.filter(e => e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data))[0];
     const funcoes = prox ? (prox.funcoes || []) : [];
-    const preenchidas = funcoes.filter(f => (f.nome || '').trim());
+    const preenchidas = funcoes.filter(f => (f.nome || '').trim() && !f.falta);
+    const ausentes = funcoes.filter(f => (f.nome || '').trim() && f.falta);
     const lista = ADM.setlist || [];
     const semCifra = lista.filter(s => !(s.content || '').trim()).map(s => s.title);
     const semYT = lista.filter(s => !s.linkYT).map(s => s.title), semSP = lista.filter(s => !s.linkSP).length;
@@ -9072,7 +9251,7 @@ function verificarConfigNota() {
     const limite = _limiteManha;
 
     const itens = [
-      { ok: !!prox && preenchidas.length === funcoes.length && funcoes.length > 0, titulo: 'Equipe', detalhe: !prox ? 'Nenhum culto cadastrado' : preenchidas.length + ' de ' + funcoes.length + ' funções preenchidas', pagina: 'escalas', botao: 'Abrir escala' },
+      { ok: !!prox && preenchidas.length === funcoes.length && funcoes.length > 0, titulo: 'Equipe', detalhe: !prox ? 'Nenhum culto cadastrado' : preenchidas.length + ' de ' + funcoes.length + ' funções preenchidas' + (ausentes.length ? ' · não vai: ' + ausentes.map(f => rotulo(pessoa(f.nome.trim()))).join(', ') : ''), pagina: 'escalas', botao: 'Abrir escala' },
       { ok: lista.length >= 4, titulo: 'Repertório', detalhe: lista.length ? Math.min(limite, lista.length) + ' de manhã, ' + Math.max(0, lista.length - limite) + ' no culto' : 'Ainda sem músicas', pagina: 'setlist', botao: 'Abrir repertório' },
       { ok: lista.length > 0 && !semCifra.length, titulo: 'Cifras', detalhe: semCifra.length ? 'Sem cifra: ' + semCifra.join(', ') : lista.length ? 'Todas as músicas têm cifra' : 'Ainda sem músicas', pagina: 'setlist', botao: 'Completar' },
       { ok: lista.length > 0 && !semYT.length, titulo: 'Links para ensaio', detalhe: semYT.length ? 'Falta YouTube: ' + semYT.join(', ') : !lista.length ? 'Ainda sem músicas' : semSP ? 'Todas com YouTube; ' + semSP + ' sem Spotify' : 'Todas com YouTube e Spotify', pagina: 'banco', botao: 'Completar' },
@@ -9086,7 +9265,7 @@ function verificarConfigNota() {
     const oitoSemanas = new Date(Date.now() - 56 * 86400000).toISOString().slice(0, 10);
     const vezes = {};
     dados.escalas.filter(e => e.data >= oitoSemanas && e.data <= hoje).forEach(e => {
-      new Set((e.funcoes || []).map(f => (f.nome || '').trim()).filter(Boolean).map(pessoa)).forEach(n => vezes[n] = (vezes[n] || 0) + 1);
+      new Set((e.funcoes || []).filter(f => !f.falta).map(f => (f.nome || '').trim()).filter(Boolean).map(pessoa)).forEach(n => vezes[n] = (vezes[n] || 0) + 1);
     });
     const ordem = Object.entries(vezes).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const maior = Math.max(1, ...ordem.map(o => o[1]));
@@ -9097,6 +9276,7 @@ function verificarConfigNota() {
       '',
       'Equipe:',
       ...preenchidas.map(f => '• ' + f.funcao + ': ' + f.nome),
+      ...ausentes.map(f => '• ' + f.funcao + ': ~' + f.nome.trim() + '~ (não vai)'),
       '',
       'Músicas:',
       ...lista.map((s, i) => (i + 1) + '. ' + s.title + (s.artist ? ' (' + s.artist + ')' : '')),

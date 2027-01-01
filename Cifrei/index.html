@@ -750,6 +750,18 @@ main{max-width:860px;margin:0 auto;padding:28px 20px;}
 }
 
 .cifra-content{padding-bottom:32px;}
+/* Falta na escala: o nome continua, riscado e com selo */
+.esc-fora .esc-av{filter:grayscale(1);opacity:.4;}
+.esc-fora .esc-nome{text-decoration:line-through;text-decoration-color:#f87171;color:#b4b4bd!important;} /* riscado, mas legível */
+.esc-selo{display:inline-block;margin-top:4px;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#fca5a5;background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.4);border-radius:99px;padding:2px 8px;white-space:nowrap;}
+/* o destaque verde de "você" não pode esconder que a pessoa não vai */
+html.d2 .escala-card-inner .vk-eu.esc-fora{background:rgba(248,113,113,.08)!important;border:1.5px dashed rgba(248,113,113,.7)!important;}
+html.d2 .escala-card-inner .vk-eu.esc-fora .escala-avatar-letra{background:#52525b!important;color:#f4f4f5!important;}
+/* saldo do ano de cada músico, discreto, abaixo do cartão de boas-vindas */
+.hw-saldo{width:100%;text-align:left;padding:0 6px;font-size:12px;line-height:1.5;color:#8b93a0;}
+.hw-saldo b{color:#d0d5dc;font-weight:700;font-variant-numeric:tabular-nums;}
+.hw-saldo .falta b{color:#fca5a5;}
+.hw-saldo[hidden]{display:none;}
 /* Refrão: destaque leve, sem mexer na posição dos acordes */
 #cifra .refrao{position:relative;display:flow-root;background:rgba(34,197,94,.08);}
 #cifra .refrao::before{content:'';position:absolute;left:-9px;top:0;bottom:0;width:3px;background:var(--green);opacity:.7;}
@@ -2693,6 +2705,8 @@ window.addEventListener('unhandledrejection', function(e) {
       <div class="hw-msg" id="hw-msg">Bem-vindo de volta.</div>
       <div class="hw-chips" id="hw-chips"></div>
     </div>
+
+    <div class="hw-saldo" id="hw-saldo" hidden></div>
 
     <!-- Cards grid -->
     <div class="home-cards-grid">
@@ -4832,6 +4846,7 @@ function _bootCifrei() {
       try { await _refreshDadosUsuario(); } catch(e) {}
       try { await _carregarEscalas(); } catch(e) {}
       _atualizarWelcomeCard();
+      try { await _carregarAnoEscalas(); } catch(e) { console.warn('[saldo]', e.message); }
     });
   } else {
     const modal = document.getElementById('modal-boas-vindas');
@@ -5346,7 +5361,7 @@ function _gerarMensagemHome() {
   if (_escalasCache && _escalasCache.length && nomeComp) {
     const hoje = _hojeBR();
     const prox = _escalasCache.filter(e => (e.data || '') >= hoje).sort((a, b) => (a.data || '').localeCompare(b.data || ''))[0];
-    const eu = prox && (prox.funcoes || []).find(f => (f.nome || '').toLowerCase().trim() === nomeComp);
+    const eu = prox && (prox.funcoes || []).find(f => !f.falta && (f.nome || '').toLowerCase().trim() === nomeComp);
     ministra = !!eu && /ministra/i.test(eu.funcao || '');
   }
   const funcao = ministra ? 'ministro'
@@ -5424,7 +5439,7 @@ function _atualizarWelcomeCard() {
       const hojeStrB = _hojeBR();
       const proxB = _escalasCache.filter(e => (e.data||'') >= hojeStrB).sort((a,b) => (a.data||'').localeCompare(b.data||''))[0];
       if (proxB) {
-        const meB = (proxB.funcoes||[]).find(f => (f.nome||'').toLowerCase().trim() === nomeCompBadge);
+        const meB = (proxB.funcoes||[]).find(f => !f.falta && (f.nome||'').toLowerCase().trim() === nomeCompBadge);
         if (meB && meB.funcao) {
           const fc = meB.funcao.toLowerCase();
           if (/ministra/i.test(fc)) funcaoEscalaLabel = '🎙️ Ministração';
@@ -5456,7 +5471,7 @@ function _atualizarWelcomeCard() {
       const hojeStr = _hojeBR();
       const nomeComp = (localStorage.getItem('cifrei_username') || '').toLowerCase().trim();
       const proxEscala = _escalasCache
-        .filter(e => (e.data || '') >= hojeStr && (e.funcoes || []).some(f => (f.nome || '').toLowerCase().trim() === nomeComp))
+        .filter(e => (e.data || '') >= hojeStr && (e.funcoes || []).some(f => !f.falta && (f.nome || '').toLowerCase().trim() === nomeComp))
         .sort((a, b) => (a.data || '').localeCompare(b.data || ''))[0];
       if (proxEscala) {
         const [ey, em, ed] = proxEscala.data.split('-').map(Number);
@@ -5484,6 +5499,7 @@ function _atualizarWelcomeCard() {
   }
 
   card.style.display = 'flex';
+  _pintarSaldo();
 }
 
 // Sem internet o envio nunca responde: depois do prazo avisa e libera o botão
@@ -6710,7 +6726,7 @@ async function _push_talvezPedir() {
     const hoje = _hojeBR();
     const limite = new Date(Date.parse(hoje + 'T12:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
     const escalas = (_escalasCache?.length ? _escalasCache : await _carregarEscalas()) || [];
-    const souEu = e => (e.funcoes || []).some(f => (f.nome || '').toLowerCase().trim() === nome);
+    const souEu = e => (e.funcoes || []).some(f => !f.falta && (f.nome || '').toLowerCase().trim() === nome);
 
     let motivo = null;
     const snap = await getDocs(_onde('notificacoes_config', 'status', '==', 'pendente'));
@@ -7540,7 +7556,7 @@ function renderList(){
       try {
         const _esc4v = _escalasCache || await _carregarEscalas();
         const _prox4v = _proximaDomingoEscala(_esc4v);
-        const _min4v = _prox4v?.funcoes?.find(f => _isMinistro(f.funcao));
+        const _min4v = _prox4v?.funcoes?.find(f => !f.falta && _isMinistro(f.funcao));
         const _w4v = document.getElementById('setlist-vazio-wrap');
         if (!_w4v) return;
         if (!_min4v) {
@@ -10988,7 +11004,57 @@ function _receberEscalas(lista) {
   _escalasCache = lista;
   _escalasFalhou = false;
   try { localStorage.setItem(_ESC_COPIA, JSON.stringify(lista)); } catch (e) {}
+  _pintarSaldo();
   return lista;
+}
+
+// ── SALDO DO ANO (tela inicial) ──
+/* SALDO-INICIO */
+// um culto conta uma vez; presente em qualquer função = foi. Lista de depois vale sobre a de antes.
+function saldoDoAno(listas, nome, ano, hoje) {
+  const chave = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+  const alvo = chave(nome), porData = new Map(), s = { total: 0, foi: 0, faltou: 0, vaiFaltar: 0 };
+  if (!alvo) return s;
+  listas.forEach(l => (l || []).forEach(e => { if (String(e.data || '').startsWith(ano + '-')) porData.set(e.data, e); }));
+  porData.forEach((e, data) => {
+    const minhas = (e.funcoes || []).filter(f => chave(f.nome) === alvo);
+    if (!minhas.length) return;
+    s.total++;
+    if (minhas.every(f => f.falta)) data < hoje ? s.faltou++ : s.vaiFaltar++;
+    else if (data < hoje) s.foi++;
+  });
+  return s;
+}
+/* SALDO-FIM */
+const _ANO_COPIA = 'cifrei_escalas_ano_v1';
+function _anoGuardado() {
+  try { const g = JSON.parse(localStorage.getItem(_ANO_COPIA)); return g && g.ano === _hojeBR().slice(0, 4) ? g : null; } catch (e) { return null; }
+}
+// a leitura normal traz só 45 dias; o que é mais antigo no ano é lido no máximo uma vez a cada 12 h
+async function _carregarAnoEscalas() {
+  const ano = _hojeBR().slice(0, 4), ini = ano + '-01-01';
+  const desde = new Date(Date.now() - 45 * 86400000).toISOString().slice(0, 10);
+  const g = _anoGuardado();
+  if (desde <= ini || (g && Date.now() - g.ts < 12 * 3600000)) return;
+  if (!(await _garantirFirebase()) || !fbDb) return;
+  const ref = collection(fbDb, 'escalas');
+  const consulta = typeof ref.where === 'function' ? ref.where('data', '>=', ini).where('data', '<', desde) : _fbQuery(ref, _fbWhere('data', '>=', ini), _fbWhere('data', '<', desde));
+  const snap = await _comPrazo(getDocs(consulta));
+  const escalas = [];
+  snap.forEach(d => { const e = d.data(); escalas.push({ data: e.data, funcoes: e.funcoes || [] }); });
+  try { localStorage.setItem(_ANO_COPIA, JSON.stringify({ ano, ts: Date.now(), escalas })); } catch (e) {}
+  _pintarSaldo();
+}
+function _pintarSaldo() {
+  const el = document.getElementById('hw-saldo');
+  if (!el) return;
+  const ano = _hojeBR().slice(0, 4);
+  const recentes = _escalasCache?.length ? _escalasCache : _escalasGuardadas();
+  const s = saldoDoAno([_anoGuardado()?.escalas, recentes], localStorage.getItem('cifrei_username'), ano, _hojeBR());
+  el.hidden = !s.total;
+  el.innerHTML = s.total ? `Em ${ano}: <b>${s.total}</b> ${s.total > 1 ? 'escalas' : 'escala'} · foi em <b>${s.foi}</b>`
+    + (s.faltou ? ` · <span class="falta">faltou <b>${s.faltou}</b></span>` : '')
+    + (s.vaiFaltar ? ` · <span class="falta">vai faltar <b>${s.vaiFaltar}</b></span>` : '') : '';
 }
 
 function _carregarEscalas(forcar) {
@@ -11342,17 +11408,20 @@ function _buildEscalaCardHTML(escala, full=false) {
     const letraHtml = `<div class="escala-avatar-letra" style="width:${size}px;height:${size}px;font-size:${isMin?24:18}px;background:${cor};${foto?'display:none;':''}">
       ${(f.nome||'?').charAt(0).toUpperCase()}</div>`;
     const icone = _iconeEscala(f.funcao);
-    const borda = isMin
+    const borda = f.falta
+      ? 'background:rgba(248,113,113,.06);border:1px dashed rgba(248,113,113,.45);'
+      : isMin
       ? 'background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);'
       : 'background:rgba(24,24,27,.6);border:1px solid rgba(63,63,70,.25);';
-    return `<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;text-align:center;${borda}">
-      <div style="position:relative;">${avatarHtml}${letraHtml}</div>
+    return `<div class="${f.falta ? 'esc-fora' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-radius:14px;text-align:center;${borda}">
+      <div class="esc-av" style="position:relative;">${avatarHtml}${letraHtml}</div>
       <div style="min-width:0;width:100%;">
-        <div style="font-size:${isMin?14:12}px;font-weight:${isMin?900:700};color:${isMin?'#fff':'#e4e4e7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
+        <div class="esc-nome" style="font-size:${isMin?14:12}px;font-weight:${isMin?900:700};color:${isMin?'#fff':'#e4e4e7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.nome||'—')}</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px;">
           <span style="color:${isMin?'var(--green)':'var(--faint)'};">${icone}</span>
           <span style="font-size:10px;color:${isMin?'var(--green)':'var(--faint)'};">${esc(f.funcao||'')}</span>
         </div>
+        ${f.falta ? `<span class="esc-selo">${isPast ? 'Não foi' : 'Não vai'}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -11480,12 +11549,13 @@ async function _renderEscalaSono() {
       const icone = _iconeEscala(f.funcao);
       const nomeKey = (f.nome || '').toLowerCase().trim();
       const euMesmo = nomeKey === meuNomeSono;
-      const btnMsg = euMesmo ? '' : `<button onclick="_callWhenReady('abrirModalMsgSono',['${escJs(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 10px;min-height:34px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
+      const selo = f.falta ? `<span class="esc-selo">${proxima.data < _hojeBR() ? 'Não foi' : 'Não vai'}</span>` : '';
+      const btnMsg = euMesmo || f.falta ? selo : `<button onclick="_callWhenReady('abrirModalMsgSono',['${escJs(f.nome)}'])" style="background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.2);border-radius:8px;padding:4px 10px;min-height:34px;color:var(--green);font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">✉️ msg</button>`;
       if (ministro) {
-        return `<div class="sono-member-row" data-nome="${esc(nomeKey)}" style="margin-bottom:4px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 10px;">
+        return `<div class="sono-member-row${f.falta ? ' esc-fora' : ''}" data-nome="${esc(nomeKey)}" style="margin-bottom:4px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.18);border-radius:12px;padding:8px 10px;">
           ${av}
           <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:900;color:#fff;">${esc(f.nome || '—')}</div>
+            <div class="esc-nome" style="font-size:14px;font-weight:900;color:#fff;">${esc(f.nome || '—')}</div>
             <div style="display:flex;align-items:center;gap:4px;margin-top:1px;">
               <span style="color:var(--green);">${icone}</span>
               <span style="font-size:10px;font-weight:700;color:var(--green);">${esc(f.funcao || '')}</span>
@@ -11494,10 +11564,10 @@ async function _renderEscalaSono() {
           ${btnMsg}<span class="sono-online-dot" title="Online agora"></span>
         </div>`;
       }
-      return `<div class="sono-member-row" data-nome="${esc(nomeKey)}">
+      return `<div class="sono-member-row${f.falta ? ' esc-fora' : ''}" data-nome="${esc(nomeKey)}">
         ${av}
         <div style="flex:1;min-width:0;">
-          <div style="font-size:12px;font-weight:700;color:#e4e4e7;">${esc(f.nome || '—')}</div>
+          <div class="esc-nome" style="font-size:12px;font-weight:700;color:#e4e4e7;">${esc(f.nome || '—')}</div>
           <div style="display:flex;align-items:center;gap:4px;">
             <span style="color:var(--faint);opacity:.7;">${icone}</span>
             <span style="font-size:10px;color:var(--faint);">${esc(f.funcao || '')}</span>
@@ -11568,7 +11638,7 @@ function _ministrosDaProxima() {
   const hoje = _hojeBR();
   const prox = (_escalasCache || []).filter(e => (e.data || '') >= hoje).sort((a, b) => a.data.localeCompare(b.data))[0];
   const curto = n => { const p = String(n).trim().split(/\s+/); return p.length > 1 && !/^(d[aeo]s?|e)$/i.test(p[1]) ? p[0] + ' ' + p[1] : p[0]; };
-  return [...new Set((prox?.funcoes || []).filter(f => /ministra/i.test(f.funcao || '') && f.nome).map(f => curto(f.nome)))];
+  return [...new Set((prox?.funcoes || []).filter(f => /ministra/i.test(f.funcao || '') && f.nome && !f.falta).map(f => curto(f.nome)))];
 }
 window._d2Dados = () => ({ semana: _contarSemana(), ministros: _ministrosDaProxima(), anotar: _anotarSemana, pronta: _setlistPronta, musicas: S.songs.length, limite: _limiteManha, db: fbDb, contar: t => slLer(t).length });
 Object.assign(window, {
