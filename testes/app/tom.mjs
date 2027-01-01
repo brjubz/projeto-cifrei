@@ -55,6 +55,33 @@ conferir('pentatônica de G', pent(G) === 'G A B D E', pent(G));
 conferir('pentatônica de Em', pent(Em) === 'E G A B D', pent(Em));
 conferir('casa do desenho 1 (G e C)', C.penta(G).casa === 12 && C.penta({ t: 0, menor: false }).casa === 5);
 
+// ── som baixo (celular longe da caixa) e só ruído ──
+const aoLonge = (som, ganho, extra) => {
+  let r = 9;
+  const chiado = () => { r ^= r << 13; r >>>= 0; r ^= r >> 17; r ^= r << 5; r >>>= 0; return r / 4294967296 - 0.5; };
+  const s = som.map((x, i) => x * ganho + chiado() * 0.0003 + (extra ? extra(i) : 0));
+  const croma = new Array(12).fill(0), baixo = new Array(12).fill(0);
+  let tempo = 0;
+  for (let i = 0; i + TAMANHO <= s.length; i += 5292) {
+    const trecho = s.subarray(i, i + TAMANHO);
+    if (Math.sqrt(trecho.reduce((a, x) => a + x * x, 0) / TAMANHO) < C.CORTE) continue;
+    const ps = C.picos(espectro(s, i), TAXA, TAMANHO);
+    if (!ps.length) continue;
+    const q = C.quadro(ps, 0), total = q.croma.reduce((a, b) => a + b, 0);
+    if (!total) continue;
+    for (let k = 0; k < 12; k++) croma[k] += q.croma[k] / total;
+    if (q.baixo >= 0) baixo[q.baixo] += 1;
+    tempo += 0.12;
+  }
+  return tempo >= 6 && C.variado(croma) ? C.nomeTom(C.classificar(croma, baixo)[0]) : 'nenhum';
+};
+const cancao = musica({ tonica: 7, graus: [0,4,5,3], voltas: 2, semente: 3 });
+for (const ganho of [0.03, 0.01, 0.003]) { const r = aoLonge(cancao, ganho); conferir(`música ${Math.round(1 / ganho)} vezes mais baixa ainda é ouvida`, r === 'G', r); }
+const mudo = new Float32Array(cancao.length);
+conferir('só chiado não inventa tom', aoLonge(mudo, 0) === 'nenhum');
+const zumbido = aoLonge(mudo, 0, i => 0.01 * Math.sin(2 * Math.PI * 120 * i / TAXA) + 0.004 * Math.sin(2 * Math.PI * 180 * i / TAXA));
+conferir('zumbido de tomada não inventa tom', zumbido === 'nenhum', zumbido);
+
 // ── tela ──
 const ig = await abrirIgreja({ audio: wav(musica({ tonica: 7, graus: [0,4,5,3], voltas: 3, semente: 3 })) });
 try {
@@ -125,5 +152,20 @@ try {
     await ap.cdp('Page.close').catch(() => {});
   }
 } finally { await ig.fechar(); }
+// o mesmo pelo microfone do navegador, com a música bem baixa
+const baixinho = await abrirIgreja({ audio: wav(musica({ tonica: 7, graus: [0,4,5,3], voltas: 3, semente: 3 }).map(x => x * 0.012)) });
+try {
+  const ap = await baixinho.novoAparelho({ ...PESSOAS[0] }, { tela: 'android' });
+  await ap.ate("document.getElementById('start-card')", 15000); await dorme(500);
+  await ap.tocar('#start-card');
+  await ap.ate("document.getElementById('nav-afinador-btn')?.getClientRects().length", 10000); await dorme(1200);
+  await ap.tocar('#nav-afinador-btn'); await dorme(600);
+  await ap.tocar('#btn-descobrir-tom'); await dorme(600);
+  await ap.tocar('#dt-ligar');
+  const achou = await ap.ate("/^(G|Em)/.test(document.getElementById('dt-tom').textContent)", 30000);
+  conferir('som baixo: descobre o tom pelo microfone', achou, `${await ap.js("document.getElementById('dt-tom').textContent")} · volume ${await ap.js('_DT.nivel.toFixed(4)')}`);
+  if (fotos) await ap.foto(path.join(fotos, 'tom-baixo.png'));
+  conferir('som baixo: sem erros no app', !ap.erros.length, ap.erros.join(' | '));
+} finally { await baixinho.fechar(); }
 console.log(`\n${ok} ok, ${falhas} falha(s)`);
 if (falhas) process.exitCode = 1;

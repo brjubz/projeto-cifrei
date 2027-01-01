@@ -12056,7 +12056,7 @@ window.selecionarCorda = selecionarCorda;
 /* tudo numa tela só: a roda ocupa o espaço que sobrar */
 #modal-descobrir{position:fixed;inset:0;z-index:99999;align-items:stretch;justify-content:center;background:radial-gradient(110% 55% at 50% 28%,#0d2a22 0%,#07100f 55%,#040607 100%);}
 #modal-descobrir [hidden]{display:none!important;}
-.dt-painel{width:100%;max-width:460px;height:100dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));animation:slideUp .35s cubic-bezier(.22,1,.36,1);color:#fff;font-variant-numeric:tabular-nums;}
+.dt-painel{width:100%;max-width:460px;height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));animation:slideUp .35s cubic-bezier(.22,1,.36,1);color:#fff;font-variant-numeric:tabular-nums;}
 .dt-painel>*{flex:none;}
 .dt-topo{display:flex;align-items:center;gap:10px;}
 .dt-cabeca{flex:1;min-width:0;text-align:center;}
@@ -12144,6 +12144,7 @@ const _dtContas = (() => {
   const MAIOR = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
   const MENOR = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
   const PESO_BAIXO = 0.1;
+  const CORTE = 0.0003;        // abaixo disso é silêncio (o microfone de celular capta a sala bem baixo)
   const nota12 = n => ((n % 12) + 12) % 12;
 
   // Picos do espectro: só o que se destaca do ruído em volta (bateria e chiado ficam de fora)
@@ -12156,7 +12157,7 @@ const _dtContas = (() => {
     const achados = [];
     let maior = 0;
     for (let i = ini; i <= fim; i++) {
-      if (v[i] < -85 || v[i] <= v[i-1] || v[i] < v[i+1]) continue;
+      if (v[i] < -110 || v[i] <= v[i-1] || v[i] < v[i+1]) continue;
       const a = Math.max(0, i - 30), b = Math.min(ate, i + 31);
       if (v[i] - (soma[b] - soma[a]) / (b - a) < 12) continue;
       const curva = v[i-1] - 2*v[i] + v[i+1];
@@ -12270,7 +12271,10 @@ const _dtContas = (() => {
     return { notas, parente, casa };
   }
 
-  return { picos, quadro, classificar, familia, nomeTom, escala, nomeNota, campo, penta, nota12 };
+  // um zumbido de tomada ou ventilador tem uma ou duas notas; música tem várias
+  const variado = croma => { const maior = Math.max(...croma); return maior > 0 && croma.filter(x => x > maior * 0.15).length >= 4; };
+
+  return { CORTE, variado, picos, quadro, classificar, familia, nomeTom, escala, nomeNota, campo, penta, nota12 };
 })();
 /* DT-NUCLEO-FIM */
 
@@ -12318,8 +12322,10 @@ async function _dtLigar() {
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();   // criado no toque (exigência do iPhone)
     ctx.resume().catch(() => {});
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
+    // ganho automático ligado: a música vem da sala, longe do aparelho
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }, video: false });
     if (vez !== _DT.vez) throw new Error('desistiu');
+    ctx.resume().catch(() => {});          // o iPhone pode pausar o áudio quando o microfone abre
     const an = ctx.createAnalyser();
     an.fftSize = ctx.sampleRate > 60000 ? 32768 : 16384;
     an.smoothingTimeConstant = 0;
@@ -12360,10 +12366,11 @@ function escolherTomDescobrir(v) {
 function _dtPasso() {
   if (!_DT.an) return;
   if (document.hidden) { _dtParar(); return; }
+  if (_DT.ctx.state !== 'running') _DT.ctx.resume().catch(() => {});
   _DT.an.getFloatTimeDomainData(_DT.onda);
   let s = 0; for (const x of _DT.onda) s += x * x;
   _DT.nivel = Math.sqrt(s / _DT.onda.length);
-  const ps = _DT.nivel < 0.004 ? [] :
+  const ps = _DT.nivel < _dtContas.CORTE ? [] :
     (_DT.an.getFloatFrequencyData(_DT.db), _dtContas.picos(_DT.db, _DT.ctx.sampleRate, _DT.an.fftSize));
   if (!ps.length) { _DT.agora = null; if (++_DT.silencio === 8) { _DT.midi = _DT.ultimoMidi = null; _DT.hz = 0; _dtPintar(); } return; }
   _DT.silencio = 0;
@@ -12385,7 +12392,7 @@ function _dtPasso() {
   _DT.agora = forte ? q.croma.map(x => x / forte) : null;   // para as barras da roda
   _DT.ultimoMidi = q.midi;
 
-  if (_DT.tempo >= 6) {
+  if (_DT.tempo >= 6 && (_DT.tom || _dtContas.variado(_DT.croma))) {
     _DT.lista = _dtContas.classificar(_DT.croma, _DT.baixo);
     const melhor = _DT.lista[0];
     const atual = _DT.tom && _DT.lista.find(k => k.t === _DT.tom.t && k.menor === _DT.tom.menor);
@@ -12456,7 +12463,7 @@ function _dtPintar() {
 const _DT_QUINTAS = [0,7,2,9,4,11,6,1,8,3,10,5];          // vizinhas na roda = tons parecidos
 const _DT_NOMES_RODA = ['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
 const _dtVis = { raf: 0, antes: 0, giro: 0, energia: new Array(12).fill(0), luz: new Array(12).fill(0),
-  barras: new Array(52).fill(0), topo: new Array(52).fill(0), volume: 0, anel: 0, chave: '' };
+  barras: new Array(52).fill(0), topo: new Array(52).fill(0), volume: 0, anel: 0, teto: -60, chave: '' };
 const _dtCalmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // tela nítida no tamanho que ela tiver agora
@@ -12495,7 +12502,7 @@ function _dtRoda(agora, dt) {
   const alvo = k ? -_DT_QUINTAS.indexOf(k.t) * fatia : _dtVis.giro + (_dtCalmo ? 0 : dt * 0.00012);
   const falta = Math.atan2(Math.sin(alvo - _dtVis.giro), Math.cos(alvo - _dtVis.giro));
   _dtVis.giro += k ? falta * Math.min(1, dt * 0.005) : falta;
-  _dtVis.volume = _dtChega(_dtVis.volume, Math.min(1, _DT.nivel * 7), dt * 0.012);
+  _dtVis.volume = _dtChega(_dtVis.volume, Math.min(1, Math.sqrt(_DT.nivel) * 3), dt * 0.012);
   _dtVis.anel = _dtChega(_dtVis.anel, _DT.fixo ? 1 : Math.min(1, _DT.tempo / 20), dt * 0.006);
 
   const doTom = k ? C.escala(k).map(n => n.pc) : [];
@@ -12558,12 +12565,16 @@ function _dtEspectro(agora, dt) {
   const cor = x.createLinearGradient(0, 0, w, 0);
   cor.addColorStop(0, '#5eead4'); cor.addColorStop(0.55, '#2fd08a'); cor.addColorStop(1, '#a78bfa');
   const larg = w / n;
+  // a altura se ajusta ao volume que está chegando
+  let pico = -95;
+  if (passo) for (let i = Math.floor(min / passo), f = Math.ceil(max / passo); i < f; i++) if (_DT.dbv[i] > pico) pico = _DT.dbv[i];
+  _dtVis.teto = _dtChega(_dtVis.teto, pico, dt * 0.004);
   for (let b = 0; b < n; b++) {
     let alvo = 0;
     if (passo) {
       const i0 = Math.floor(min * Math.pow(max / min, b / n) / passo), i1 = Math.max(i0 + 1, Math.ceil(min * Math.pow(max / min, (b + 1) / n) / passo));
       let db = -140; for (let i = i0; i < i1; i++) if (_DT.dbv[i] > db) db = _DT.dbv[i];
-      alvo = Math.max(0, Math.min(1, (db + 88) / 58));
+      alvo = Math.max(0, Math.min(1, (db - _dtVis.teto + 52) / 55));
     } else if (!_dtCalmo) alvo = 0.07 + 0.05 * Math.sin(agora / 420 + b * 0.38);     // parado: só respira
     _dtVis.barras[b] = _dtChega(_dtVis.barras[b], alvo, dt * (alvo > _dtVis.barras[b] ? 0.04 : 0.009));
     _dtVis.topo[b] = Math.max(_dtVis.topo[b] - dt * 0.0006, _dtVis.barras[b]);
