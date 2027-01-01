@@ -6,7 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>cifrei · ADM</title>
 <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1TfaZoO-9Y0jobluCMj8LaPAcIk9AhaZn">
-<link rel="apple-touch-icon" href="https://lh3.googleusercontent.com/d/1TfaZoO-9Y0jobluCMj8LaPAcIk9AhaZn">
+<link rel="apple-touch-icon" href="icon-adm-180.png">
+<!-- instalar no celular como aplicativo -->
+<link rel="manifest" href="manifest-adm.json">
+<meta name="theme-color" content="#09090b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="cifrei ADM">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&family=Raleway:wght@700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -3500,6 +3506,8 @@ window.addEventListener('DOMContentLoaded', async () => {
   const ultimoLogin = localStorage.getItem('adm_ultimo_login');
   if (ultimoLogin) document.getElementById('login-user').value = ultimoLogin;
 
+  carregarCfgNaTela(); // antes de entrar sozinho, para Configurações não ficar em branco
+
   // Auto-login se a aba ainda tem sessão ativa
   if (sessionStorage.getItem('adm_session') === 'ok') {
     try {
@@ -3508,10 +3516,34 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (ADM.usuarioAtual) { entrarNoApp(); return; }
   }
 
+  // Aparelho lembrado: continua logado até tocar em Sair
+  const lembrado = await _usuarioLembrado();
+  if (lembrado) {
+    ADM.usuarioAtual = lembrado;
+    sessionStorage.setItem('adm_session', 'ok');
+    sessionStorage.setItem('adm_usuario', JSON.stringify(lembrado));
+    entrarNoApp();
+    return;
+  }
+
   atualizarCountdown();
   setInterval(atualizarCountdown, 1000);
-  carregarCfgNaTela();
 });
+
+// A senha não fica guardada: só um resumo dela, para o login cair se ela mudar
+async function _resumoLogin(usuario) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(usuario.login + ':' + usuario.pass));
+  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function _usuarioLembrado() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem('adm_lembrar'));
+    if (!salvo) return null;
+    if (!_usuariosCarregados) await carregarUsuariosDoFirestore();
+    const usuario = getUsuarios().find(x => x.login === salvo.login);
+    return usuario && await _resumoLogin(usuario) === salvo.chave ? usuario : null; // apagado ou senha trocada: pede login
+  } catch (e) { return null; }
+}
 
 document.getElementById('login-pass').addEventListener('keyup', e => {
   if (e.key === 'Enter') fazerLogin();
@@ -3542,6 +3574,7 @@ async function fazerLogin() {
     localStorage.setItem('adm_ultimo_login', u);
     sessionStorage.setItem('adm_session', 'ok');
     sessionStorage.setItem('adm_usuario', JSON.stringify(usuario));
+    try { localStorage.setItem('adm_lembrar', JSON.stringify({ login: usuario.login, chave: await _resumoLogin(usuario) })); } catch (e) {}
     const card = document.querySelector('.login-card');
     card.style.animation = 'fadeOut .25s ease forwards';
     setTimeout(entrarNoApp, 250);
@@ -3642,6 +3675,8 @@ function logout() {
   _unsubPresenca = _unsubAcessos = _unsubVotos = _unsubAvatares = null;
   _unsubSetlistMusico = _unsubAtividade = _admChamadosUnsub = null;
   sessionStorage.removeItem('adm_session');
+  sessionStorage.removeItem('adm_usuario');
+  localStorage.removeItem('adm_lembrar');
   document.getElementById('app').classList.remove('show');
   document.getElementById('main-content').classList.remove('show');
   document.getElementById('login-screen').style.display = 'flex';
