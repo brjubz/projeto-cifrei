@@ -7247,6 +7247,7 @@ window.addEventListener('keydown', (e) => {
     { id: 'painel-notas',          fn: () => typeof fecharPainelNotas === 'function' && fecharPainelNotas() },
     { id: 'modal-add-setlist',     fn: () => typeof fecharModalAddSetlist === 'function' && fecharModalAddSetlist() },
     { id: 'modal-tom',             fn: () => typeof fecharModalTom === 'function' && fecharModalTom() },
+    { id: 'modal-descobrir',       fn: () => typeof fecharDescobrirTom === 'function' && fecharDescobrirTom() },
     { id: 'download-modal',        fn: () => typeof fecharDownloadModal === 'function' && fecharDownloadModal() },
     { id: 'popup-chamados',        fn: () => typeof fecharPopupChamados === 'function' && fecharPopupChamados() },
     { id: 'modal-sono-msg',        fn: () => typeof fecharModalMsgSono === 'function' && fecharModalMsgSono() },
@@ -11756,12 +11757,14 @@ Object.assign(window, {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         Ligar Microfone
       </button>
+      <button id="btn-descobrir-tom" onclick="abrirDescobrirTom()">Descobrir o tom da música</button>
     </div>
 
   </div>
 </div>
 
 <style>
+#btn-descobrir-tom{width:100%;margin-top:10px;padding:14px;border-radius:16px;border:1px solid rgba(47,208,138,.5);background:rgba(47,208,138,.1);color:#2fd08a;font-size:14px;font-weight:800;cursor:pointer;}
 .af-inst {
   padding: 7px 14px; background: rgba(255,255,255,.04);
   border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.45);
@@ -12002,6 +12005,606 @@ window.fecharAfinador = fecharAfinador;
 window.toggleAfinador = toggleAfinador;
 window.selecionarInstrumento = selecionarInstrumento;
 window.selecionarCorda = selecionarCorda;
+</script>
+
+<!-- ═══ DESCOBRIR O TOM ══════════════════════════════════════════════════════ -->
+<div id="modal-descobrir" style="display:none;" onclick="if(event.target===this)fecharDescobrirTom()">
+  <div class="dt-painel">
+    <div class="dt-topo">
+      <button class="dt-redondo" onclick="voltarAoAfinador()" aria-label="Voltar ao afinador"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <div class="dt-cabeca"><div class="dt-titulo">Descobrir o tom</div><div id="dt-certeza" class="dt-certeza"></div></div>
+      <button class="dt-redondo" onclick="fecharDescobrirTom()" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    </div>
+
+    <div class="dt-palco">
+      <canvas id="dt-roda" aria-hidden="true"></canvas>
+      <label class="dt-centro">
+        <span id="dt-tom" class="vazio">—</span>
+        <span class="dt-trocar">tom ▾</span>
+        <select id="dt-manual" onchange="escolherTomDescobrir(this.value)" aria-label="Trocar o tom"></select>
+      </label>
+      <div id="dt-desenho" class="dt-cartao" hidden><div id="dt-braco"></div><div id="dt-casa" class="dt-dica"></div></div>
+    </div>
+
+    <div class="dt-cartao dt-onda">
+      <div class="dt-onda-topo"><span class="dt-rotulo">Nota agora</span><b id="dt-nota">—</b><span id="dt-hz"></span></div>
+      <canvas id="dt-espectro" aria-label="Frequências que o microfone está ouvindo"></canvas>
+    </div>
+
+    <div class="dt-harmonico">
+      <span class="dt-rotulo">Campo harmônico</span>
+      <div id="dt-campo" class="dt-campo"></div>
+    </div>
+
+    <div class="dt-escalas">
+      <button id="dt-ver" class="dt-cartao" onclick="verDesenhoDescobrir()" disabled>
+        <span class="dt-rotulo">Pentatônica menor</span><b id="dt-penta" class="dt-nome">—</b><span id="dt-ver-texto" class="dt-notas"></span>
+      </button>
+      <div class="dt-cartao">
+        <span class="dt-rotulo">Escala maior</span><b id="dt-maior" class="dt-nome">—</b><div id="dt-maior-notas" class="dt-notas"></div>
+      </div>
+    </div>
+
+    <div class="dt-botoes">
+      <button id="dt-ligar" onclick="alternarDescobrirTom()">Ligar microfone</button>
+      <button id="dt-zerar" onclick="recomecarDescobrirTom()">Outra música</button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* tudo numa tela só: a roda ocupa o espaço que sobrar */
+#modal-descobrir{position:fixed;inset:0;z-index:99999;align-items:stretch;justify-content:center;background:radial-gradient(110% 55% at 50% 28%,#0d2a22 0%,#07100f 55%,#040607 100%);}
+#modal-descobrir [hidden]{display:none!important;}
+.dt-painel{width:100%;max-width:460px;height:100dvh;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));animation:slideUp .35s cubic-bezier(.22,1,.36,1);color:#fff;font-variant-numeric:tabular-nums;}
+.dt-painel>*{flex:none;}
+.dt-topo{display:flex;align-items:center;gap:10px;}
+.dt-cabeca{flex:1;min-width:0;text-align:center;}
+.dt-titulo{font-size:15px;font-weight:800;}
+.dt-certeza{font-size:12px;color:#8fd9bb;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dt-redondo{width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#d5d9df;cursor:pointer;}
+.dt-redondo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+.dt-painel>.dt-palco{flex:1 1 0;min-height:190px;position:relative;--r:120px;}
+#dt-roda{position:absolute;inset:0;width:100%;height:100%;}
+.dt-centro{position:absolute;left:50%;top:50%;width:calc(var(--r) * .92);height:calc(var(--r) * .92);transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;}
+#dt-tom{display:flex;flex-direction:column;align-items:center;font-family:var(--font-chord);font-weight:800;font-size:calc(var(--r) * .36);line-height:1;color:#2fd08a;}
+#dt-tom small{font-size:max(11px,calc(var(--r) * .11));color:#fff;margin-top:2px;}
+#dt-tom.vazio{color:#4a5560;font-size:calc(var(--r) * .2);}
+#dt-tom.novo{animation:dtSalta .6s cubic-bezier(.16,1,.3,1);}
+.dt-trocar{font-size:10px;color:#6f7884;margin-top:2px;}
+#dt-manual{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer;}
+#dt-desenho{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;animation:dtSalta .45s cubic-bezier(.16,1,.3,1);}
+.dt-painel.desenho #dt-roda,.dt-painel.desenho .dt-centro{visibility:hidden;}
+.dt-cartao{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:8px 10px;min-width:0;box-sizing:border-box;}
+.dt-rotulo{display:block;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:#98a2ae;white-space:nowrap;}
+.dt-onda-topo{display:flex;align-items:baseline;gap:10px;}
+#dt-nota{font-size:26px;font-weight:800;line-height:1;font-family:var(--font-chord);color:#ffd66b;}
+#dt-hz{margin-left:auto;font-size:14px;font-weight:700;color:#d5d9df;}
+#dt-espectro{display:block;width:100%;height:clamp(46px,11vh,96px);margin-top:4px;}
+.dt-campo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:5px;}
+.dt-acorde{background:rgba(255,255,255,.07);border-radius:12px;padding:11px 0;text-align:center;font-weight:800;font-size:clamp(12px,3.9vw,17px);font-family:var(--font-chord);color:#fff;animation:dtSalta .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * 45ms);}
+.dt-acorde.tonica{background:#2fd08a;color:#05140d;}
+.dt-escalas{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;}
+#dt-ver{display:block;width:100%;font-family:inherit;color:#fff;cursor:pointer;text-align:center;}
+#dt-ver:not(:disabled){border-color:rgba(47,208,138,.45);}
+#dt-ver:disabled{cursor:default;}
+.dt-nome{display:block;font-size:30px;font-weight:800;line-height:1.25;font-family:var(--font-chord);}
+.dt-notas{display:block;font-size:11px;color:#98a2ae;white-space:nowrap;min-height:15px;}
+.dt-notas .agora{color:#ffd66b;font-weight:800;}
+#dt-braco svg{width:100%;max-height:170px;display:block;}
+#dt-braco .agora circle{stroke:#ffd66b;stroke-width:4;}
+.dt-dica{font-size:11px;color:#98a2ae;text-align:center;margin-top:4px;}
+.dt-botoes{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;}
+.dt-botoes button{min-height:48px;border-radius:16px;border:0;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:transform .15s,background .2s;}
+.dt-botoes button:active{transform:scale(.97);}
+#dt-ligar{background:#2fd08a;color:#05140d;}
+#dt-ligar.ligado{background:#ec3a5e;color:#fff;}
+#dt-zerar{background:rgba(255,255,255,.08);color:#e5e9ee;}
+.dt-painel button:focus-visible,.dt-centro:focus-within{outline:2px solid #ffd66b;outline-offset:2px;}
+@keyframes dtSalta{from{transform:translateY(8px) scale(.82);opacity:0;}}
+.dt-centro #dt-tom.novo{animation-name:dtSalta;}
+@media (max-height:620px){
+  .dt-painel{gap:6px;}
+  .dt-painel>.dt-palco{min-height:170px;}
+  #dt-espectro{height:34px;}
+  .dt-harmonico .dt-rotulo,#dt-casa{display:none;}
+  .dt-campo{margin-top:0;}
+  .dt-acorde{padding:9px 0;}
+  .dt-nome{font-size:25px;}
+  .dt-botoes button{min-height:44px;}
+}
+/* computador e tablet: janela no meio */
+@media (min-width:640px) and (min-height:521px){
+  #modal-descobrir{align-items:center;}
+  .dt-painel{height:min(880px,calc(100dvh - 32px));background:rgba(8,14,14,.75);border:1px solid rgba(255,255,255,.1);border-radius:28px;}
+}
+/* celular deitado: roda de um lado, o resto do outro */
+@media (min-width:640px) and (max-height:520px){
+  .dt-painel{max-width:860px;display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto 1fr auto auto auto;gap:6px 12px;}
+  .dt-topo{grid-column:1/-1;}
+  .dt-painel>.dt-palco{grid-column:1;grid-row:2/span 4;min-height:0;}
+  .dt-onda{grid-column:2;grid-row:2;min-height:0;display:flex;flex-direction:column;}
+  .dt-harmonico{grid-column:2;grid-row:3;}
+  .dt-escalas{grid-column:2;grid-row:4;}
+  .dt-botoes{grid-column:2;grid-row:5;}
+  .dt-onda #dt-espectro{flex:1 1 0;height:auto;min-height:30px;}
+  .dt-harmonico .dt-rotulo{display:none;}
+  .dt-campo{margin-top:0;}
+  .dt-acorde{padding:8px 0;}
+  .dt-nome{font-size:24px;}
+  .dt-botoes button{min-height:40px;}
+}
+</style>
+
+<script>
+// ═══ DESCOBRIR O TOM ═════════════════════════════════════════════════════════
+/* DT-NUCLEO-INICIO — contas puras, sem tela (testadas em testes/app/tom.mjs) */
+const _dtContas = (() => {
+  // Quanto cada uma das 12 notas costuma aparecer num tom maior e num tom menor
+  const MAIOR = [6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88];
+  const MENOR = [6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const PESO_BAIXO = 0.1;
+  const nota12 = n => ((n % 12) + 12) % 12;
+
+  // Picos do espectro: só o que se destaca do ruído em volta (bateria e chiado ficam de fora)
+  function picos(db, taxa, fft) {
+    const passo = taxa / fft;
+    const ini = Math.max(2, Math.floor(62 / passo)), fim = Math.min(db.length - 2, Math.ceil(2100 / passo));
+    const ate = Math.min(db.length, fim + 32);
+    const v = new Float64Array(ate), soma = new Float64Array(ate + 1);
+    for (let i = 0; i < ate; i++) { v[i] = db[i] > -140 ? db[i] : -140; soma[i+1] = soma[i] + v[i]; }
+    const achados = [];
+    let maior = 0;
+    for (let i = ini; i <= fim; i++) {
+      if (v[i] < -85 || v[i] <= v[i-1] || v[i] < v[i+1]) continue;
+      const a = Math.max(0, i - 30), b = Math.min(ate, i + 31);
+      if (v[i] - (soma[b] - soma[a]) / (b - a) < 12) continue;
+      const curva = v[i-1] - 2*v[i] + v[i+1];
+      const desloca = curva ? 0.5 * (v[i-1] - v[i+1]) / curva : 0;
+      const p = { f: (i + desloca) * passo, a: Math.pow(10, v[i] / 20) };
+      if (p.a > maior) maior = p.a;
+      achados.push(p);
+    }
+    return achados.filter(p => p.a > maior * 0.025);
+  }
+
+  // Um instante de som → peso de cada nota, nota do baixo, nota que mais se ouve
+  function quadro(ps, ajuste) {
+    const croma = new Array(12).fill(0);
+    let gx = 0, gy = 0, gw = 0;
+    for (const p of ps) {
+      const m = 69 + 12 * Math.log2(p.f / 440);
+      let peso = Math.sqrt(p.a) / (1 + Math.pow(p.f / 1400, 2));
+      const volta = 2 * Math.PI * (m - Math.round(m));
+      gx += peso * Math.cos(volta); gy += peso * Math.sin(volta); gw += peso;
+      // um instrumento soma sozinho a quinta e a terça do som grave; essas valem menos
+      if (ps.some(q => q.f < p.f && q.a > p.a * 0.7 && [3,5,6,7].some(h => Math.abs(p.f / q.f / h - 1) < 0.015))) peso *= 0.4;
+      const n = Math.round(m - ajuste), d = m - ajuste - n;
+      croma[nota12(n)] += peso * Math.pow(Math.cos(Math.PI * d), 2);
+    }
+    let baixo = -1;
+    const graves = ps.filter(p => p.f < 260);
+    if (graves.length) {
+      const teto = Math.max(...graves.map(p => p.a));
+      const p = graves.find(g => g.a > teto * 0.3);
+      baixo = nota12(Math.round(69 + 12 * Math.log2(p.f / 440) - ajuste));
+    }
+    let nota = 0, melhor = 0;
+    for (const p of ps) {
+      if (p.f > 1200) continue;
+      let s = 0;
+      for (let h = 1; h <= 5; h++) {
+        let a = 0;
+        for (const q of ps) if (q.a > a && Math.abs(q.f / (p.f * h) - 1) < 0.02) a = q.a;
+        s += a / h;
+      }
+      if (s > melhor) { melhor = s; nota = p.f; }
+    }
+    const midi = nota ? Math.round(69 + 12 * Math.log2(nota / 440) - ajuste) : null;
+    return { croma, baixo, midi, hz: nota, gx, gy, gw };
+  }
+
+  function semelhanca(a, b) {
+    const ma = a.reduce((s, x) => s + x, 0) / 12, mb = b.reduce((s, x) => s + x, 0) / 12;
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = 0; i < 12; i++) { const x = a[i] - ma, y = b[i] - mb; ab += x*y; aa += x*x; bb += y*y; }
+    return aa && bb ? ab / Math.sqrt(aa * bb) : 0;
+  }
+
+  // Ordena os 24 tons do mais para o menos parecido
+  function classificar(croma, baixo) {
+    const total = baixo.reduce((s, x) => s + x, 0), ouvido = croma.reduce((s, x) => s + x, 0);
+    // quanto do que se ouviu cabe nas sete notas da família (decide entre tons vizinhos)
+    const cabe = t => ouvido ? [0,2,4,5,7,9,11].reduce((s, g) => s + croma[nota12(t + g)], 0) / ouvido : 0;
+    const lista = [];
+    for (let t = 0; t < 12; t++) {
+      const girado = croma.map((_, i) => croma[nota12(i + t)]);
+      const extra = total ? PESO_BAIXO * baixo[t] / total : 0;
+      lista.push({ t, menor: false, s: semelhanca(girado, MAIOR) + extra + cabe(t) });
+      lista.push({ t, menor: true,  s: semelhanca(girado, MENOR) + extra + cabe(nota12(t + 3)) });
+    }
+    return lista.sort((a, b) => b.s - a.s);
+  }
+
+  // Tons que usam as mesmas notas (maior e seu relativo menor) são da mesma família
+  const familia = k => k.menor ? nota12(k.t + 3) : k.t;
+
+  const NOMES_MAIOR = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const NOMES_MENOR = ['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+  const LETRAS = ['C','D','E','F','G','A','B'], ALTURA = [0,2,4,5,7,9,11];
+  const nomeTom = k => (k.menor ? NOMES_MENOR : NOMES_MAIOR)[k.t] + (k.menor ? 'm' : '');
+
+  // As sete notas do tom, cada uma com o nome certo (F# em G maior, Bb em F maior)
+  function escala(k) {
+    const raiz = (k.menor ? NOMES_MENOR : NOMES_MAIOR)[k.t];
+    const letra = LETRAS.indexOf(raiz[0]);
+    const passos = k.menor ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11];
+    return passos.map((p, i) => {
+      const l = (letra + i) % 7, pc = nota12(k.t + p);
+      let dif = nota12(pc - ALTURA[l]); if (dif > 6) dif -= 12;
+      let nome = LETRAS[l] + (dif > 0 ? '#'.repeat(dif) : 'b'.repeat(-dif));
+      nome = { 'E#':'F', 'B#':'C', 'Cb':'B', 'Fb':'E' }[nome] || nome;
+      return { pc, nome };
+    });
+  }
+
+  // Nome de uma nota qualquer, com # ou b conforme o tom
+  function nomeNota(pc, k) {
+    const dentro = k && escala(k).find(n => n.pc === pc);
+    if (dentro) return dentro.nome;
+    const bemol = k && escala(k).some(n => n.nome.includes('b'));
+    return (bemol ? ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'] : ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'])[pc];
+  }
+
+  function campo(k) {
+    const tres = k.menor ? ['m','°','','m','m','',''] : ['','m','m','','','m','°'];
+    return escala(k).map((n, i) => n.nome + tres[i]);
+  }
+
+  function penta(k) {
+    const e = escala(k);
+    const notas = (k.menor ? [0,2,3,4,6] : [0,1,2,4,5]).map(i => e[i]);
+    const parente = k.menor ? { t: nota12(k.t + 3), menor: false } : { t: nota12(k.t + 9), menor: true };
+    const menor = k.menor ? k.t : parente.t;          // o desenho é o da pentatônica menor da família
+    const casa = nota12(menor - 4) || 12;             // corda E grave
+    return { notas, parente, casa };
+  }
+
+  return { picos, quadro, classificar, familia, nomeTom, escala, nomeNota, campo, penta, nota12 };
+})();
+/* DT-NUCLEO-FIM */
+
+const _DT = { vez: 0, abrindo: false, ctx: null, stream: null, an: null, timer: null, trava: null };
+const _dtEl = id => document.getElementById(id);
+
+function _dtZerar() {
+  Object.assign(_DT, { croma: new Array(12).fill(0), baixo: new Array(12).fill(0), gx: 0, gy: 0, gw: 0, tempo: 0,
+    lista: [], tom: null, fixo: null, midi: null, ultimoMidi: null, silencio: 0, hz: 0, agora: null, nivel: 0 });
+}
+_dtZerar();
+
+function abrirDescobrirTom() {
+  fecharAfinador();
+  const sel = _dtEl('dt-manual');
+  if (!sel.options.length) {
+    const op = (v, t) => sel.add(new Option(t, v));
+    op('', 'Automático (pelo microfone)');
+    for (let t = 0; t < 12; t++) op(t + ':0', _dtContas.nomeTom({ t, menor: false }) + ' maior');
+    for (let t = 0; t < 12; t++) op(t + ':1', _dtContas.nomeTom({ t, menor: true }).slice(0, -1) + ' menor');
+  }
+  _DT.desenho = false;                                    // o desenho começa escondido
+  _dtEl('modal-descobrir').style.display = 'flex';
+  _dtPintar();
+  cancelAnimationFrame(_dtVis.raf);
+  _dtVis.raf = requestAnimationFrame(_dtAnimar);
+}
+function verDesenhoDescobrir() { _DT.desenho = !_DT.desenho; _dtPintar(); }
+function fecharDescobrirTom() {
+  _dtParar();
+  cancelAnimationFrame(_dtVis.raf);
+  _dtEl('modal-descobrir').style.display = 'none';
+}
+function voltarAoAfinador() { fecharDescobrirTom(); abrirAfinador(); }
+
+function alternarDescobrirTom() {
+  if (_DT.timer || _DT.abrindo) _dtParar(); else _dtLigar();
+}
+
+async function _dtLigar() {
+  const vez = ++_DT.vez;
+  _DT.abrindo = true; _DT.erro = '';
+  _dtPintar();
+  let ctx = null, stream = null;
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();   // criado no toque (exigência do iPhone)
+    ctx.resume().catch(() => {});
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false });
+    if (vez !== _DT.vez) throw new Error('desistiu');
+    const an = ctx.createAnalyser();
+    an.fftSize = ctx.sampleRate > 60000 ? 32768 : 16384;
+    an.smoothingTimeConstant = 0;
+    ctx.createMediaStreamSource(stream).connect(an);
+    Object.assign(_DT, { ctx, stream, an, abrindo: false, db: new Float32Array(an.frequencyBinCount), dbv: new Float32Array(an.frequencyBinCount), onda: new Float32Array(an.fftSize) });
+    _DT.timer = setInterval(_dtPasso, 120);
+    try { if ('wakeLock' in navigator) _DT.trava = await navigator.wakeLock.request('screen'); } catch (e) {}
+    if (vez !== _DT.vez && _DT.trava) { _DT.trava.release().catch(() => {}); _DT.trava = null; }
+  } catch (e) {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (ctx) ctx.close().catch(() => {});
+    if (vez !== _DT.vez) return;
+    _DT.abrindo = false;
+    _DT.erro = '⚠️ Não consegui usar o microfone. Permita nas configurações.';
+  }
+  _dtPintar();
+}
+
+function _dtParar() {
+  _DT.vez++;
+  if (_DT.timer) clearInterval(_DT.timer);
+  if (_DT.stream) _DT.stream.getTracks().forEach(t => t.stop());
+  if (_DT.ctx) _DT.ctx.close().catch(() => {});
+  if (_DT.trava) _DT.trava.release().catch(() => {});
+  Object.assign(_DT, { abrindo: false, timer: null, stream: null, ctx: null, an: null, trava: null, midi: null, ultimoMidi: null, silencio: 0, hz: 0, agora: null, nivel: 0 });
+  _dtPintar();
+}
+
+function recomecarDescobrirTom() { _dtZerar(); _DT.erro = ''; _dtPintar(); }
+
+// "t:menor" fixa o tom; vazio volta a seguir o microfone
+function escolherTomDescobrir(v) {
+  if (!v) _DT.fixo = null;
+  else { const [t, m] = v.split(':').map(Number); _DT.fixo = { t, menor: !!m }; }
+  _dtPintar();
+}
+
+function _dtPasso() {
+  if (!_DT.an) return;
+  if (document.hidden) { _dtParar(); return; }
+  _DT.an.getFloatTimeDomainData(_DT.onda);
+  let s = 0; for (const x of _DT.onda) s += x * x;
+  _DT.nivel = Math.sqrt(s / _DT.onda.length);
+  const ps = _DT.nivel < 0.004 ? [] :
+    (_DT.an.getFloatFrequencyData(_DT.db), _dtContas.picos(_DT.db, _DT.ctx.sampleRate, _DT.an.fftSize));
+  if (!ps.length) { _DT.agora = null; if (++_DT.silencio === 8) { _DT.midi = _DT.ultimoMidi = null; _DT.hz = 0; _dtPintar(); } return; }
+  _DT.silencio = 0;
+
+  // gravação ou instrumento um pouco fora do lá 440: compensa antes de somar as notas
+  const ajuste = _DT.gw && Math.hypot(_DT.gx, _DT.gy) / _DT.gw > 0.3 ? Math.atan2(_DT.gy, _DT.gx) / (2 * Math.PI) : 0;
+  const q = _dtContas.quadro(ps, ajuste);
+  const total = q.croma.reduce((a, b) => a + b, 0);
+  if (!total) return;
+  const esquece = 0.9965;                              // meia-vida de uns 25 s: acompanha mudança de tom
+  for (let i = 0; i < 12; i++) { _DT.croma[i] = _DT.croma[i] * esquece + q.croma[i] / total; _DT.baixo[i] *= esquece; }
+  if (q.baixo >= 0) _DT.baixo[q.baixo] += 1;
+  _DT.gx += q.gx / q.gw; _DT.gy += q.gy / q.gw; _DT.gw += 1;
+  _DT.tempo += 0.12;
+
+  // a nota só aparece quando se repete, para não ficar piscando
+  if (q.midi !== null && q.midi === _DT.ultimoMidi) { _DT.midi = q.midi; _DT.hz = q.hz; }
+  const forte = Math.max(...q.croma);
+  _DT.agora = forte ? q.croma.map(x => x / forte) : null;   // para as barras da roda
+  _DT.ultimoMidi = q.midi;
+
+  if (_DT.tempo >= 6) {
+    _DT.lista = _dtContas.classificar(_DT.croma, _DT.baixo);
+    const melhor = _DT.lista[0];
+    const atual = _DT.tom && _DT.lista.find(k => k.t === _DT.tom.t && k.menor === _DT.tom.menor);
+    if (!atual || melhor.s - atual.s > 0.025) _DT.tom = { t: melhor.t, menor: melhor.menor };
+  }
+  _dtPintar();
+}
+
+// Só mexe na tela quando o conteúdo muda
+function _dtTexto(id, html) {
+  const e = _dtEl(id);
+  if (e && e.dataset.v !== html) { e.dataset.v = html; e.innerHTML = html; }
+}
+
+function _dtCerteza() {
+  if (_DT.erro) return _DT.erro;
+  if (_DT.fixo) return 'Escolhido por você';
+  if (_DT.abrindo) return 'Abrindo o microfone...';
+  const t = _DT.tom;
+  if (_DT.timer && _DT.silencio >= 8) return 'Não estou ouvindo. Chegue mais perto do som.';
+  if (!t) return _DT.timer ? 'Ouvindo...' : 'Ligue o microfone e deixe a música tocar';
+  const atual = _DT.lista.find(k => k.t === t.t && k.menor === t.menor);
+  const outro = _DT.lista.find(k => _dtContas.familia(k) !== _dtContas.familia(t));
+  const folga = atual && outro ? atual.s - outro.s : 0;
+  return _DT.tempo < 12 || folga < 0.04 ? 'Ainda pode mudar' : folga < 0.1 ? 'Provável' : 'Bem provável';
+}
+
+function _dtPintar() {
+  const modal = _dtEl('modal-descobrir');
+  if (!modal || modal.style.display === 'none') return;
+  const C = _dtContas, k = _DT.fixo || _DT.tom;
+  _dtEl('dt-tom').classList.toggle('vazio', !k);
+  _dtTexto('dt-tom', k ? C.nomeTom(k).replace(/m$/, '') + '<small>' + (k.menor ? 'menor' : 'maior') + '</small>' : '—');
+  _dtTexto('dt-certeza', _dtCerteza());
+  _dtEl('dt-manual').value = _DT.fixo ? _DT.fixo.t + ':' + (_DT.fixo.menor ? 1 : 0) : '';
+
+  const pc = _DT.midi === null ? -1 : C.nota12(_DT.midi);
+  _dtTexto('dt-nota', pc < 0 ? '—' : C.nomeNota(pc, k));
+  _dtTexto('dt-hz', _DT.hz ? _DT.hz.toFixed(1).replace('.', ',') + ' Hz' : '');
+  const chave = k ? k.t + (k.menor ? 'm' : '') : '';
+  if (chave !== _dtVis.chave) {                      // tom novo: o centro salta
+    _dtVis.chave = chave;
+    const t = _dtEl('dt-tom'); t.classList.remove('novo'); void t.offsetWidth; if (chave) t.classList.add('novo');
+  }
+
+  const bt = _dtEl('dt-ligar');
+  bt.classList.toggle('ligado', !!(_DT.timer || _DT.abrindo));
+  _dtTexto('dt-ligar', _DT.timer || _DT.abrindo ? 'Parar' : 'Ligar microfone');
+
+  const p = k && C.penta(k);
+  const maior = k && (k.menor ? p.parente : k);
+  _dtTexto('dt-campo', (k ? C.campo(k) : ['·','·','·','·','·','·','·']).map((a, i) => `<div class="dt-acorde${k && i === 0 ? ' tonica' : ''}" style="--i:${i}">${a}</div>`).join(''));
+  _dtTexto('dt-penta', k ? C.nomeTom(k.menor ? k : p.parente) : '—');
+  _dtTexto('dt-maior', k ? C.nomeTom(maior) : '—');
+  _dtTexto('dt-maior-notas', k ? C.escala(maior).map(n => `<span class="${n.pc === pc ? 'agora' : ''}">${n.nome}</span>`).join(' ') : '');
+
+  const ver = !!(k && _DT.desenho);
+  modal.firstElementChild.classList.toggle('desenho', ver);
+  _dtEl('dt-ver').disabled = !k;
+  _dtEl('dt-desenho').hidden = !ver;
+  _dtTexto('dt-ver-texto', !k ? '' : ver ? 'esconder desenho' : 'ver desenho no braço');
+  if (!ver) return;
+  _dtTexto('dt-braco', _dtBraco(k, p, pc));
+  _dtTexto('dt-casa', `Comece na casa ${p.casa} da corda E grossa${p.casa === 12 ? ' (ou corda solta)' : ''}.`);
+}
+
+// ── animação: roda das notas e frequências ──
+const _DT_QUINTAS = [0,7,2,9,4,11,6,1,8,3,10,5];          // vizinhas na roda = tons parecidos
+const _DT_NOMES_RODA = ['C','G','D','A','E','B','F#','Db','Ab','Eb','Bb','F'];
+const _dtVis = { raf: 0, antes: 0, giro: 0, energia: new Array(12).fill(0), luz: new Array(12).fill(0),
+  barras: new Array(52).fill(0), topo: new Array(52).fill(0), volume: 0, anel: 0, chave: '' };
+const _dtCalmo = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// tela nítida no tamanho que ela tiver agora
+function _dtTela(id) {
+  const c = _dtEl(id), w = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+  if (!w || !h) return null;
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const x = c.getContext('2d');
+  x.setTransform(d, 0, 0, d, 0, 0);
+  x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+const _dtChega = (de, para, passo) => de + (para - de) * Math.min(1, passo);
+
+function _dtAnimar(agora) {
+  _dtVis.raf = requestAnimationFrame(_dtAnimar);
+  const passou = agora - _dtVis.antes;
+  if (_dtCalmo && passou < 200) return;
+  _dtVis.antes = agora;
+  const dt = Math.min(64, passou || 16);
+  if (_DT.an) _DT.an.getFloatFrequencyData(_DT.dbv);
+  _dtRoda(agora, dt);
+  _dtEspectro(agora, dt);
+}
+
+function _dtRoda(agora, dt) {
+  const tela = _dtTela('dt-roda');
+  if (!tela) return;
+  const { x, w, h } = tela, C = _dtContas, k = _DT.fixo || _DT.tom;
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 3, fatia = Math.PI / 6;
+  if (R < 40) return;
+  const palco = x.canvas.parentNode, medida = Math.round(R) + 'px';
+  if (palco.style.getPropertyValue('--r') !== medida) palco.style.setProperty('--r', medida);
+
+  // a roda gira até o tom ficar no alto; sem tom, gira devagar
+  const alvo = k ? -_DT_QUINTAS.indexOf(k.t) * fatia : _dtVis.giro + (_dtCalmo ? 0 : dt * 0.00012);
+  const falta = Math.atan2(Math.sin(alvo - _dtVis.giro), Math.cos(alvo - _dtVis.giro));
+  _dtVis.giro += k ? falta * Math.min(1, dt * 0.005) : falta;
+  _dtVis.volume = _dtChega(_dtVis.volume, Math.min(1, _DT.nivel * 7), dt * 0.012);
+  _dtVis.anel = _dtChega(_dtVis.anel, _DT.fixo ? 1 : Math.min(1, _DT.tempo / 20), dt * 0.006);
+
+  const doTom = k ? C.escala(k).map(n => n.pc) : [];
+  const soando = _DT.midi === null ? -1 : C.nota12(_DT.midi);
+
+  // brilho do meio acompanha o volume
+  const brilho = x.createRadialGradient(cx, cy, 0, cx, cy, R * (0.62 + 0.18 * _dtVis.volume));
+  brilho.addColorStop(0, `rgba(47,208,138,${0.10 + 0.35 * _dtVis.volume})`);
+  brilho.addColorStop(1, 'rgba(47,208,138,0)');
+  x.fillStyle = brilho; x.beginPath(); x.arc(cx, cy, R * 0.8, 0, 7); x.fill();
+
+  for (let i = 0; i < 12; i++) {
+    const pc = _DT_QUINTAS[i], meio = -Math.PI / 2 + i * fatia + _dtVis.giro;
+    const tonica = !!k && pc === k.t, dentro = doTom.includes(pc);
+    _dtVis.energia[pc] = _dtChega(_dtVis.energia[pc], _DT.agora ? _DT.agora[pc] : 0, dt * 0.014);
+    _dtVis.luz[pc] = _dtChega(_dtVis.luz[pc], tonica ? 1 : dentro ? 0.26 : 0, dt * 0.007);
+    const e = _dtVis.energia[pc], luz = _dtVis.luz[pc];
+
+    // barra da nota: cresce com o quanto ela está soando
+    const r0 = R * 0.53, r1 = r0 + R * 0.02 + e * R * 0.19;
+    x.lineCap = 'round';
+    for (let j = -1; j <= 1; j++) {
+      const a = meio + j * fatia * 0.24, alto = r0 + (r1 - r0) * (j ? 0.68 : 1);
+      x.strokeStyle = pc === soando ? '#ffd66b' : `rgba(${dentro ? '47,208,138' : '139,148,170'},${0.3 + 0.7 * e})`;
+      x.lineWidth = Math.max(2, R * 0.028);
+      x.beginPath(); x.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.lineTo(cx + Math.cos(a) * alto, cy + Math.sin(a) * alto); x.stroke();
+    }
+
+    // fatia de fora com o nome da nota
+    const a0 = meio - fatia / 2 + 0.022, a1 = meio + fatia / 2 - 0.022;
+    x.beginPath(); x.arc(cx, cy, R, a0, a1); x.arc(cx, cy, R * 0.755, a1, a0, true); x.closePath();
+    x.fillStyle = 'rgba(255,255,255,.055)'; x.fill();
+    x.fillStyle = `rgba(47,208,138,${luz})`; x.fill();
+    if (pc === soando) { x.lineWidth = 2.5; x.strokeStyle = '#ffd66b'; x.stroke(); }
+    const rt = R * 0.878;
+    x.fillStyle = tonica ? '#05140d' : dentro ? '#fff' : '#7d8692';
+    x.font = `800 ${Math.max(11, R * 0.1)}px Urbanist, Inter, sans-serif`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(k ? C.nomeNota(pc, k) : _DT_NOMES_RODA[i], cx + Math.cos(meio) * rt, cy + Math.sin(meio) * rt);
+  }
+
+  // anel: quanto já ouviu
+  x.lineWidth = 3; x.lineCap = 'round';
+  x.strokeStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(cx, cy, R * 0.49, 0, 7); x.stroke();
+  if (_dtVis.anel > 0.005) { x.strokeStyle = '#2fd08a'; x.beginPath(); x.arc(cx, cy, R * 0.49, -Math.PI / 2, -Math.PI / 2 + _dtVis.anel * Math.PI * 2); x.stroke(); }
+  // ondas saindo do meio enquanto há som
+  if (_DT.an && !_dtCalmo) for (let n = 0; n < 2; n++) {
+    const f = (agora / 1600 + n / 2) % 1;
+    x.strokeStyle = `rgba(94,234,212,${(1 - f) * 0.28 * _dtVis.volume})`; x.lineWidth = 1.5;
+    x.beginPath(); x.arc(cx, cy, R * (0.4 + f * 0.33), 0, 7); x.stroke();
+  }
+}
+
+function _dtEspectro(agora, dt) {
+  const tela = _dtTela('dt-espectro');
+  if (!tela) return;
+  const { x, w, h } = tela, n = _dtVis.barras.length, min = 65, max = 2100, base = h - 12;
+  const passo = _DT.an ? _DT.ctx.sampleRate / _DT.an.fftSize : 0;
+  const xDe = f => Math.log(f / min) / Math.log(max / min) * w;
+  const cor = x.createLinearGradient(0, 0, w, 0);
+  cor.addColorStop(0, '#5eead4'); cor.addColorStop(0.55, '#2fd08a'); cor.addColorStop(1, '#a78bfa');
+  const larg = w / n;
+  for (let b = 0; b < n; b++) {
+    let alvo = 0;
+    if (passo) {
+      const i0 = Math.floor(min * Math.pow(max / min, b / n) / passo), i1 = Math.max(i0 + 1, Math.ceil(min * Math.pow(max / min, (b + 1) / n) / passo));
+      let db = -140; for (let i = i0; i < i1; i++) if (_DT.dbv[i] > db) db = _DT.dbv[i];
+      alvo = Math.max(0, Math.min(1, (db + 88) / 58));
+    } else if (!_dtCalmo) alvo = 0.07 + 0.05 * Math.sin(agora / 420 + b * 0.38);     // parado: só respira
+    _dtVis.barras[b] = _dtChega(_dtVis.barras[b], alvo, dt * (alvo > _dtVis.barras[b] ? 0.04 : 0.009));
+    _dtVis.topo[b] = Math.max(_dtVis.topo[b] - dt * 0.0006, _dtVis.barras[b]);
+    const alto = Math.max(2, _dtVis.barras[b] * base);
+    x.fillStyle = cor;
+    x.beginPath();
+    if (x.roundRect) x.roundRect(b * larg + 0.8, base - alto, Math.max(1.5, larg - 1.6), alto, 2); else x.rect(b * larg + 0.8, base - alto, Math.max(1.5, larg - 1.6), alto);
+    x.fill();
+    if (passo && _dtVis.topo[b] > 0.05) { x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(b * larg + 0.8, base - _dtVis.topo[b] * base - 2, Math.max(1.5, larg - 1.6), 1.5); }
+  }
+  // marca amarela na frequência da nota que está soando
+  if (_DT.hz) { const p = xDe(_DT.hz); x.fillStyle = '#ffd66b'; x.fillRect(p - 1, 0, 2, base); x.beginPath(); x.arc(p, 3, 3, 0, 7); x.fill(); }
+  x.fillStyle = '#6f7884'; x.font = '700 9px Urbanist, Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  for (const [f, nome] of [[100,'100 Hz'],[200,'200'],[500,'500'],[1000,'1k'],[2000,'2k']]) x.fillText(nome, Math.max(18, Math.min(w - 8, xDe(f))), h - 1);
+}
+
+// Desenho da pentatônica no braço: corda grossa embaixo, como o músico vê
+function _dtBraco(k, p, pcAgora) {
+  const C = _dtContas, soltas = [4,9,2,7,11,4], casas = [[0,3],[0,2],[0,2],[0,2],[0,3],[0,3]];
+  const x = d => 44 + d * 76 + 38, y = corda => 14 + (5 - corda) * 24;
+  let s = '<svg viewBox="0 0 352 168" role="img" aria-label="Desenho da pentatônica no braço">';
+  for (let c = 0; c < 6; c++) s += `<line x1="44" y1="${y(c)}" x2="348" y2="${y(c)}" stroke="rgba(255,255,255,.25)" stroke-width="${2.2 - c * 0.28}"/>`
+    + `<text x="12" y="${y(c) + 4}" fill="#8b939f" font-size="12" text-anchor="middle">${'EADGBE'[c]}</text>`;
+  for (let i = 0; i <= 4; i++) s += `<line x1="${44 + i * 76}" y1="14" x2="${44 + i * 76}" y2="134" stroke="rgba(255,255,255,.14)" stroke-width="2"/>`;
+  for (let i = 0; i < 4; i++) s += `<text x="${x(i)}" y="160" fill="#8b939f" font-size="12" text-anchor="middle">${p.casa + i}</text>`;
+  casas.forEach((pos, c) => pos.forEach(d => {
+    const pc = C.nota12(soltas[c] + p.casa + d), tonica = pc === C.nota12(p.casa + 4);   // a nota que dá nome à pentatônica
+    s += `<g class="${pc === pcAgora ? 'agora' : ''}"><circle cx="${x(d)}" cy="${y(c)}" r="11" fill="${tonica ? '#2fd08a' : '#d5d9df'}"/>`
+      + `<text x="${x(d)}" y="${y(c) + 4}" fill="#05140d" font-size="11" font-weight="800" text-anchor="middle">${C.nomeNota(pc, k)}</text></g>`;
+  }));
+  return s + '</svg>';
+}
+
+document.addEventListener('visibilitychange', () => { if (document.hidden && (_DT.timer || _DT.abrindo)) _dtParar(); });
+window.abrirDescobrirTom = abrirDescobrirTom;
+window.verDesenhoDescobrir = verDesenhoDescobrir;
+window.fecharDescobrirTom = fecharDescobrirTom;
+window.voltarAoAfinador = voltarAoAfinador;
+window.alternarDescobrirTom = alternarDescobrirTom;
+window.recomecarDescobrirTom = recomecarDescobrirTom;
+window.escolherTomDescobrir = escolherTomDescobrir;
 </script>
 
 <!-- ═══ PAD ══════════════════════════════════════════════════════════════════ -->
@@ -15035,7 +15638,7 @@ html.d2 #splash .home-welcome-card .hw-ceu { top: -14px !important; right: 8px !
 
   // Há alguma tela por cima? (entrada, recado, pad, afinador, perfil)
   function ocupado() {
-    return ['modal-boas-vindas', 'onboarding-cifrei', 'modal-pad', 'modal-afinador', 'modal-perfil', 'pwa-modal-ios'].some(function (id) {
+    return ['modal-boas-vindas', 'onboarding-cifrei', 'modal-pad', 'modal-afinador', 'modal-descobrir', 'modal-perfil', 'pwa-modal-ios'].some(function (id) {
       var e = el(id);
       return e && getComputedStyle(e).display !== 'none';
     });

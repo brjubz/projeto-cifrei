@@ -27,8 +27,11 @@ export async function abrirIgreja(opcoes = {}) {
   const servidor = await criarServidor({ documentos: dados.documentos, gists: dados.gists, latencia: opcoes.latencia });
   const perfil = fs.mkdtempSync(path.join(process.env.PASTA_TESTE || os.tmpdir(), 'cifrei-igreja-'));
   const tmp = path.join(perfil, 'tmp'); fs.mkdirSync(tmp);
+  // opcoes.audio: um WAV que o microfone falso fica tocando (some junto com o perfil)
+  const som = [];
+  if (opcoes.audio) { const arquivo = path.join(perfil, 'som.wav'); fs.writeFileSync(arquivo, opcoes.audio); som.push(`--use-file-for-fake-audio-capture=${arquivo}`, '--disable-features=AudioServiceOutOfProcess,AudioServiceSandbox'); }
   const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--remote-debugging-port=0', `--user-data-dir=${perfil}`, '--no-first-run',
-    '--disable-component-update', '--disk-cache-size=1048576', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream',
+    '--disable-component-update', '--disk-cache-size=1048576', '--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', ...som,
     `--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, ${PUBLICOS.map(h => 'EXCLUDE ' + h).join(', ')}`, 'about:blank'],
     { stdio: 'ignore', env: { ...process.env, TEMP: tmp, TMP: tmp } });
 
