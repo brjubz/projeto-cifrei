@@ -251,9 +251,11 @@ async function executar({ fetchFn = fetch, agora = Date.now() } = {}) {
     }
 
     const alvo = vencidos[vencidos.length - 1];
+    // Na virada o corte é de manhã: o que entrou já no dia seguinte é do próximo culto e fica
+    const limite = Math.min(alvo.corte, Date.parse(alvo.data + 'T23:59:00-03:00'));
     // Lista mexida depois do horário: só sai o que comprovadamente já estava nela
-    const mexidaDepois = Date.parse(lista.updateTime || 0) > alvo.corte;
-    const saem = musicas.filter(m => !mexidaDepois || (marcas[m.id] && marcas[m.id] <= alvo.corte));
+    const mexidaDepois = Date.parse(lista.updateTime || 0) > limite;
+    const saem = musicas.filter(m => !mexidaDepois || (marcas[m.id] && marcas[m.id] <= limite));
     const ficam = musicas.filter(m => !saem.includes(m));
     const writes = [];
     if (saem.length) {
